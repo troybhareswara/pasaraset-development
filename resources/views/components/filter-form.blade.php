@@ -13,7 +13,7 @@
         <legend class="text-sm font-semibold text-stone-900">Tipe</legend>
         <div class="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-stone-100 p-1">
             @foreach (['' => 'Semua', 'jual' => 'Dijual', 'sewa' => 'Disewakan'] as $value => $label)
-                <label class="flex min-h-10 cursor-pointer items-center justify-center rounded-md px-2 text-sm font-medium text-stone-700 has-checked:bg-white has-checked:text-brand-700 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand-600">
+                <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-2 text-sm font-medium text-stone-700 has-checked:bg-white has-checked:text-brand-700 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand-600">
                     <input type="radio" name="tipe" value="{{ $value }}" class="sr-only" @checked(($filters['tipe'] ?? '') === $value)>
                     {{ $label }}
                 </label>

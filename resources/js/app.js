@@ -10,6 +10,7 @@ Alpine.data('gallery', (photos) => ({
     index: 0, // foto aktif di lightbox
     slide: 0, // posisi carousel mobile
     touchX: null,
+    opener: null,
 
     open(i) {
         this.index = i;
@@ -18,6 +19,7 @@ Alpine.data('gallery', (photos) => ({
     },
     onClose() {
         document.documentElement.classList.remove('overflow-hidden');
+        this.opener?.focus(); // kembalikan fokus ke tombol foto yang dibuka
     },
     next() {
         this.index = (this.index + 1) % this.photos.length;

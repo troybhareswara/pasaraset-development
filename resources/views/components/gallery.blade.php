@@ -30,7 +30,7 @@
                  @scroll.debounce.50ms="onCarouselScroll($el)"
                  aria-label="Foto properti" role="region" tabindex="0">
                 @foreach ($photos as $i => $photo)
-                    <button type="button" @click="open({{ $i }})" class="relative aspect-[4/3] w-full shrink-0 snap-center bg-stone-100"
+                    <button type="button" @click="opener = $el; open({{ $i }})" class="relative aspect-[4/3] w-full shrink-0 snap-center bg-stone-100"
                             aria-label="Buka foto ke-{{ $i + 1 }} dari {{ $count }}">
                         <img src="{{ $photo['thumb'] }}" srcset="{{ $photo['thumb'] }} 640w, {{ $photo['large'] }} 1600w" sizes="100vw"
                              width="640" height="480" alt="{{ $photo['alt'] }}" class="size-full object-cover"
@@ -45,14 +45,14 @@
 
         {{-- Desktop: 1 foto besar + grid 4 kecil --}}
         <div class="hidden h-[28rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl lg:grid xl:h-[32rem]">
-            <button type="button" @click="open(0)" aria-label="Buka foto ke-1 dari {{ $count }}"
+            <button type="button" @click="opener = $el; open(0)" aria-label="Buka foto ke-1 dari {{ $count }}"
                     @class(['group relative overflow-hidden bg-stone-100', 'col-span-4 row-span-2' => $count === 1, 'col-span-2 row-span-2' => $count > 1])>
                 <img src="{{ $photos[0]['large'] }}" srcset="{{ $photos[0]['thumb'] }} 640w, {{ $photos[0]['large'] }} 1600w"
                      sizes="(min-width: 1280px) 640px, 50vw" width="1600" height="1200" fetchpriority="high"
                      alt="{{ $photos[0]['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
             </button>
             @foreach ($small as $i => $m)
-                <button type="button" @click="open({{ $i + 1 }})" aria-label="Buka foto ke-{{ $i + 2 }} dari {{ $count }}"
+                <button type="button" @click="opener = $el; open({{ $i + 1 }})" aria-label="Buka foto ke-{{ $i + 2 }} dari {{ $count }}"
                         class="group relative overflow-hidden bg-stone-100 {{ $smallSpan($i) }}">
                     <img src="{{ $photos[$i + 1]['thumb'] }}" width="640" height="480" loading="lazy" decoding="async"
                          alt="{{ $photos[$i + 1]['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
