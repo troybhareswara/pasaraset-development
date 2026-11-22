@@ -539,3 +539,4 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
 14. **Filter harga** memakai pilihan rentang (10 jt … 20 M), bukan input angka bebas, agar mudah di mobile & URL tetap bersih. Field kosong tidak dikirim (`dropEmptyFields`).
 15. **Lightbox** memakai elemen `<dialog>` native (`showModal()`): fokus terkunci, Esc menutup, fokus kembali ke pemicu — tanpa plugin tambahan.
 16. **Alamat detail** hanya ditampilkan di publik jika `show_exact_location` aktif (melindungi privasi lokasi).
+17. **Kompatibilitas PHP 8.3**: `composer.json` memakai `config.platform.php = 8.3.0` agar `composer.lock` selalu cocok dengan server Hostinger (PHP 8.3), walau dikembangkan di PHP 8.4. Akibatnya: Symfony 7.4, Pest 4, PHPUnit 12. Hapus pin ini hanya jika server sudah PHP 8.4+.
