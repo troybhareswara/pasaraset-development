@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers;
 
-// Diimplementasikan di Fase 4.
+use App\Models\Property;
+use Illuminate\Http\Response;
+
 class SitemapController extends Controller
 {
-    public function __invoke(): never
+    public function __invoke(): Response
     {
-        abort(404);
+        $properties = Property::public()->get(['slug', 'updated_at']);
+
+        return response()
+            ->view('sitemap', compact('properties'))
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

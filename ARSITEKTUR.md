@@ -535,3 +535,7 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
 10. **URL admin** memakai bahasa Indonesia: `/admin/properti`, `/admin/pengaturan`.
 11. **Pengaturan Situs**: file logo/hero lama tidak otomatis dihapus saat diganti (ditandai `ponytail:` di `ManageSettings::save`).
 12. **Design system** (`design-system/pasaraset/MASTER.md`): output skill ui-ux-pro-max menyarankan teal/biru, Cinzel/Josefin Sans, "Exaggerated Minimalism", dan GSAP — semuanya ditimpa oleh "Brand Overrides" sesuai §9. Tombol WhatsApp memakai hijau brand (bukan hijau WhatsApp) agar tetap satu warna aksen.
+13. **Beranda**: section "Terbaru" tidak mengulang listing yang sudah tampil di "Properti Pilihan".
+14. **Filter harga** memakai pilihan rentang (10 jt … 20 M), bukan input angka bebas, agar mudah di mobile & URL tetap bersih. Field kosong tidak dikirim (`dropEmptyFields`).
+15. **Lightbox** memakai elemen `<dialog>` native (`showModal()`): fokus terkunci, Esc menutup, fokus kembali ke pemicu — tanpa plugin tambahan.
+16. **Alamat detail** hanya ditampilkan di publik jika `show_exact_location` aktif (melindungi privasi lokasi).

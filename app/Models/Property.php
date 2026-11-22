@@ -12,6 +12,7 @@ use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Enums\Zoning;
 use App\Support\Area;
+use App\Support\Html;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -185,7 +186,7 @@ class Property extends Model implements HasMedia
     /** Harga per are untuk tanah dijual dengan harga total (§8), null jika tidak berlaku. */
     public function pricePerAre(): ?int
     {
-        if ($this->listing_type !== ListingType::Sale || $this->price_unit !== PriceUnit::Total || ! $this->land_area) {
+        if ($this->property_type !== PropertyType::Land || $this->listing_type !== ListingType::Sale || $this->price_unit !== PriceUnit::Total || ! $this->land_area) {
             return null;
         }
 
@@ -196,6 +197,96 @@ class Property extends Model implements HasMedia
     public function location(): string
     {
         return $this->area.', '.$this->regency->getLabel();
+    }
+
+    /** Deskripsi rich text yang sudah disanitasi, aman untuk {!! !!}. */
+    public function descriptionHtml(): string
+    {
+        return Html::sanitize($this->description);
+    }
+
+    /**
+     * Spesifikasi ringkas untuk card: LT, LB, KT, KM (hanya yang relevan & terisi).
+     *
+     * @return list<array{label: string, short: string, value: string, icon: string}>
+     */
+    public function cardSpecs(): array
+    {
+        return array_values(array_filter($this->detailSpecs(), fn ($spec) => $spec['short'] !== ''));
+    }
+
+    /**
+     * Spesifikasi lengkap untuk halaman detail (§6.5), hanya field yang relevan untuk jenisnya & terisi.
+     *
+     * @return list<array{label: string, short: string, value: string, icon: string}>
+     */
+    public function detailSpecs(): array
+    {
+        $type = $this->property_type;
+        $rows = [
+            ['land_area', 'Luas tanah', 'LT', 'o-map', fn ($v) => Area::format($v)],
+            ['building_area', 'Luas bangunan', 'LB', 'o-home', fn ($v) => Area::squareMeters($v)],
+            ['bedrooms', 'Kamar tidur', 'KT', 'o-moon', fn ($v) => $v.' kamar'],
+            ['bathrooms', 'Kamar mandi', 'KM', 'o-beaker', fn ($v) => $v.' kamar'],
+            ['floors', $type === PropertyType::Apartment ? 'Lantai unit' : 'Jumlah lantai', '', 'o-building-office', fn ($v) => $type === PropertyType::Apartment ? 'Lantai '.$v : $v.' lantai'],
+            ['frontage', 'Lebar muka', '', 'o-arrows-right-left', fn ($v) => Money::decimal($v).' m'],
+            ['road_access', 'Akses jalan', '', 'o-truck', fn ($v) => 'Lebar '.Money::decimal($v).' m'],
+            ['furnishing', 'Furnitur', '', 'o-swatch', fn ($v) => $v->getLabel()],
+        ];
+
+        $specs = [];
+        foreach ($rows as [$field, $label, $short, $icon, $format]) {
+            $value = $this->{$field};
+            if ($value === null || $value === '' || ! $type->hasField($field)) {
+                continue;
+            }
+
+            $display = $format($value);
+            $specs[] = [
+                'label' => $label,
+                'short' => $short,
+                // Card memakai versi pendek: "500 m²", "3".
+                'card' => match ($field) {
+                    'land_area', 'building_area' => Area::squareMeters($value),
+                    default => $short !== '' ? (string) $value : $display,
+                },
+                'value' => $display,
+                'icon' => $icon,
+            ];
+        }
+
+        return $specs;
+    }
+
+    /** Masa leasehold hanya berlaku jika sertifikatnya leasehold. */
+    public function leaseLabel(): ?string
+    {
+        return $this->certificate === Certificate::Leasehold && $this->lease_years
+            ? "Leasehold {$this->lease_years} tahun"
+            : null;
+    }
+
+    /** URL embed Google Maps tanpa API key (§6.5). */
+    public function mapEmbedUrl(): string
+    {
+        return 'https://www.google.com/maps?'.http_build_query(['q' => $this->mapQuery(), 'z' => $this->hasExactLocation() ? 15 : 13, 'output' => 'embed']);
+    }
+
+    public function mapLinkUrl(): string
+    {
+        return 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $this->mapQuery()]);
+    }
+
+    public function hasExactLocation(): bool
+    {
+        return $this->show_exact_location && $this->latitude !== null && $this->longitude !== null;
+    }
+
+    private function mapQuery(): string
+    {
+        return $this->hasExactLocation()
+            ? "{$this->latitude},{$this->longitude}"
+            : "{$this->area}, {$this->regency->getLabel()}, Bali";
     }
 
     /** @return list<Facility> */

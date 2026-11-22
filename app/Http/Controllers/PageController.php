@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
-// Diimplementasikan di Fase 4.
+use App\Support\Settings;
+use Illuminate\View\View;
+
 class PageController extends Controller
 {
-    public function about(): never
+    public function about(): View
     {
-        abort(404);
+        // Teks biasa dari Pengaturan Situs; paragraf dipisah baris kosong (di-escape di view).
+        $paragraphs = preg_split('/\R{2,}/', trim((string) Settings::get('about_content')), flags: PREG_SPLIT_NO_EMPTY);
+
+        return view('pages.about', compact('paragraphs'));
     }
 }

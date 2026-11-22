@@ -2,11 +2,21 @@
 
 namespace App\Http\Controllers;
 
-// Diimplementasikan di Fase 4.
+use App\Enums\PropertyStatus;
+use App\Models\Property;
+use App\Support\WhatsApp;
+use Illuminate\Http\RedirectResponse;
+
 class WhatsAppRedirectController extends Controller
 {
-    public function __invoke(): never
+    /** Hitung klik WhatsApp lalu arahkan ke wa.me dengan pesan otomatis (§5). */
+    public function __invoke(Property $property): RedirectResponse
     {
-        abort(404);
+        abort_if($property->status === PropertyStatus::Draft, 404);
+
+        // increment() langsung di DB, tidak menyentuh updated_at atau model event.
+        Property::whereKey($property->id)->increment('whatsapp_clicks');
+
+        return redirect()->away(WhatsApp::link($property))->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }
