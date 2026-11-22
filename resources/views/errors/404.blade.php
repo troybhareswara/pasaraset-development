@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Halaman tidak ditemukan | '.\App\Support\Settings::get('site_name'))
+@section('seo')
+    <x-seo :title="'Halaman tidak ditemukan | '.\App\Support\Settings::get('site_name')" :description="\App\Support\Settings::get('default_meta_description')" noindex />
+@endsection
 
 @section('content')
     <div class="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6 lg:py-28">

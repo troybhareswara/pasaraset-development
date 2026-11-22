@@ -1,17 +1,16 @@
 @php
     use App\Support\Settings;
 
-    $siteName = Settings::get('site_name');
-    $pageTitle = trim($__env->yieldContent('title')) ?: $siteName.' – '.Settings::get('tagline');
-    $pageDescription = trim($__env->yieldContent('description')) ?: Settings::get('default_meta_description');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $pageTitle }}</title>
-    <meta name="description" content="{{ $pageDescription }}">
+    {{-- Halaman bisa menimpa blok "seo" dengan <x-seo ... /> sendiri. --}}
+    @section('seo')
+        <x-seo :title="Settings::get('site_name').' – '.Settings::get('tagline')" :description="Settings::get('default_meta_description')" />
+    @show
     <meta name="theme-color" content="#ffffff">
     @if ($favicon = Settings::url('favicon'))
         <link rel="icon" href="{{ $favicon }}">

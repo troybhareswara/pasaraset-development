@@ -13,8 +13,15 @@
     $perAre = $property->pricePerAre();
 @endphp
 
-@section('title', $property->meta_title ?: $property->title.' – '.$property->formattedPrice().' | '.\App\Support\Settings::get('site_name'))
-@section('description', $property->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($property->description), 155))
+@section('seo')
+    <x-seo
+        :title="$property->meta_title ?: $property->title.' – '.$property->formattedPrice().' | '.\App\Support\Settings::get('site_name')"
+        :description="$property->meta_description ?: \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags($property->description))), 155)"
+        :canonical="route('properties.show', $property)"
+        :image="$property->cover()?->getUrl('og')"
+        type="article"
+        :schema="[$property->schema()]" />
+@endsection
 
 @section('content')
     {{-- Ruang untuk bar WhatsApp sticky di mobile --}}

@@ -295,6 +295,39 @@ class Property extends Model implements HasMedia
         return array_values(array_filter(array_map(Facility::tryFrom(...), $this->facilities ?? [])));
     }
 
+    /** JSON-LD schema.org RealEstateListing + Offer (IDR) untuk halaman detail (§10). */
+    public function schema(): array
+    {
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'RealEstateListing',
+            'name' => $this->title,
+            'description' => Str::limit(trim(html_entity_decode(strip_tags($this->description))), 300),
+            'url' => route('properties.show', $this),
+            'identifier' => $this->code,
+            'datePosted' => $this->published_at?->toIso8601String(),
+            'image' => $this->getMedia('gallery')->map(fn (Media $m) => $m->getUrl('large'))->all() ?: null,
+            'contentLocation' => [
+                '@type' => 'Place',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'addressLocality' => $this->area,
+                    'addressRegion' => $this->regency->getLabel().', Bali',
+                    'addressCountry' => 'ID',
+                ],
+            ],
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => $this->price,
+                'priceCurrency' => 'IDR',
+                'businessFunction' => $this->listing_type === ListingType::Sale
+                    ? 'https://purl.org/goodrelations/v1#Sell'
+                    : 'https://purl.org/goodrelations/v1#LeaseOut',
+                'availability' => $this->isClosed() ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+            ],
+        ]);
+    }
+
     public function isClosed(): bool
     {
         return $this->status->isClosed();

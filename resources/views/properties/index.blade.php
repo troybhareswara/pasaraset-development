@@ -6,7 +6,14 @@
     $sorts = ['' => 'Terbaru', 'termurah' => 'Harga terendah', 'termahal' => 'Harga tertinggi'];
 @endphp
 
-@section('title', $heading.' | '.\App\Support\Settings::get('site_name'))
+@section('seo')
+    {{-- Canonical = URL bersih (hanya tipe/jenis/kabupaten); parameter lain → noindex (§10). --}}
+    <x-seo
+        :title="$heading.' | '.\App\Support\Settings::get('site_name')"
+        :description="$heading.'. '.\App\Support\Settings::get('default_meta_description')"
+        :canonical="route('properties.index', \Illuminate\Support\Arr::only($filters, ['tipe', 'jenis', 'kabupaten']))"
+        :noindex="count(\Illuminate\Support\Arr::except(request()->query(), ['tipe', 'jenis', 'kabupaten'])) > 0" />
+@endsection
 
 @section('content')
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">

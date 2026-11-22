@@ -14,6 +14,26 @@
     ];
 @endphp
 
+@section('seo')
+    <x-seo
+        :title="Settings::get('site_name').' – '.Settings::get('tagline')"
+        :description="Settings::get('default_meta_description')"
+        :canonical="route('home')"
+        :image="Settings::url('hero_image') ?? $featured->first()?->cover()?->getUrl('og')"
+        :schema="[array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => Settings::get('site_name'),
+            'url' => route('home'),
+            'logo' => Settings::url('logo'),
+            'telephone' => Settings::get('phone') ?: (Settings::get('whatsapp_number') ? '+'.WhatsApp::normalize(Settings::get('whatsapp_number')) : null),
+            'email' => Settings::get('email'),
+            'address' => Settings::get('address'),
+            'areaServed' => 'Bali, Indonesia',
+            'sameAs' => array_values(array_filter([Settings::get('instagram_url'), Settings::get('facebook_url'), Settings::get('tiktok_url')])) ?: null,
+        ])]" />
+@endsection
+
 @section('content')
     {{-- 1. Hero + kotak pencarian (pencarian adalah CTA utama) --}}
     <section class="relative isolate overflow-hidden bg-brand-950">

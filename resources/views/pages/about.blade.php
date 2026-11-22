@@ -3,6 +3,7 @@
 @php
     use App\Support\Settings;
     use App\Support\WhatsApp;
+    use Illuminate\Support\Str;
 
     $contacts = array_filter([
         'WhatsApp' => Settings::get('whatsapp_number') ? '+'.WhatsApp::normalize(Settings::get('whatsapp_number')) : null,
@@ -12,7 +13,9 @@
     ]);
 @endphp
 
-@section('title', 'Tentang Kami | '.Settings::get('site_name'))
+@section('seo')
+    <x-seo :title="'Tentang Kami | '.Settings::get('site_name')" :description="Str::limit($paragraphs[0] ?? Settings::get('default_meta_description'), 155)" />
+@endsection
 
 @section('content')
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-3 lg:gap-16 lg:px-8 lg:py-16">
