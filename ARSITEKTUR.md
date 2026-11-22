@@ -529,3 +529,8 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
 4. **RichEditor** Filament disimpan sebagai **HTML** (bukan JSON).
 5. **Domain development**: `aset.bhareswara.site` (subdomain di Hostinger). Domain final menyusul; cukup ganti `APP_URL` + pasang domain di hPanel.
 6. **Git**: repo lokal, commit per fase. Remote (GitHub) ditambahkan saat siap deploy.
+7. **Form admin "bertahap"** = 9 section bernomor berurutan dalam satu halaman (bukan wizard), agar form create & edit identik dan error validasi terlihat sekaligus.
+8. **Konversi `large`**: `Fit::Max` 1600×1600 (tidak pernah memperbesar gambar kecil); foto portrait dibatasi tinggi 1600 px, bukan lebar.
+9. **Aturan field per jenis (§4.4)** disimpan di `PropertyType::FIELD_RULES` dan dipakai bersama oleh form admin & halaman detail. Field yang disembunyikan tidak dikosongkan di DB, tapi juga tidak pernah ditampilkan.
+10. **URL admin** memakai bahasa Indonesia: `/admin/properti`, `/admin/pengaturan`.
+11. **Pengaturan Situs**: file logo/hero lama tidak otomatis dihapus saat diganti (ditandai `ponytail:` di `ManageSettings::save`).
