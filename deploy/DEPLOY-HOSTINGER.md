@@ -75,8 +75,14 @@ Kode Laravel disimpan di `~/pasaraset`, **bukan** di dalam folder web, sehingga 
 $ cd ~
 $ git clone git@github.com:USERNAME/pasaraset.git pasaraset
 $ cd ~/pasaraset
-$ composer2 install --no-dev --optimize-autoloader
+$ composer2 install --no-dev --optimize-autoloader --no-scripts
+$ php artisan package:discover --ansi
+$ php artisan filament:upgrade
 ```
+
+> **Kenapa `--no-scripts`?** Hostinger mematikan fungsi PHP `proc_open`, sehingga skrip otomatis Composer
+> (yang menjalankan `php artisan ...`) gagal dengan pesan *"The Process class relies on proc_open"*.
+> Karena itu dua perintah artisan di atas dijalankan manual. `deploy/deploy.sh` sudah melakukannya.
 
 ---
 
@@ -185,7 +191,7 @@ $ cd ~/pasaraset
 $ bash deploy/deploy.sh
 ```
 
-Skrip ini menjalankan: mode maintenance → `git pull` → `composer2 install --no-dev -o` → `migrate --force` → `optimize:clear` → `optimize` → `filament:optimize` → online lagi.
+Skrip ini menjalankan: mode maintenance → `git pull` → `composer2 install --no-dev -o --no-scripts` → `package:discover` → `filament:upgrade` → `migrate --force` → `optimize:clear` → `optimize` → `filament:optimize` → online lagi.
 
 **Tidak perlu** queue worker maupun cron: `QUEUE_CONNECTION=sync` dan konversi foto berjalan langsung saat upload.
 
@@ -236,6 +242,7 @@ Jalankan `php artisan optimize`. Link **Lupa password** di halaman login admin o
 | Foto tidak muncul | Jalankan `php artisan storage:link`; pastikan `APP_URL` memakai `https://` dan domain yang benar. |
 | Tampilan berantakan / CSS tidak ada | `public/build` belum ter-commit. Jalankan `npm run build` di lokal, commit, push, deploy. |
 | Panel admin tanpa gaya | Jalankan `php artisan filament:upgrade` lalu `php artisan optimize`. |
+| *"The Process class relies on proc_open"* saat `composer2 install` | Normal di Hostinger. Pakai `--no-scripts`, lalu `php artisan package:discover` + `php artisan filament:upgrade`. |
 | Perubahan `.env` tidak berlaku | Konfigurasi ter-cache → `php artisan optimize:clear && php artisan optimize`. |
 | `Permission denied` saat upload | `chmod -R 775 storage bootstrap/cache`. |
 | Upload foto besar gagal | hPanel → *PHP Configuration* → naikkan `upload_max_filesize` & `post_max_size` ke ≥ 16M. |
