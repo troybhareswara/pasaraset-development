@@ -1,0 +1,531 @@
+# ARSITEKTUR — PasarAset
+
+> Dokumen ini adalah **sumber kebenaran** proyek. Setiap keputusan teknis mengikuti dokumen ini.
+> Jika ada yang perlu menyimpang, tanyakan dulu ke owner, lalu perbarui dokumen ini.
+
+---
+
+## 1. Ringkasan Produk
+
+**PasarAset** adalah website katalog properti (jual & sewa) di **Provinsi Bali** milik satu owner.
+
+- **Pengunjung (publik)**: melihat katalog → klik card → halaman detail (foto, spesifikasi, deskripsi, peta) → jika tertarik, klik tombol **WhatsApp** ke nomor owner.
+- **Owner (admin tunggal)**: login ke panel admin → CRUD listing properti, kelola foto, ubah pengaturan situs (logo, nomor WA, kontak, teks beranda).
+- **Tidak ada**: pembayaran online, registrasi user publik, multi-agen, keranjang, booking online, chat internal.
+- **Skala**: ±5–10 listing aktif, maks. **7 foto per properti**. Desain harus tetap terlihat penuh & rapi dengan jumlah listing sedikit.
+
+### Jenis properti yang didukung
+Tanah, Rumah, Villa, Ruko, Apartemen, Gudang, Ruang Usaha (komersial).
+
+### Konvensi khas Bali yang wajib didukung
+- Harga tanah sering ditulis **per are** (1 are = 100 m²). Tampilkan luas dalam **m² dan are**.
+- Sewa tanah/villa jangka panjang sering ditulis **per are per tahun** atau **per tahun**.
+- Status kepemilikan **Freehold (SHM/HGB)** vs **Leasehold (Hak Sewa, mis. 25 tahun)** sangat penting bagi pembeli.
+- Lokasi dikenal per **kabupaten/kota** + **kawasan** (Canggu, Ubud, Uluwatu, Sanur, dll.), bukan selalu per kecamatan.
+
+---
+
+## 2. Tech Stack
+
+| Lapisan | Pilihan | Catatan |
+|---|---|---|
+| Bahasa | **PHP 8.3+** | Wajib untuk Laravel 13. Pilih PHP 8.3/8.4 di hPanel Hostinger |
+| Framework | **Laravel 13** | Skeleton default (tanpa starter kit), test runner **Pest** |
+| Database | **MySQL** (Hostinger menyediakan MySQL/MariaDB) | Hindari fitur yang hanya ada di MySQL 8 (mis. `CHECK` constraint kompleks). Migrasi harus jalan di MariaDB 10.6+ juga |
+| Admin panel | **Filament v5** di path `/admin` | Mendukung Laravel 13. Cek dokumentasi v5 jika API berbeda dari v3/v4 |
+| Frontend publik | **Blade + Tailwind CSS v4 + Alpine.js** | Server-rendered (SEO bagus, ringan di shared hosting). **Tidak** memakai Livewire di halaman publik |
+| Build asset | **Vite** | Build di lokal (`npm run build`), hasil `public/build` ikut di-deploy |
+| Gambar | **spatie/laravel-medialibrary** + **filament/spatie-laravel-media-library-plugin** | Konversi WebP otomatis, **nonQueued** (tanpa queue worker) |
+| Ikon | **Heroicons** via blade-icons (sudah ikut Filament) | SVG saja. **Dilarang emoji sebagai ikon** |
+| Font | **Plus Jakarta Sans** (Google Fonts, self-host via `@fontsource-variable/plus-jakarta-sans` atau `<link>` dengan `display=swap`) | Font buatan desainer Indonesia (Tokotype), sangat terbaca, cocok untuk brand lokal |
+| Sanitasi HTML | Renderer rich content Filament **atau** `symfony/html-sanitizer` | Deskripsi rich text **tidak boleh** dicetak mentah tanpa sanitasi |
+| Testing | **Pest** | Feature test untuk alur utama |
+| UI/UX | Skill **ui-ux-pro-max** | Wajib dipakai saat membangun semua UI publik (lihat §9) |
+
+### Paket Composer (rencana)
+```
+filament/filament:^5.0
+filament/spatie-laravel-media-library-plugin:^5.0
+spatie/laravel-medialibrary
+symfony/html-sanitizer        # jika renderer Filament tidak dipakai
+pestphp/pest (dev)
+```
+### Paket NPM (rencana)
+```
+alpinejs
+@fontsource-variable/plus-jakarta-sans   # opsional, jika self-host font
+```
+
+---
+
+## 3. Struktur Folder (target)
+
+```
+app/
+├── Enums/
+│   ├── ListingType.php        # sale, rent
+│   ├── PropertyType.php       # land, house, villa, shophouse, apartment, warehouse, commercial
+│   ├── PropertyStatus.php     # draft, available, reserved, sold, rented
+│   ├── PriceUnit.php          # total, per_are, per_month, per_year, per_are_per_year
+│   ├── Certificate.php        # shm, hgb, hak_pakai, strata, girik, leasehold, other
+│   ├── Zoning.php             # residential, tourism, commercial, agricultural, other
+│   ├── Furnishing.php         # unfurnished, semi, full
+│   ├── Facility.php           # daftar fasilitas preset (lihat §4.3)
+│   └── BaliRegency.php        # 9 kabupaten/kota Bali
+├── Filament/
+│   ├── Resources/Properties/  # PropertyResource + Pages + Schemas + Tables
+│   ├── Pages/ManageSettings.php
+│   └── Widgets/               # StatsOverview, TopPropertiesTable
+├── Http/Controllers/
+│   ├── HomeController.php
+│   ├── PropertyController.php         # index (katalog), show (detail)
+│   ├── WhatsAppRedirectController.php # hitung klik WA lalu redirect
+│   ├── PageController.php             # tentang
+│   └── SitemapController.php
+├── Models/
+│   ├── Property.php
+│   ├── Setting.php
+│   └── User.php
+├── Support/
+│   ├── Money.php              # format Rupiah (pendek & lengkap)
+│   ├── Area.php               # format m² + are
+│   ├── WhatsApp.php           # normalisasi nomor & builder link wa.me
+│   └── Settings.php           # akses setting ber-cache
+└── Providers/Filament/AdminPanelProvider.php
+
+resources/
+├── css/app.css                # Tailwind v4 + @theme design tokens
+├── js/app.js                  # Alpine + komponen (gallery, lightbox, menu, share)
+└── views/
+    ├── layouts/app.blade.php
+    ├── components/            # header, footer, property-card, badge, price, spec-item,
+    │                          # filter-form, gallery, whatsapp-button, breadcrumb, empty-state, seo
+    ├── home.blade.php
+    ├── properties/index.blade.php
+    ├── properties/show.blade.php
+    ├── pages/about.blade.php
+    └── errors/404.blade.php   # halaman 404 yang sesuai brand
+
+database/
+├── migrations/
+└── seeders/
+    ├── AdminUserSeeder.php     # dari env ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD
+    ├── SettingSeeder.php       # nilai default PasarAset
+    └── DemoPropertySeeder.php  # HANYA env local; 8 listing contoh Bali + gambar placeholder lokal (GD)
+
+design-system/pasaraset/       # dihasilkan skill ui-ux-pro-max (MASTER.md + pages/)
+tests/Feature/
+deploy/
+├── deploy.sh                  # skrip update di server Hostinger
+└── DEPLOY-HOSTINGER.md        # panduan deploy langkah demi langkah
+```
+
+**Konvensi:** identifier kode dalam **bahasa Inggris**. Teks UI, label enum, URL publik dalam **bahasa Indonesia**. `APP_LOCALE=id`, `APP_TIMEZONE=Asia/Makassar` (WITA).
+
+---
+
+## 4. Model Data
+
+### 4.1 Tabel `properties`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | bigint PK | |
+| code | string(20) unique | Kode listing otomatis, format `PA-0001`. Dipakai di pesan WA |
+| title | string(150) | |
+| slug | string(180) unique | Otomatis dari title, unik, bisa diedit |
+| listing_type | string(10) | `ListingType`: sale / rent |
+| property_type | string(20) | `PropertyType` |
+| status | string(15) default `draft` | `PropertyStatus` |
+| is_featured | boolean default false | Tampil di section "Pilihan" beranda |
+| price | unsigned bigint | Rupiah, tanpa desimal |
+| price_unit | string(20) default `total` | `PriceUnit` |
+| is_negotiable | boolean default true | Label "Nego" |
+| land_area | decimal(10,2) null | m² |
+| building_area | decimal(10,2) null | m² |
+| bedrooms | unsigned tinyint null | |
+| bathrooms | unsigned tinyint null | |
+| floors | unsigned tinyint null | |
+| frontage | decimal(6,2) null | Lebar muka (m) |
+| road_access | decimal(5,2) null | Lebar jalan akses (m) |
+| certificate | string(20) null | `Certificate` |
+| lease_years | unsigned smallint null | Wajib jika certificate = leasehold |
+| zoning | string(20) null | `Zoning` |
+| furnishing | string(15) null | `Furnishing` |
+| facilities | json null | array key dari `Facility` |
+| regency | string(20) | `BaliRegency` |
+| area | string(100) | Kawasan, mis. "Canggu", "Ubud" |
+| address | string(255) null | Alamat detail (opsional) |
+| show_exact_location | boolean default false | Jika false: peta hanya menunjukkan kawasan, bukan titik koordinat |
+| latitude | decimal(10,7) null | |
+| longitude | decimal(10,7) null | |
+| description | longText | Rich text (HTML tersanitasi saat render) |
+| meta_title | string(70) null | Override SEO |
+| meta_description | string(160) null | Override SEO |
+| views_count | unsigned int default 0 | |
+| whatsapp_clicks | unsigned int default 0 | |
+| published_at | timestamp null | Diisi otomatis saat status pertama kali keluar dari draft |
+| timestamps, deleted_at | | Soft delete |
+
+**Index:** `(status, listing_type, property_type)`, `regency`, `price`, `published_at`, `is_featured`.
+
+### 4.2 Foto — tabel `media` (spatie/laravel-medialibrary)
+- Collection: `gallery`, **maks. 7 file**, `jpg/jpeg/png/webp`, maks. 8 MB per file.
+- Urutan ditentukan `order_column`; **foto pertama = cover**.
+- Konversi (semua `->nonQueued()`, format **WebP**):
+  - `thumb` — 640×480 (crop) → card katalog
+  - `large` — lebar 1600 (proporsional) → galeri detail
+  - `og` — 1200×630 (crop) → Open Graph / preview WhatsApp
+- Gunakan `srcset` (`thumb`/`large`) + `width`/`height` eksplisit + `loading="lazy"` (kecuali gambar hero/cover pertama: `fetchpriority="high"`).
+
+### 4.3 Enum & label (semua enum mengimplementasikan `HasLabel`, dan bila relevan `HasColor`/`HasIcon` dari Filament)
+
+- **ListingType**: sale → "Dijual", rent → "Disewakan"
+- **PropertyType**: land → "Tanah", house → "Rumah", villa → "Villa", shophouse → "Ruko", apartment → "Apartemen", warehouse → "Gudang", commercial → "Ruang Usaha"
+- **PropertyStatus**: draft → "Draf" (tidak tampil publik), available → "Tersedia", reserved → "Booking", sold → "Terjual", rented → "Tersewa"
+- **PriceUnit**: total → "" (tanpa suffix), per_are → "/are", per_month → "/bulan", per_year → "/tahun", per_are_per_year → "/are/tahun"
+  - Validasi: `sale` hanya boleh `total` atau `per_are`; `rent` hanya `per_month`, `per_year`, `per_are_per_year`.
+- **Certificate**: SHM, HGB, Hak Pakai, Strata Title (SHMSRS), Girik/Petok D, Leasehold (Hak Sewa), Lainnya
+- **Zoning**: Perumahan, Pariwisata/Akomodasi, Komersial, Pertanian/Jalur Hijau, Lainnya
+- **Furnishing**: Tanpa Furnitur, Semi Furnished, Fully Furnished
+- **Facility** (preset, ikon Heroicons): kolam renang, taman, carport, garasi, AC, water heater, dapur, keamanan 24 jam, listrik PLN, air PDAM/sumur, internet, view laut, view sawah, view gunung/hutan, dekat pantai, akses jalan mobil
+- **BaliRegency**: Badung, Bangli, Buleleng, Gianyar, Jembrana, Karangasem, Klungkung, Tabanan, Kota Denpasar
+
+### 4.4 Aturan field per jenis properti (form admin & tampilan detail)
+
+| Field | Tanah | Rumah / Villa | Ruko | Apartemen | Gudang / Ruang Usaha |
+|---|---|---|---|---|---|
+| land_area | wajib | wajib | wajib | – | opsional |
+| building_area | – | wajib | wajib | wajib | wajib |
+| bedrooms / bathrooms | – | wajib | opsional | wajib | – |
+| floors | – | opsional | opsional | opsional (lantai unit) | opsional |
+| frontage / road_access | opsional | opsional | opsional | – | opsional |
+| zoning | opsional | – | – | – | opsional |
+| furnishing | – | opsional | – | opsional | – |
+| facilities | opsional | opsional | opsional | opsional | opsional |
+
+Field yang tidak relevan **disembunyikan** (bukan sekadar dikosongkan) di form maupun di halaman publik. Hanya spesifikasi yang terisi yang ditampilkan.
+
+### 4.5 Tabel `settings`
+`id`, `key` (string unique), `value` (text/json null), timestamps. Diakses lewat `App\Support\Settings` dengan `Cache::rememberForever`, cache dihapus setiap kali disimpan.
+
+| Key | Default |
+|---|---|
+| site_name | PasarAset |
+| tagline | Properti pilihan di Bali |
+| logo | null → fallback logo teks "PasarAset" |
+| logo_dark | null (opsional, untuk latar gelap/footer) |
+| favicon | null → fallback favicon default |
+| whatsapp_number | (diisi owner) |
+| whatsapp_template | `Halo PasarAset, saya tertarik dengan {title} ({code}). {url}` |
+| phone, email, address | null |
+| instagram_url, facebook_url, tiktok_url | null |
+| hero_title, hero_subtitle, hero_image | teks default + null (fallback: cover listing unggulan) |
+| about_content | teks default singkat |
+| default_meta_description | teks default |
+
+### 4.6 Tabel `users`
+Default Laravel. Hanya **1 admin**, dibuat lewat `AdminUserSeeder` dari env. `User implements FilamentUser` dengan `canAccessPanel()` → `true` hanya untuk email di env `ADMIN_EMAIL`.
+
+---
+
+## 5. Routing
+
+| Method | URL | Nama route | Keterangan |
+|---|---|---|---|
+| GET | `/` | home | Beranda |
+| GET | `/properti` | properties.index | Katalog + filter (query string) |
+| GET | `/properti/{property:slug}` | properties.show | Detail; 404 jika draft/soft-deleted |
+| GET | `/properti/{property:slug}/whatsapp` | properties.whatsapp | `whatsapp_clicks++` lalu redirect 302 ke wa.me. `throttle:30,1`, header `X-Robots-Tag: noindex` |
+| GET | `/tentang` | about | Tentang + kontak |
+| GET | `/sitemap.xml` | sitemap | Home, katalog, tentang, semua listing publik |
+| — | `/admin/*` | Filament | Login admin, CRUD, pengaturan |
+
+**Parameter filter katalog** (semua opsional, nama Indonesia agar URL mudah dibagikan):
+`tipe` (jual|sewa), `jenis` (tanah|rumah|villa|ruko|apartemen|gudang|ruang-usaha), `kabupaten` (slug), `harga_min`, `harga_max`, `q` (kata kunci judul/kawasan), `urut` (terbaru|termurah|termahal). Pagination 12/halaman.
+
+**Aturan tampil publik:** status ≠ draft. Status `sold`/`rented` tetap tampil dengan badge dan diurutkan **paling akhir**.
+
+**View counter:** `views_count++` maksimal sekali per sesi per listing (simpan id di session). Jangan hitung bot (cek user-agent sederhana).
+
+---
+
+## 6. Halaman Publik (konten & perilaku)
+
+### 6.1 Layout global
+- **Header** (sticky, latar putih, border bawah tipis): logo (dari settings) • nav: *Dijual*, *Disewakan*, *Semua Properti*, *Tentang* • tombol "Hubungi Kami" (WA). Mobile: tombol menu (≥44px) → panel menu.
+- **Footer**: logo, tagline, kontak (WA, telepon, email, alamat), sosial media (hanya yang terisi), navigasi, © tahun PasarAset.
+
+### 6.2 Beranda `/`
+1. **Hero**: foto (setting `hero_image` atau cover listing unggulan), judul + subjudul, **kotak pencarian**: toggle Dijual/Disewakan, jenis properti, kabupaten, tombol "Cari".
+2. **Properti Pilihan**: listing `is_featured` (maks. 6). Jika kosong, pakai listing terbaru.
+3. **Terbaru**: 6 listing terbaru + link "Lihat semua properti".
+4. **Jelajahi per wilayah**: hanya kabupaten yang punya listing aktif, dengan jumlahnya.
+5. **Cara membeli/menyewa** (3 langkah faktual): Pilih properti → Chat via WhatsApp → Survei lokasi & proses legal.
+6. **CTA penutup**: "Belum menemukan yang cocok? Ceritakan kebutuhan Anda" → WA.
+
+> **Dilarang** membuat statistik/testimoni palsu ("1000+ klien puas"). Hanya data nyata.
+
+### 6.3 Katalog `/properti`
+- Judul dinamis sesuai filter (mis. "Tanah Dijual di Badung").
+- Desktop: filter di sidebar kiri. Mobile: tombol "Filter" → panel bawah (bottom sheet) dengan Alpine; tampilkan jumlah filter aktif.
+- Baris atas: jumlah hasil, chip filter aktif (bisa dihapus satu per satu), dropdown urutan.
+- Grid card: 1 kolom (mobile), 2 (tablet), 3 (desktop).
+- **Empty state**: pesan jelas + tombol reset filter + CTA WA.
+- Form filter memakai GET biasa (tanpa JS pun berfungsi).
+
+### 6.4 Card properti (komponen `x-property-card`)
+- Seluruh card adalah satu `<a>` ke detail (area klik besar, fokus terlihat).
+- Foto cover rasio 4:3 (`thumb`), badge kiri atas: *Dijual/Disewakan* + jenis. Jika sold/rented: overlay gelap tipis + label "Terjual"/"Tersewa".
+- Harga pendek + unit (mis. **Rp 1,6 M**, **Rp 45 jt/are**, **Rp 350 jt/tahun**) + label "Nego" jika ada.
+- Judul (maks. 2 baris, `line-clamp-2`).
+- Lokasi: ikon pin + "Kawasan, Kabupaten".
+- Baris spesifikasi ikon: LT (m²), LB, KT, KM — hanya yang terisi.
+- Hover: sedikit naik/ganti border (150–250 ms). Hormati `prefers-reduced-motion`.
+
+### 6.5 Detail `/properti/{slug}`
+- Breadcrumb: Beranda › Properti › {Jenis} › {Judul}.
+- **Galeri**: desktop 1 foto besar + grid 4 kecil ("+N foto" di tile terakhir); mobile carousel geser dengan indikator "1/7". Klik → **lightbox** (Alpine): navigasi panah & keyboard (←/→/Esc), swipe, fokus terkunci (focus trap), tombol tutup berlabel.
+- Kepala: badge tipe & status, judul (h1), kode listing, lokasi.
+- **Panel harga** (sticky di sidebar desktop): harga lengkap (Rp 1.600.000.000) + unit, harga per are/m² otomatis untuk tanah, tombol **"Tanya via WhatsApp"** (ke route `properties.whatsapp`), tombol **Bagikan** (Web Share API, fallback salin link + toast).
+- Mobile: **bar bawah sticky** berisi harga + tombol WhatsApp.
+- **Spesifikasi utama** (grid ikon): luas tanah (m² + are), luas bangunan, KT, KM, lantai, lebar muka, akses jalan, furnitur.
+- **Legalitas**: sertifikat, masa leasehold ("Leasehold 25 tahun"), zonasi.
+- **Deskripsi** (rich text tersanitasi, tipografi nyaman dibaca, maks. ~70 karakter per baris).
+- **Fasilitas**: daftar ikon + label.
+- **Lokasi**: embed Google Maps tanpa API key:
+  - `show_exact_location = true` + koordinat → `https://www.google.com/maps?q={lat},{lng}&z=15&output=embed`
+  - selain itu → `https://www.google.com/maps?q={area}, {regency}, Bali&z=13&output=embed` + catatan "Lokasi persis diinformasikan saat survei"
+  - Tombol "Buka di Google Maps". Iframe `loading="lazy"` + `title`.
+- **Properti serupa**: 3 listing (jenis sama atau kabupaten sama, bukan listing ini).
+
+### 6.6 Tentang `/tentang`
+Konten `about_content` dari settings + blok kontak + tombol WA.
+
+### 6.7 404
+Halaman 404 sesuai brand dengan tombol ke katalog.
+
+---
+
+## 7. Panel Admin (Filament v5)
+
+### 7.1 Panel
+- Path `/admin`, **login saja** (tanpa registrasi). Reset password: opsional, hanya aktif bila SMTP sudah dikonfigurasi.
+- Branding: `brandName` & `brandLogo` dari settings (fallback teks), favicon dari settings, **warna primary = hijau brand** (palet sama dengan frontend), font Plus Jakarta Sans, bahasa Indonesia.
+- Navigasi: *Dasbor*, *Properti*, *Pengaturan Situs*. Tombol "Lihat Website" di user menu / topbar.
+
+### 7.2 Dasbor
+- **StatsOverview**: Listing tersedia • Booking • Terjual/Tersewa • Total dilihat • Total klik WhatsApp.
+- **Tabel "Paling banyak dilihat"**: 5 teratas (judul, views, klik WA, rasio klik).
+
+### 7.3 Resource Properti
+**Tabel:** thumbnail cover, kode, judul (+ kawasan di bawahnya), badge tipe & jenis, harga terformat, kabupaten, badge status (berwarna), toggle *Unggulan*, views, klik WA, diperbarui.
+Filter: tipe, jenis, status, kabupaten, unggulan, terhapus (trashed). Pencarian: judul, kode, kawasan.
+Aksi baris: *Lihat di website* (tab baru), *Edit*, *Duplikat* (replicate tanpa foto, status draft), *Hapus*. Aksi massal: ubah status, hapus, pulihkan.
+
+**Form** (section/tab yang rapi, label & helper text bahasa Indonesia):
+1. **Informasi Utama**: judul, slug (auto, bisa diedit), tipe (Dijual/Disewakan), jenis, status, unggulan.
+2. **Harga**: harga (input dengan pemisah ribuan, prefix "Rp"), satuan harga (opsi menyesuaikan tipe listing), nego. Tampilkan **pratinjau harga** (mis. "Rp 1,6 M/are") secara live.
+3. **Lokasi**: kabupaten (select), kawasan, alamat, tampilkan lokasi persis (toggle), latitude, longitude. Helper: "Di Google Maps, klik kanan titik lokasi → klik koordinat untuk menyalin". Opsional: satu input "Tempel koordinat" yang otomatis memecah `-8.65, 115.13` ke lat/lng.
+4. **Spesifikasi**: field tampil/sembunyi live sesuai §4.4. Suffix "m²", "m".
+5. **Legalitas**: sertifikat, masa leasehold (tampil & wajib hanya jika leasehold), zonasi.
+6. **Fasilitas**: CheckboxList (grid 2–3 kolom).
+7. **Deskripsi**: RichEditor (toolbar ringkas: bold, italic, heading, list, link).
+8. **Foto**: `SpatieMediaLibraryFileUpload` collection `gallery`, multiple, **reorderable** (drag), **maxFiles(7)**, image editor (crop/rotate), preview grid, helper "Foto pertama menjadi cover. Seret untuk mengurutkan."
+9. **SEO** (collapsible, tertutup default): meta title, meta description, dengan hitungan karakter.
+
+Validasi server-side sesuai §4.3/§4.4. `code` dan `published_at` diisi otomatis (model events/observer).
+
+### 7.4 Halaman Pengaturan Situs (`ManageSettings`)
+Form custom page Filament untuk semua key §4.5, dikelompokkan: *Identitas* (nama, tagline, logo, logo gelap, favicon), *Kontak & WhatsApp* (nomor WA dengan validasi format Indonesia, template pesan + daftar placeholder `{title} {code} {url} {price}`), *Sosial Media*, *Beranda* (hero), *Tentang*, *SEO default*. Tombol simpan → hapus cache settings → notifikasi sukses.
+**Logo bisa diganti kapan saja** dan langsung berlaku di header, footer, panel admin, favicon.
+
+---
+
+## 8. Logika Pendukung
+
+- **Money::short(int)**: ≥ 1 M → "Rp 1,6 M"; ≥ 1 jt → "Rp 350 jt"; selain itu format penuh. Desimal koma, maks. 1–2 digit, buang ",0".
+- **Money::full(int)**: "Rp 1.600.000.000".
+- **Property::formattedPrice()**: harga pendek + suffix `PriceUnit`.
+- **Area::format(m²)**: "500 m² (5 are)".
+- **Harga per are/m²** untuk tanah dijual dengan `price_unit = total`: price ÷ (land_area/100).
+- **WhatsApp::normalize()**: `08xx`/`+628xx`/`628xx` → `628xx`.
+- **WhatsApp::link(Property)**: `https://wa.me/{nomor}?text={urlencode(template terisi)}`.
+- **Slug unik** otomatis; jika judul berubah setelah publish, slug **tidak** berubah otomatis (agar link yang sudah dibagikan tidak mati).
+- **Cache**: settings di-cache; katalog tidak perlu cache (data kecil).
+
+---
+
+## 9. Design System & Arahan UI (wajib pakai skill ui-ux-pro-max)
+
+### 9.1 Langkah wajib sebelum menulis UI publik
+1. Jalankan design system dan **simpan** ke proyek:
+   ```bash
+   python "$SKILL_DIR/scripts/search.py" "real estate property listing marketplace trustworthy" \
+     --design-system --persist -p "PasarAset" --output-dir . --variance 3 --motion 3 --density 4
+   ```
+2. Pencarian pelengkap (satu intent per query), contoh:
+   - `"image gallery lightbox" --domain ux`
+   - `"filter mobile bottom sheet" --domain ux`
+   - `"card clickable focus" --domain ux`
+   - `"form labels validation" --domain ux`
+   - `"blade tailwind components" --stack laravel` dan `--stack html-tailwind`
+3. **Override brand** di `design-system/pasaraset/MASTER.md` (tulis di bagian atas sebagai "Brand Overrides"): warna primary **hijau** (§9.2) dan font **Plus Jakarta Sans** (§9.3), menggantikan saran warna/font dari skill jika berbeda.
+4. Sebelum selesai, jalankan **Pre-Delivery Checklist** dari skill.
+
+### 9.2 Warna (token Tailwind v4 di `resources/css/app.css` via `@theme`)
+Satu tempat untuk mengganti warna. **Komponen tidak boleh memakai hex mentah**, hanya token.
+
+```
+--color-brand-50:  #F1F8F3
+--color-brand-100: #DCEFE2
+--color-brand-200: #BBDFC8
+--color-brand-300: #8EC8A6
+--color-brand-400: #5CAA7F
+--color-brand-500: #3A8E62
+--color-brand-600: #2A734E   ← primary (tombol, link) — kontras teks putih ±5.7:1
+--color-brand-700: #235C40   ← hover/pressed
+--color-brand-800: #1E4A35
+--color-brand-900: #1A3D2D   ← footer / teks heading opsional
+--color-brand-950: #0D2219
+```
+- Netral: skala **stone** (hangat, cocok untuk nuansa Bali), latar halaman `stone-50`, card putih, border `stone-200`, teks utama `stone-900`, teks sekunder `stone-600`.
+- Status: Tersedia = brand, Booking = amber, Terjual/Tersewa = stone gelap, error = red.
+- Kontras teks minimal 4.5:1.
+- Panel Filament memakai palet brand yang sama (`->colors(['primary' => [...]])`).
+
+### 9.3 Tipografi
+- **Plus Jakarta Sans** untuk heading & body. Body 16px, line-height 1.6. Skala heading jelas (mis. 36/30/24/20/18 di desktop, lebih kecil di mobile). Harga memakai `font-semibold` + `tabular-nums`.
+
+### 9.4 Prinsip visual — "rapi, simpel, user friendly, **bukan AI slop**"
+**Lakukan:**
+- Foto properti adalah bintang utama; layout memberi ruang pada foto.
+- Banyak whitespace, grid konsisten, radius konsisten (card 12px, input/tombol 8px).
+- Border 1px tipis > bayangan tebal. Bayangan hanya halus saat hover.
+- Hierarki jelas: harga & lokasi mudah dipindai.
+- Microcopy natural bahasa Indonesia, sopan, singkat ("Tanya via WhatsApp", bukan "Unlock your dream property today!").
+- Ikon SVG Heroicons, ukuran & stroke konsisten.
+
+**Jangan:**
+- Gradien ungu/biru, teks bergradien, glassmorphism, blob/animasi latar berlebihan.
+- Emoji sebagai ikon.
+- Section generik "3 kartu fitur dengan ikon dalam lingkaran" yang tidak berisi informasi nyata.
+- Statistik, testimoni, logo partner, atau rating palsu.
+- `rounded-3xl` + `shadow-2xl` di mana-mana, animasi masuk di setiap elemen.
+- Lorem ipsum di build akhir.
+
+### 9.5 Aksesibilitas & responsif
+- Target sentuh ≥ 44×44px; fokus keyboard terlihat (ring brand); semua gambar punya `alt` bermakna (judul + "foto ke-N"); tombol ikon punya `aria-label`.
+- Uji tampilan di 375, 768, 1024, 1440 px; tanpa scroll horizontal.
+- `prefers-reduced-motion` dihormati.
+
+---
+
+## 10. SEO & Performa
+
+- `<title>` & meta description per halaman (detail: `{judul} – {harga} | PasarAset`).
+- Open Graph + Twitter card; `og:image` = konversi `og` cover → preview rapi saat link dibagikan di WhatsApp.
+- `<link rel="canonical">`; katalog dengan filter → canonical ke URL bersih + `noindex` jika ada parameter selain `tipe`/`jenis`/`kabupaten`.
+- JSON-LD `RealEstateListing` (+ `Offer` harga IDR) di halaman detail; `Organization` di beranda.
+- `sitemap.xml` dinamis + `public/robots.txt` (disallow `/admin`).
+- Gambar WebP, lazy load, dimensi eksplisit (CLS < 0.1), font `display=swap`.
+- Produksi: `php artisan optimize`, `php artisan filament:optimize`, `APP_DEBUG=false`.
+
+---
+
+## 11. Keamanan
+
+- Registrasi publik **tidak ada**; hanya 1 admin, `canAccessPanel` dibatasi email env.
+- Login Filament sudah punya rate limiting; gunakan password kuat.
+- Upload: validasi MIME & ukuran; hanya gambar.
+- Rich text disanitasi saat render (whitelist tag dasar: p, h2–h4, strong, em, ul, ol, li, a[href], br).
+- Semua output Blade memakai `{{ }}`; `{!! !!}` hanya untuk HTML yang sudah disanitasi.
+- HTTPS dipaksa di produksi (`URL::forceScheme('https')` bila `APP_ENV=production`) + SSL Hostinger.
+- `.env` tidak pernah di-commit.
+
+---
+
+## 12. Testing (Pest)
+
+Minimal feature test:
+- Beranda, katalog, detail, tentang, sitemap → 200.
+- Listing **draft** → 404 di detail & tidak muncul di katalog/sitemap.
+- Filter katalog (`tipe`, `jenis`, `kabupaten`, rentang harga, urut) memberi hasil yang benar.
+- Route WhatsApp menambah `whatsapp_clicks` dan redirect ke `wa.me` dengan teks berisi kode listing.
+- `Money::short`, `Area::format`, `WhatsApp::normalize` (unit test).
+- Validasi: `price_unit` tidak valid untuk tipe listing → gagal; leasehold tanpa `lease_years` → gagal.
+- Tamu tidak bisa akses `/admin` (redirect login); admin bisa membuka halaman list Properti.
+
+---
+
+## 13. Deploy ke Hostinger (paket Business, shared hosting)
+
+Ringkas (versi lengkap ditulis di `deploy/DEPLOY-HOSTINGER.md`):
+
+1. **hPanel**: pasang domain, aktifkan SSL, set **PHP 8.3+**, aktifkan ekstensi `gd` (atau `imagick`), `intl`, `fileinfo`, `zip`, `exif`. Buat database MySQL + user (catat nama berprefix `u123456_`). Aktifkan **SSH Access**.
+2. **Struktur folder** di server:
+   ```
+   ~/domains/{DOMAIN}/
+   ├── pasaraset/        ← kode Laravel (git clone di sini)
+   └── public_html  →  symlink ke pasaraset/public
+   ```
+   ```bash
+   cd ~/domains/{DOMAIN}
+   git clone <repo> pasaraset
+   mv public_html public_html_backup && ln -s pasaraset/public public_html
+   ```
+   Fallback jika symlink tidak bisa: `.htaccess` di `public_html` yang me-rewrite semua request ke `pasaraset/public`.
+3. **Install**:
+   ```bash
+   cd pasaraset
+   composer2 install --no-dev --optimize-autoloader   # Hostinger menyediakan composer & composer2
+   cp .env.example .env && nano .env                  # APP_ENV=production, APP_DEBUG=false, APP_URL, DB_*, ADMIN_*
+   php artisan key:generate
+   php artisan migrate --force
+   php artisan db:seed --class=AdminUserSeeder --force
+   php artisan db:seed --class=SettingSeeder --force
+   php artisan storage:link
+   php artisan optimize && php artisan filament:optimize
+   ```
+4. **Asset**: jalankan `npm run build` di lokal; folder `public/build` **di-commit** (hapus dari `.gitignore`) karena menjalankan Node di shared hosting merepotkan.
+5. **Update berikutnya**: `deploy/deploy.sh` → `git pull`, `composer2 install --no-dev -o`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan optimize`, `php artisan filament:optimize`.
+6. **Tidak perlu** queue worker maupun cron (`QUEUE_CONNECTION=sync`, konversi gambar nonQueued).
+7. Email (opsional, untuk reset password): SMTP email Hostinger di `.env`.
+
+---
+
+## 14. Environment (`.env.example` tambahan)
+
+```
+APP_NAME=PasarAset
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+APP_TIMEZONE=Asia/Makassar
+QUEUE_CONNECTION=sync
+FILESYSTEM_DISK=public
+MEDIA_DISK=public
+
+ADMIN_NAME="Owner PasarAset"
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+```
+
+---
+
+## 15. Di Luar Lingkup (fase berikutnya, jangan dikerjakan sekarang)
+Kalkulator KPR, artikel/blog, multi-bahasa (EN untuk ekspatriat), form lead tersimpan di database, virtual tour 360°, multi-admin/agen, favorit/bookmark, perbandingan properti.
+
+---
+
+## Catatan Implementasi
+
+Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dokumen ini:
+
+1. **Filter & urutan harga** (`harga_min`, `harga_max`, `urut=termurah|termahal`): memakai kolom virtual "harga efektif".
+   - Listing **jual** dengan `price_unit = per_are` → `price × (land_area / 100)` (total perkiraan).
+   - Listing jual `total` dan semua listing **sewa** → `price` apa adanya (satuan sewa memang tidak bisa disetarakan).
+2. **Font**: self-host via `@fontsource-variable/plus-jakarta-sans` (tanpa request ke Google Fonts).
+3. **Sanitasi rich text**: `symfony/html-sanitizer` dengan whitelist persis §11.
+4. **RichEditor** Filament disimpan sebagai **HTML** (bukan JSON).
+5. **Domain development**: `aset.bhareswara.site` (subdomain di Hostinger). Domain final menyusul; cukup ganti `APP_URL` + pasang domain di hPanel.
+6. **Git**: repo lokal, commit per fase. Remote (GitHub) ditambahkan saat siap deploy.
