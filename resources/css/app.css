@@ -4,7 +4,106 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Design tokens lengkap ditulis di Fase 3 (design-system/pasaraset/MASTER.md). */
+/*
+ * Design tokens PasarAset — lihat design-system/pasaraset/MASTER.md ("Brand Overrides").
+ * Satu-satunya tempat mengganti warna. Komponen hanya boleh memakai token ini
+ * (brand-*, stone-*, amber-*, red-*), tanpa hex mentah.
+ * Palet brand harus sama dengan AdminPanelProvider::BRAND (panel Filament).
+ */
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #f1f8f3;
+    --color-brand-100: #dcefe2;
+    --color-brand-200: #bbdfc8;
+    --color-brand-300: #8ec8a6;
+    --color-brand-400: #5caa7f;
+    --color-brand-500: #3a8e62;
+    --color-brand-600: #2a734e; /* primary: tombol, link */
+    --color-brand-700: #235c40; /* hover/pressed */
+    --color-brand-800: #1e4a35;
+    --color-brand-900: #1a3d2d;
+    --color-brand-950: #0d2219; /* footer */
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-stone-50 text-base/relaxed text-stone-900 antialiased;
+    }
+
+    /* Fokus keyboard selalu terlihat (ring brand), tidak muncul saat klik mouse. */
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    a,
+    button,
+    [role='button'],
+    label[for],
+    select,
+    summary {
+        touch-action: manipulation;
+    }
+
+    button:not(:disabled),
+    [role='button'],
+    summary {
+        cursor: pointer;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* Deskripsi rich text (HTML tersanitasi): p, h2–h4, strong, em, ul, ol, li, a, br. */
+@utility prose-pa {
+    @apply max-w-prose text-stone-700;
+
+    & > * + * {
+        @apply mt-4;
+    }
+
+    & h2 {
+        @apply mt-8 text-xl font-semibold text-stone-900;
+    }
+
+    & h3,
+    & h4 {
+        @apply mt-6 text-lg font-semibold text-stone-900;
+    }
+
+    & ul {
+        @apply list-disc pl-5;
+    }
+
+    & ol {
+        @apply list-decimal pl-5;
+    }
+
+    & li + li {
+        @apply mt-1;
+    }
+
+    & a {
+        @apply font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800;
+    }
+
+    & strong {
+        @apply font-semibold text-stone-900;
+    }
 }

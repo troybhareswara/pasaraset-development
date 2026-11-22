@@ -534,3 +534,4 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
 9. **Aturan field per jenis (§4.4)** disimpan di `PropertyType::FIELD_RULES` dan dipakai bersama oleh form admin & halaman detail. Field yang disembunyikan tidak dikosongkan di DB, tapi juga tidak pernah ditampilkan.
 10. **URL admin** memakai bahasa Indonesia: `/admin/properti`, `/admin/pengaturan`.
 11. **Pengaturan Situs**: file logo/hero lama tidak otomatis dihapus saat diganti (ditandai `ponytail:` di `ManageSettings::save`).
+12. **Design system** (`design-system/pasaraset/MASTER.md`): output skill ui-ux-pro-max menyarankan teal/biru, Cinzel/Josefin Sans, "Exaggerated Minimalism", dan GSAP — semuanya ditimpa oleh "Brand Overrides" sesuai §9. Tombol WhatsApp memakai hijau brand (bukan hijau WhatsApp) agar tetap satu warna aksen.
