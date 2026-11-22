@@ -165,7 +165,7 @@ $ chmod 600 .env
 $ php artisan migrate --force
 $ php artisan db:seed --class=AdminUserSeeder --force
 $ php artisan db:seed --class=SettingSeeder --force
-$ php artisan storage:link
+$ php artisan storage:link || ln -s ~/pasaraset/storage/app/public ~/pasaraset/public/storage
 $ php artisan optimize
 $ php artisan filament:optimize
 ```
@@ -239,7 +239,8 @@ Jalankan `php artisan optimize`. Link **Lupa password** di halaman login admin o
 |---|---|
 | **500 Server Error** | Lihat `storage/logs/laravel.log`. Sering karena `.env` salah atau `APP_KEY` kosong (`php artisan key:generate`). |
 | **403 Forbidden** di subdomain | Symlink ditolak → pakai fallback `.htaccess` (langkah 5). |
-| Foto tidak muncul | Jalankan `php artisan storage:link`; pastikan `APP_URL` memakai `https://` dan domain yang benar. |
+| *"Call to undefined function exec()"* saat `storage:link` | Hostinger mematikan `exec`. Buat link manual: `ln -s ~/pasaraset/storage/app/public ~/pasaraset/public/storage`. |
+| Foto tidak muncul | Pastikan `public/storage` ada (`ls -la public/storage`); pastikan `APP_URL` memakai `https://` dan domain yang benar. |
 | Tampilan berantakan / CSS tidak ada | `public/build` belum ter-commit. Jalankan `npm run build` di lokal, commit, push, deploy. |
 | Panel admin tanpa gaya | Jalankan `php artisan filament:upgrade` lalu `php artisan optimize`. |
 | *"The Process class relies on proc_open"* saat `composer2 install` | Normal di Hostinger. Pakai `--no-scripts`, lalu `php artisan package:discover` + `php artisan filament:upgrade`. |
