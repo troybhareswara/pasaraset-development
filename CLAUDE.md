@@ -7,7 +7,7 @@ Website katalog properti (jual & sewa) di Bali, satu owner/admin.
 ## Stack
 Laravel 13 (PHP 8.3+) · MySQL/MariaDB · Filament v5 (`/admin`) · Blade + Tailwind v4 + Alpine.js ·
 spatie/laravel-medialibrary (konversi WebP `nonQueued`) · symfony/html-sanitizer · Pest.
-Hosting: Hostinger Business (shared), dev domain `aset.bhareswara.site`.
+Hosting: Hostinger Business (shared), dev domain `pasar.bhareswara.site`.
 
 ## Perintah
 ```bash

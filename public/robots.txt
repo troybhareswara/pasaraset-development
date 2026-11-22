@@ -4,4 +4,4 @@ Disallow: /properti/*/whatsapp
 Disallow: /livewire
 
 # Tambahkan baris berikut setelah domain final aktif (ganti domainnya):
-# Sitemap: https://aset.bhareswara.site/sitemap.xml
+# Sitemap: https://pasar.bhareswara.site/sitemap.xml

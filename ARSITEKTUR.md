@@ -527,7 +527,7 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
 2. **Font**: self-host via `@fontsource-variable/plus-jakarta-sans` (tanpa request ke Google Fonts).
 3. **Sanitasi rich text**: `symfony/html-sanitizer` dengan whitelist persis §11.
 4. **RichEditor** Filament disimpan sebagai **HTML** (bukan JSON).
-5. **Domain development**: `aset.bhareswara.site` (subdomain di Hostinger). Domain final menyusul; cukup ganti `APP_URL` + pasang domain di hPanel.
+5. **Domain development**: `pasar.bhareswara.site` (subdomain di Hostinger). Domain final menyusul; cukup ganti `APP_URL` + pasang domain di hPanel.
 6. **Git**: repo lokal, commit per fase. Remote (GitHub) ditambahkan saat siap deploy.
 7. **Form admin "bertahap"** = 9 section bernomor berurutan dalam satu halaman (bukan wizard), agar form create & edit identik dan error validasi terlihat sekaligus.
 8. **Konversi `large`**: `Fit::Max` 1600×1600 (tidak pernah memperbesar gambar kecil); foto portrait dibatasi tinggi 1600 px, bukan lebar.

@@ -1,6 +1,6 @@
 # Deploy PasarAset ke Hostinger (paket Business)
 
-Panduan langkah demi langkah untuk memasang PasarAset di **subdomain development `aset.bhareswara.site`**.
+Panduan langkah demi langkah untuk memasang PasarAset di **subdomain development `pasar.bhareswara.site`**.
 Saat domain final siap, lihat bagian [Pindah ke domain final](#9-pindah-ke-domain-final).
 
 > Konvensi di panduan ini:
@@ -19,12 +19,12 @@ Saat domain final siap, lihat bagian [Pindah ke domain final](#9-pindah-ke-domai
 
 ## 1. Siapkan hPanel
 
-1. **Subdomain** — hPanel → *Domains* → *Subdomains* → buat `aset` untuk `bhareswara.site`.
+1. **Subdomain** — hPanel → *Domains* → *Subdomains* → buat `pasar` untuk `bhareswara.site`.
    Catat **folder dokumen** subdomain yang ditampilkan, biasanya salah satu dari:
-   - `~/domains/bhareswara.site/public_html/aset`, atau
-   - `~/domains/aset.bhareswara.site/public_html` (jika memilih *custom folder*).
+   - `~/domains/bhareswara.site/public_html/pasar`, atau
+   - `~/domains/pasar.bhareswara.site/public_html` (jika memilih *custom folder*).
    Folder ini kita sebut **`DOCROOT`**.
-2. **SSL** — hPanel → *Security* → *SSL* → pasang SSL gratis untuk `aset.bhareswara.site`. Tunggu sampai status aktif.
+2. **SSL** — hPanel → *Security* → *SSL* → pasang SSL gratis untuk `pasar.bhareswara.site`. Tunggu sampai status aktif.
 3. **Versi PHP** — hPanel → *Advanced* → *PHP Configuration* → pilih **PHP 8.3** atau **8.4**.
    Di tab *PHP Extensions*, pastikan aktif: `gd` (atau `imagick`), `intl`, `fileinfo`, `zip`, `exif`, `pdo_mysql`, `mbstring`.
 4. **Database** — hPanel → *Databases* → *Management* → buat database + user baru. Catat:
@@ -83,13 +83,13 @@ $ composer2 install --no-dev --optimize-autoloader
 ## 5. Hubungkan subdomain ke folder `public`
 
 Ganti folder `DOCROOT` dengan *symlink* ke `~/pasaraset/public`
-(contoh di bawah memakai `~/domains/bhareswara.site/public_html/aset`; sesuaikan dengan `DOCROOT` Anda):
+(contoh di bawah memakai `~/domains/bhareswara.site/public_html/pasar`; sesuaikan dengan `DOCROOT` Anda):
 
 ```bash
-$ DOCROOT=~/domains/bhareswara.site/public_html/aset
+$ DOCROOT=~/domains/bhareswara.site/public_html/pasar
 $ mv "$DOCROOT" "${DOCROOT}_backup"          # simpan isi lama (biasanya hanya default.php)
 $ ln -s ~/pasaraset/public "$DOCROOT"
-$ ls -la "$(dirname "$DOCROOT")"              # pastikan terlihat: aset -> /home/u123456789/pasaraset/public
+$ ls -la "$(dirname "$DOCROOT")"              # pastikan terlihat: pasar -> /home/u123456789/pasaraset/public
 ```
 
 ### Jika symlink tidak berfungsi (fallback)
@@ -108,7 +108,7 @@ $ cat > "$DOCROOT/.htaccess" <<'HTACCESS'
 HTACCESS
 ```
 
-Setelah itu, cek bahwa `https://aset.bhareswara.site/.env` menampilkan **404**, bukan isi file.
+Setelah itu, cek bahwa `https://pasar.bhareswara.site/.env` menampilkan **404**, bukan isi file.
 (Pada opsi ini, semua perintah berikutnya dijalankan di `"$DOCROOT"`, bukan `~/pasaraset`.)
 
 ---
@@ -126,7 +126,7 @@ Ubah nilai berikut (sisanya biarkan default):
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://aset.bhareswara.site
+APP_URL=https://pasar.bhareswara.site
 
 LOG_LEVEL=error
 
@@ -166,11 +166,11 @@ $ php artisan filament:optimize
 
 > **Jangan** menjalankan `DemoPropertySeeder` di produksi (seeder itu juga menolak berjalan di luar env `local`).
 
-Buka **https://aset.bhareswara.site/admin**, login dengan `ADMIN_EMAIL`/`ADMIN_PASSWORD`, lalu:
+Buka **https://pasar.bhareswara.site/admin**, login dengan `ADMIN_EMAIL`/`ADMIN_PASSWORD`, lalu:
 
 1. **Pengaturan Situs** → isi **nomor WhatsApp**, kontak, logo, dan teks beranda → *Simpan*.
 2. **Properti** → tambahkan listing pertama (minimal 1 foto) dengan status **Tersedia**.
-3. Buka https://aset.bhareswara.site dan coba tombol **Tanya via WhatsApp**.
+3. Buka https://pasar.bhareswara.site dan coba tombol **Tanya via WhatsApp**.
 
 Setelah login berhasil, Anda boleh menghapus baris `ADMIN_PASSWORD` dari `.env` (akun sudah tersimpan di database).
 
