@@ -85,6 +85,16 @@ return [
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*
+    | Akun admin tunggal (dibuat AdminUserSeeder). Hanya email ini yang boleh masuk /admin.
+    */
+
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Owner PasarAset'),
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
