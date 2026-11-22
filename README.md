@@ -1,58 +1,111 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PasarAset
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website katalog properti (jual & sewa) di Bali. Pengunjung menjelajah katalog lalu menghubungi owner lewat WhatsApp;
+owner mengelola listing dan pengaturan situs di panel admin `/admin`.
 
-## About Laravel
+**Stack:** Laravel 13 · PHP 8.3+ · MySQL/MariaDB · Filament v5 · Blade + Tailwind CSS v4 + Alpine.js ·
+spatie/laravel-medialibrary · Pest.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Dokumen penting:
+- [ARSITEKTUR.md](ARSITEKTUR.md) — sumber kebenaran (skema, route, UI, keamanan) + *Catatan Implementasi*
+- [design-system/pasaraset/MASTER.md](design-system/pasaraset/MASTER.md) — design system & Brand Overrides
+- [deploy/DEPLOY-HOSTINGER.md](deploy/DEPLOY-HOSTINGER.md) — panduan deploy ke Hostinger
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Menjalankan di komputer lokal
 
-## Learning Laravel
+### 1. Prasyarat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **PHP 8.3+** dengan ekstensi `gd`, `intl`, `fileinfo`, `zip`, `exif`, `pdo_mysql`
+- **Composer 2**, **Node.js 20+** & npm
+- **MySQL/MariaDB** — pilih salah satu: XAMPP, Laragon (Windows), atau Herd/DBngin (macOS)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 2. Pasang proyek
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-repo> pasaraset && cd pasaraset
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 3. Database
 
-## Contributing
+Buat database kosong bernama `pasaraset` (lewat phpMyAdmin atau perintah di bawah), lalu sesuaikan `DB_*` di `.env`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+mysql -u root -e "CREATE DATABASE pasaraset CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
 
-## Code of Conduct
+| Tool | `DB_HOST` | `DB_USERNAME` | `DB_PASSWORD` |
+|---|---|---|---|
+| XAMPP | `127.0.0.1` | `root` | *(kosong)* |
+| Laragon | `127.0.0.1` | `root` | *(kosong)* |
+| Herd + DBngin | `127.0.0.1` | `root` | *(kosong)* |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4. Akun admin
 
-## Security Vulnerabilities
+Isi di `.env`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+ADMIN_NAME="Owner PasarAset"
+ADMIN_EMAIL=admin@pasaraset.test
+ADMIN_PASSWORD=password-anda
+```
 
-## License
+Hanya email `ADMIN_EMAIL` yang boleh masuk panel admin.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 5. Migrasi + data
+
+```bash
+php artisan migrate --seed      # buat tabel + admin + pengaturan default + 8 listing demo (hanya di APP_ENV=local)
+php artisan storage:link        # agar foto bisa dibuka dari browser
+```
+
+Ingin mengulang dari nol? `php artisan migrate:fresh --seed`.
+Seeder demo (`DemoPropertySeeder`) membuat foto placeholder secara lokal dengan GD, jadi bisa jalan tanpa internet.
+
+### 6. Jalankan
+
+```bash
+php artisan serve     # http://localhost:8000
+npm run dev           # (terminal kedua) Vite, CSS/JS otomatis ter-refresh saat diedit
+```
+
+- Website: http://localhost:8000
+- Panel admin: http://localhost:8000/admin
+
+---
+
+## Perintah penting
+
+| Perintah | Fungsi |
+|---|---|
+| `npm run build` | Build CSS/JS produksi ke `public/build` (**wajib sebelum commit** jika mengubah tampilan) |
+| `php artisan test` | Jalankan semua test (Pest, memakai SQLite in-memory) |
+| `./vendor/bin/pint` | Merapikan format kode PHP |
+| `php artisan migrate:fresh --seed` | Reset database + data demo |
+| `php artisan optimize:clear` | Hapus semua cache (config, route, view) |
+
+---
+
+## Struktur singkat
+
+```
+app/Enums/              # tipe listing, jenis, status, satuan harga, sertifikat, fasilitas, kabupaten
+app/Models/Property.php # model utama: scope public()/filter(), kode PA-0001, slug, konversi foto WebP
+app/Support/            # Money (format Rupiah), Area (m² + are), WhatsApp, Settings (ber-cache), Html (sanitasi)
+app/Filament/           # panel admin: resource Properti, halaman Pengaturan Situs, widget dasbor
+app/Http/Controllers/   # halaman publik, redirect WhatsApp, sitemap
+resources/views/        # Blade: layouts, components (card, galeri, filter, SEO, ...), halaman
+resources/css/app.css   # design token (@theme) — satu-satunya tempat mengganti warna
+deploy/                 # deploy.sh + panduan Hostinger
+```
+
+## Deploy
+
+Lihat [deploy/DEPLOY-HOSTINGER.md](deploy/DEPLOY-HOSTINGER.md). Ringkasnya: build asset di lokal → push ke GitHub →
+di server `git clone`, `composer2 install --no-dev`, isi `.env`, `migrate`, seed admin & pengaturan, `storage:link`, `optimize`.
+Update berikutnya cukup `bash deploy/deploy.sh`.
