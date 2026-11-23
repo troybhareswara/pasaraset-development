@@ -13,11 +13,15 @@ use App\Enums\PropertyType;
 use App\Enums\Zoning;
 use App\Models\Property;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
+use Throwable;
 
 /**
  * 8 listing contoh di Bali untuk pengembangan lokal.
- * Foto dibuat lokal dengan GD (tanpa download), jadi seeder ini jalan offline.
+ * Foto diunduh dari Unsplash (lisensi Unsplash: bebas dipakai, tanpa atribusi wajib) agar katalog terlihat nyata.
+ * Tanpa internet, seeder memakai gambar placeholder buatan GD, jadi tetap bisa jalan offline.
+ * Foto stok ini HANYA untuk demo lokal — listing produksi wajib memakai foto asli properti.
  */
 class DemoPropertySeeder extends Seeder
 {
@@ -30,19 +34,41 @@ class DemoPropertySeeder extends Seeder
         foreach ($this->listings() as $index => [$photos, $attributes]) {
             $property = Property::create($attributes + ['is_negotiable' => true]);
 
-            for ($n = 1; $n <= $photos; $n++) {
-                $property->addMedia($this->placeholderImage($index, $n))
+            foreach ($photos as $i => $photoId) {
+                $n = $i + 1;
+                $property->addMedia($this->downloadPhoto($photoId) ?? $this->placeholderImage($index, $n))
                     ->usingName("{$property->title} foto {$n}")
                     ->toMediaCollection('gallery');
             }
         }
     }
 
-    /** @return list<array{int, array<string, mixed>}> [jumlah foto, atribut] */
+    /** Unduh foto Unsplash 1600×1200 (JPEG) ke file sementara; null jika gagal (offline, timeout). */
+    private function downloadPhoto(string $id): ?string
+    {
+        try {
+            $response = Http::timeout(20)->get("https://images.unsplash.com/photo-{$id}", [
+                'fm' => 'jpg', 'fit' => 'crop', 'w' => 1600, 'h' => 1200, 'q' => 80,
+            ]);
+        } catch (Throwable) {
+            return null;
+        }
+
+        if (! $response->successful() || ! str_starts_with((string) $response->header('Content-Type'), 'image/')) {
+            return null;
+        }
+
+        $path = sys_get_temp_dir().'/pasaraset-'.uniqid().'.jpg';
+        file_put_contents($path, $response->body());
+
+        return $path;
+    }
+
+    /** @return list<array{list<string>, array<string, mixed>}> [ID foto Unsplash, atribut] */
     private function listings(): array
     {
         return [
-            [5, [
+            [['1544644181-af0e1e14916f', '1546845776-dcdf70fd09e3', '1559628233-100c798642d4', '1586984456747-d78bd259c534', '1724568835094-44437e96db5e'], [
                 'title' => 'Tanah Kavling View Sawah di Canggu',
                 'listing_type' => ListingType::Sale, 'property_type' => PropertyType::Land,
                 'status' => PropertyStatus::Available, 'is_featured' => true,
@@ -54,7 +80,7 @@ class DemoPropertySeeder extends Seeder
                 'show_exact_location' => true, 'latitude' => -8.6478, 'longitude' => 115.1385,
                 'description' => '<p>Tanah datar seluas 5 are dengan pemandangan sawah terbuka, 5 menit ke Pantai Batu Bolong. Cocok untuk villa atau rumah tinggal.</p><h3>Keunggulan</h3><ul><li>Akses jalan mobil 6 meter</li><li>Listrik PLN sudah tersedia di depan lokasi</li><li>Zonasi pariwisata</li></ul>',
             ]],
-            [7, [
+            [['1613977257363-707ba9348227', '1627357059324-0346e7f7fb7e', '1760067538612-c0ecd3bc3d3a', '1760067537116-de1f76fe8f95', '1613409466919-04694cb788b9', '1774280954999-9758f11f3d41', '1559628233-eb1b1a45564b'], [
                 'title' => 'Villa 3 Kamar dengan Kolam Renang di Ubud',
                 'listing_type' => ListingType::Sale, 'property_type' => PropertyType::Villa,
                 'status' => PropertyStatus::Available, 'is_featured' => true,
@@ -65,7 +91,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Gianyar, 'area' => 'Ubud',
                 'description' => '<p>Villa dua lantai bergaya tropis modern di tengah suasana tenang Ubud. Dilengkapi kolam renang pribadi dan taman yang menghadap sawah.</p><p>Dijual lengkap dengan furnitur, siap dihuni atau disewakan kembali.</p>',
             ]],
-            [4, [
+            [['1706808849780-7a04fbac83ef', '1720161263981-84281892ee4b', '1668277155756-0ebb2801f6b4', '1700512825920-22c85553fc0c'], [
                 'title' => 'Villa Tebing 2 Kamar View Laut di Uluwatu',
                 'listing_type' => ListingType::Rent, 'property_type' => PropertyType::Villa,
                 'status' => PropertyStatus::Available, 'is_featured' => true,
@@ -76,7 +102,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Badung, 'area' => 'Uluwatu',
                 'description' => '<p>Villa di atas tebing dengan pemandangan laut lepas. Disewakan tahunan, minimal kontrak 1 tahun.</p>',
             ]],
-            [5, [
+            [['1580587771525-78b9dba3b914', '1600596542815-ffad4c1539a9', '1619989652700-9984844cb0ea', '1665153515938-97aac6893f2c', '1613553474179-e1eda3ea5734'], [
                 'title' => 'Rumah Keluarga 3 Kamar Dekat Pantai Sanur',
                 'listing_type' => ListingType::Sale, 'property_type' => PropertyType::House,
                 'status' => PropertyStatus::Reserved,
@@ -88,7 +114,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Denpasar, 'area' => 'Sanur',
                 'description' => '<p>Rumah dua lantai di lingkungan perumahan yang tenang, sekitar 1 km dari Pantai Sanur. Dekat sekolah internasional dan pusat perbelanjaan.</p>',
             ]],
-            [3, [
+            [['1593578351841-36ba2265172b', '1665340823691-102e674b5e28', '1610016799660-9186ac63b50f'], [
                 'title' => 'Ruko 3 Lantai Pinggir Jalan Utama Teuku Umar',
                 'listing_type' => ListingType::Sale, 'property_type' => PropertyType::Shophouse,
                 'status' => PropertyStatus::Sold,
@@ -100,7 +126,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Denpasar, 'area' => 'Teuku Umar',
                 'description' => '<p>Ruko strategis di jalan utama dengan arus lalu lintas tinggi. Cocok untuk kantor, klinik, atau toko.</p>',
             ]],
-            [4, [
+            [['1562968270-8d9dd71cb251', '1608335715837-1994a535d5c3', '1616484173745-07f25fd0547f', '1611161356639-697ae33b8ba3'], [
                 'title' => 'Tanah Sewa Jangka Panjang Dekat Pantai Kedungu',
                 'listing_type' => ListingType::Rent, 'property_type' => PropertyType::Land,
                 'status' => PropertyStatus::Available,
@@ -111,7 +137,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Tabanan, 'area' => 'Kedungu',
                 'description' => '<p>Tanah 15 are untuk disewa jangka panjang (minimal 20 tahun), 300 meter dari Pantai Kedungu. Cocok untuk resort kecil atau villa.</p>',
             ]],
-            [4, [
+            [['1702014857653-dcea938d51f0', '1702014860012-e0139aae6f69', '1702014862053-946a122b920d', '1652882860902-7c6b0f88ef23'], [
                 'title' => 'Apartemen Studio Furnished di Kuta',
                 'listing_type' => ListingType::Rent, 'property_type' => PropertyType::Apartment,
                 'status' => PropertyStatus::Available,
@@ -122,7 +148,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Badung, 'area' => 'Kuta',
                 'description' => '<p>Unit studio di lantai 3 dengan kolam renang bersama dan keamanan 24 jam. Jalan kaki 10 menit ke Pantai Kuta.</p>',
             ]],
-            [3, [
+            [['1759299710361-6a92c9e7696f', '1791540133579-af633981d5ff', '1760432451856-0bd8d6b165c6'], [
                 'title' => 'Ruang Usaha Pinggir Jalan di Lovina',
                 'listing_type' => ListingType::Rent, 'property_type' => PropertyType::Commercial,
                 'status' => PropertyStatus::Rented,

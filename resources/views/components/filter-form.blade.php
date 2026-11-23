@@ -4,7 +4,6 @@
     use App\Enums\PropertyType;
     use App\Support\Money;
 
-    $priceSteps = [10_000_000, 50_000_000, 100_000_000, 500_000_000, 1_000_000_000, 2_000_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000];
     $select = 'mt-1.5 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none';
 @endphp
 {{-- GET biasa: tetap berfungsi tanpa JavaScript. --}}
@@ -49,7 +48,7 @@
                     <label for="filter-{{ $name }}" class="sr-only">{{ $label }}</label>
                     <select id="filter-{{ $name }}" name="{{ $name }}" class="{{ $select }}">
                         <option value="">{{ $empty }}</option>
-                        @foreach ($priceSteps as $step)
+                        @foreach (\App\Models\Property::PRICE_STEPS as $step)
                             <option value="{{ $step }}" @selected(($filters[$name] ?? '') === (string) $step)>{{ Money::short($step) }}</option>
                         @endforeach
                     </select>

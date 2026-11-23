@@ -43,7 +43,7 @@
                     <x-badge tone="neutral">{{ $property->property_type->getLabel() }}</x-badge>
                     <x-status-badge :status="$property->status" />
                 </div>
-                <h1 class="mt-3 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">{{ $property->title }}</h1>
+                <h1 class="mt-3 text-2xl font-bold leading-tight tracking-tight text-stone-900 sm:text-4xl">{{ $property->title }}</h1>
                 <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-stone-600">
                     <span class="flex items-center gap-1.5">
                         <x-heroicon-o-map-pin class="size-5 shrink-0" aria-hidden="true" />
@@ -55,9 +55,9 @@
 
             {{-- Panel harga (sticky di desktop) --}}
             <aside class="lg:col-start-3 lg:row-span-2 lg:row-start-1" aria-label="Harga dan kontak">
-                <div class="rounded-xl border border-stone-200 bg-white p-5 lg:sticky lg:top-24">
+                <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm shadow-stone-900/5 sm:p-6 lg:sticky lg:top-24">
                     <p class="text-sm text-stone-600">Harga {{ $property->listing_type === \App\Enums\ListingType::Sale ? 'jual' : 'sewa' }}</p>
-                    <p class="mt-1 text-2xl font-bold tabular-nums text-stone-900">
+                    <p class="mt-1 text-[1.75rem] font-bold leading-tight tabular-nums tracking-tight text-stone-900">
                         {{ Money::full($property->price) }}<span class="text-base font-medium text-stone-600">{{ $property->price_unit->suffix() }}</span>
                     </p>
                     @if ($perAre)
@@ -92,7 +92,7 @@
             <div class="space-y-10 lg:col-span-2">
                 @if ($specs)
                     <section aria-labelledby="spesifikasi">
-                        <h2 id="spesifikasi" class="text-xl font-semibold text-stone-900">Spesifikasi</h2>
+                        <h2 id="spesifikasi" class="text-xl font-bold tracking-tight text-stone-900">Spesifikasi</h2>
                         <dl class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($specs as $spec)
                                 <x-spec-item :icon="$spec['icon']" :label="$spec['label']" :value="$spec['value']" />
@@ -103,7 +103,7 @@
 
                 @if ($legal)
                     <section aria-labelledby="legalitas">
-                        <h2 id="legalitas" class="text-xl font-semibold text-stone-900">Legalitas</h2>
+                        <h2 id="legalitas" class="text-xl font-bold tracking-tight text-stone-900">Legalitas</h2>
                         <dl class="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
                             @foreach ($legal as $label => $value)
                                 <div class="flex justify-between gap-4 px-4 py-3">
@@ -116,14 +116,14 @@
                 @endif
 
                 <section aria-labelledby="deskripsi">
-                    <h2 id="deskripsi" class="text-xl font-semibold text-stone-900">Deskripsi</h2>
+                    <h2 id="deskripsi" class="text-xl font-bold tracking-tight text-stone-900">Deskripsi</h2>
                     {{-- Aman: sudah disanitasi dengan whitelist §11 (App\Support\Html). --}}
                     <div class="prose-pa mt-4">{!! $property->descriptionHtml() !!}</div>
                 </section>
 
                 @if ($facilities)
                     <section aria-labelledby="fasilitas">
-                        <h2 id="fasilitas" class="text-xl font-semibold text-stone-900">Fasilitas</h2>
+                        <h2 id="fasilitas" class="text-xl font-bold tracking-tight text-stone-900">Fasilitas</h2>
                         <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($facilities as $facility)
                                 <li class="flex items-center gap-3 text-stone-800">
@@ -136,7 +136,7 @@
                 @endif
 
                 <section aria-labelledby="lokasi">
-                    <h2 id="lokasi" class="text-xl font-semibold text-stone-900">Lokasi</h2>
+                    <h2 id="lokasi" class="text-xl font-bold tracking-tight text-stone-900">Lokasi</h2>
                     <p class="mt-2 text-stone-700">
                         {{ $property->hasExactLocation() && $property->address ? $property->address.', ' : '' }}{{ $property->location() }}, Bali
                     </p>
@@ -160,7 +160,7 @@
 
         @if ($similar->isNotEmpty())
             <section aria-labelledby="serupa" class="mt-16 border-t border-stone-200 pt-10">
-                <h2 id="serupa" class="text-xl font-semibold text-stone-900 sm:text-2xl">Properti serupa</h2>
+                <h2 id="serupa" class="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">Properti serupa</h2>
                 <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($similar as $item)
                         <x-property-card :property="$item" />

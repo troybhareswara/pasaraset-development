@@ -34,7 +34,7 @@
         <div class="flex items-center gap-2">
             <a href="{{ $contactUrl }}" target="_blank" rel="noopener"
                class="hidden min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 sm:inline-flex">
-                <x-heroicon-o-chat-bubble-left-right class="size-5" aria-hidden="true" />
+                <x-icon.whatsapp class="size-5" />
                 Hubungi Kami
             </a>
             <button type="button" @click="open = ! open" :aria-expanded="open" aria-controls="menu-mobile"
@@ -61,7 +61,7 @@
             <li class="pt-2 sm:hidden">
                 <a href="{{ $contactUrl }}" target="_blank" rel="noopener"
                    class="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">
-                    <x-heroicon-o-chat-bubble-left-right class="size-5" aria-hidden="true" />
+                    <x-icon.whatsapp class="size-5" />
                     Hubungi Kami
                 </a>
             </li>

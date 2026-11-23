@@ -24,6 +24,30 @@
     --color-brand-800: #1e4a35;
     --color-brand-900: #1a3d2d;
     --color-brand-950: #0d2219; /* footer */
+
+    /* Hijau resmi WhatsApp — hanya untuk logo WhatsApp di latar gelap (kontras teks putih di atasnya tidak cukup). */
+    --color-whatsapp: #25d366;
+
+    /* Plus Jakarta Sans sudah berbentuk lebar-rapat; -0.025em bawaan membuat huruf judul berdempetan. */
+    --tracking-tight: -0.015em;
+
+    /* Gerak: ease-out-quint, tanpa pantulan. */
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-rise: rise 700ms var(--ease-out-quint) both;
+    --animate-settle: settle 1400ms var(--ease-out-quint) both; /* foto hero: zoom-out pelan saat halaman dibuka */
+
+    @keyframes settle {
+        from {
+            transform: scale(1.06);
+        }
+    }
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
 }
 
 @layer base {
@@ -36,6 +60,16 @@
     }
 
     /* Fokus keyboard selalu terlihat (ring brand), tidak muncul saat klik mouse. */
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-brand-600;
     }

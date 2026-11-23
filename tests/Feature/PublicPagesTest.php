@@ -18,6 +18,22 @@ it('renders all public pages', function () {
     $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
 });
 
+it('shows home categories and regions only for active listings', function () {
+    Property::factory()->create(['property_type' => PropertyType::Villa, 'regency' => BaliRegency::Gianyar, 'status' => PropertyStatus::Available]);
+    Property::factory()->create(['property_type' => PropertyType::Warehouse, 'regency' => BaliRegency::Buleleng, 'status' => PropertyStatus::Sold]);
+
+    $this->get('/')->assertOk()
+        ->assertSee(['Cari berdasarkan jenis', '1 listing', 'Gianyar'])
+        ->assertSee(['name="tipe"', 'name="kabupaten"', 'name="jenis"', 'name="harga_max"'], false)
+        ->assertDontSee(['jenis=gudang', 'kabupaten=buleleng'], false);
+});
+
+it('labels a sold spotlight listing on the home page', function () {
+    Property::factory()->create(['title' => 'Villa Sorotan Laku', 'is_featured' => true, 'status' => PropertyStatus::Sold]);
+
+    $this->get('/')->assertOk()->assertSeeInOrder(['Terjual', 'Villa Sorotan Laku']);
+});
+
 it('renders the branded 404 page', function () {
     $this->get('/properti/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
 });

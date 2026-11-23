@@ -36,7 +36,7 @@
                 @if ($whatsapp)
                     <li>
                         <a href="{{ WhatsApp::chat() }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
-                            <x-heroicon-o-chat-bubble-left-right class="size-5 shrink-0" aria-hidden="true" />
+                            <x-icon.whatsapp class="size-5 shrink-0 text-whatsapp" />
                             WhatsApp +{{ WhatsApp::normalize($whatsapp) }}
                         </a>
                     </li>

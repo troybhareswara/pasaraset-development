@@ -31,6 +31,9 @@ class Property extends Model implements HasMedia
 
     public const MAX_PHOTOS = 7;
 
+    /** Preset rentang harga untuk filter (katalog & pencarian beranda). */
+    public const PRICE_STEPS = [10_000_000, 50_000_000, 100_000_000, 500_000_000, 1_000_000_000, 2_000_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000];
+
     /** Harga yang bisa dibandingkan untuk filter/urutan (lihat Catatan Implementasi #1). */
     public const EFFECTIVE_PRICE_SQL = "CASE WHEN listing_type = 'sale' AND price_unit = 'per_are' AND land_area IS NOT NULL THEN price * land_area / 100 ELSE price END";
 

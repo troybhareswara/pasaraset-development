@@ -43,19 +43,14 @@ class PropertiesTable
                     ->conversion('thumb')
                     ->limit(1)
                     ->imageSize(56),
-                TextColumn::make('code')
-                    ->label('Kode')
-                    ->searchable()
-                    ->sortable(),
+                // Kode & lokasi jadi baris kedua judul; tipe listing di bawah harga — menghemat 2 kolom agar tabel muat di laptop 1280 px.
                 TextColumn::make('title')
                     ->label('Judul')
-                    ->searchable(['title', 'area'])
-                    ->description(fn (Property $record) => $record->area)
-                    ->limit(45)
-                    ->wrap(),
-                TextColumn::make('listing_type')
-                    ->label('Tipe')
-                    ->badge(),
+                    ->searchable(['title', 'area', 'code'])
+                    ->description(fn (Property $record) => $record->code.' · '.$record->location())
+                    ->limit(60)
+                    ->wrap()
+                    ->extraHeaderAttributes(['style' => 'min-width: 14rem']),
                 TextColumn::make('property_type')
                     ->label('Jenis')
                     ->badge()
@@ -63,10 +58,15 @@ class PropertiesTable
                 TextColumn::make('price')
                     ->label('Harga')
                     ->formatStateUsing(fn (Property $record) => $record->formattedPrice())
+                    ->description(fn (Property $record) => $record->listing_type->getLabel())
                     ->sortable(),
+                TextColumn::make('code')
+                    ->label('Kode')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('regency')
                     ->label('Kabupaten')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->badge(),
                 ToggleColumn::make('is_featured')
@@ -74,16 +74,18 @@ class PropertiesTable
                 TextColumn::make('views_count')
                     ->label('Dilihat')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('whatsapp_clicks')
                     ->label('Klik WA')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
                     ->since()
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('listing_type')->label('Tipe')->options(ListingType::class),
@@ -94,14 +96,15 @@ class PropertiesTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                Action::make('viewOnSite')
-                    ->label('Lihat di website')
-                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                    ->url(fn (Property $record) => route('properties.show', $record))
-                    ->openUrlInNewTab()
-                    ->visible(fn (Property $record) => ! $record->trashed() && $record->status !== PropertyStatus::Draft),
-                EditAction::make(),
+                EditAction::make()->iconButton()->tooltip('Ubah'),
+                // Aksi sekunder di menu ⋯ agar kolom aksi tidak memaksa tabel menggulir ke samping.
                 ActionGroup::make([
+                    Action::make('viewOnSite')
+                        ->label('Lihat di website')
+                        ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                        ->url(fn (Property $record) => route('properties.show', $record))
+                        ->openUrlInNewTab()
+                        ->visible(fn (Property $record) => ! $record->trashed() && $record->status !== PropertyStatus::Draft),
                     ReplicateAction::make()
                         ->label('Duplikat')
                         ->modalDescription('Salinan dibuat sebagai draf, tanpa foto.')
