@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 
         // Listing contoh hanya untuk pengembangan lokal, jangan pernah di produksi.
         if (app()->isLocal()) {
-            $this->call(DemoPropertySeeder::class);
+            $this->call([DemoPropertySeeder::class, DemoAssetSeeder::class]);
         }
     }
 }

@@ -5,6 +5,7 @@ use App\Enums\ListingType;
 use App\Enums\PriceUnit;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
+use App\Models\Asset;
 use App\Models\Property;
 use App\Support\Settings;
 
@@ -18,14 +19,16 @@ it('renders all public pages', function () {
     $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
 });
 
-it('shows home categories and regions only for active listings', function () {
+it('shows home category tiles and regions only for active listings', function () {
     Property::factory()->create(['property_type' => PropertyType::Villa, 'regency' => BaliRegency::Gianyar, 'status' => PropertyStatus::Available]);
     Property::factory()->create(['property_type' => PropertyType::Warehouse, 'regency' => BaliRegency::Buleleng, 'status' => PropertyStatus::Sold]);
+    Asset::factory()->create(['status' => PropertyStatus::Available]); // 1 mobil aktif
+    Asset::factory()->motorcycle()->create(['status' => PropertyStatus::Sold]); // motor: tidak aktif
 
     $this->get('/')->assertOk()
-        ->assertSee(['Cari berdasarkan jenis', '1 listing', 'Gianyar'])
-        ->assertSee(['name="tipe"', 'name="kabupaten"', 'name="jenis"', 'name="harga_max"'], false)
-        ->assertDontSee(['jenis=gudang', 'kabupaten=buleleng'], false);
+        ->assertSee(['Jelajahi aset', 'Properti', 'Mobil', '1 listing', 'Gianyar'])
+        ->assertSee([route('assets.index', 'mobil').'"', 'name="tipe"', 'name="kabupaten"', 'name="jenis"', 'name="harga_max"', 'name="merek"'], false)
+        ->assertDontSee(['kabupaten=buleleng', 'href="'.route('assets.index', 'motor').'"\n'], false);
 });
 
 it('labels a sold spotlight listing on the home page', function () {

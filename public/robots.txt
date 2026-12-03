@@ -1,6 +1,9 @@
 User-agent: *
 Disallow: /admin
 Disallow: /properti/*/whatsapp
+Disallow: /mobil/*/whatsapp
+Disallow: /motor/*/whatsapp
+Disallow: /aset-lainnya/*/whatsapp
 Disallow: /livewire
 
 # Tambahkan baris berikut setelah domain final aktif (ganti domainnya):

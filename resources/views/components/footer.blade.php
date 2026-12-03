@@ -10,17 +10,19 @@
     $whatsapp = Settings::get('whatsapp_number');
     $hasContact = $whatsapp || Settings::get('phone') || Settings::get('email') || Settings::get('address');
 @endphp
-<footer class="bg-brand-950 text-stone-300">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+<footer class="relative bg-charcoal-950 text-stone-300">
+    {{-- Garis emas tipis sebagai pemisah dari konten (seluruh situs gelap). --}}
+    <div class="h-px bg-linear-to-r from-transparent via-gold-500/50 to-transparent" aria-hidden="true"></div>
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div class="lg:col-span-2">
-            <x-logo dark class="h-9 w-auto" />
-            <p class="mt-3 max-w-sm text-sm">{{ Settings::get('tagline') }}</p>
+            <x-logo variant="stacked" class="h-16 w-auto" />
+            <p class="heading mt-6 max-w-sm text-2xl font-medium text-stone-200">{{ Settings::get('tagline') }}</p>
             @if ($socials)
                 <ul class="mt-5 flex flex-wrap gap-2">
                     @foreach ($socials as $label => $url)
                         <li>
                             <a href="{{ $url }}" target="_blank" rel="noopener"
-                               class="inline-flex min-h-11 items-center rounded-lg border border-white/15 px-3 text-sm font-medium text-white hover:bg-white/10">
+                               class="inline-flex min-h-11 items-center rounded-md border border-white/15 px-4 text-xs font-semibold tracking-[0.14em] uppercase text-stone-200 transition-colors hover:border-gold-500 hover:text-gold-200">
                                 {{ $label }}
                             </a>
                         </li>
@@ -31,11 +33,11 @@
 
         @if ($hasContact)
         <div>
-            <h2 class="text-sm font-semibold text-white">Kontak</h2>
-            <ul class="mt-3 space-y-1 text-sm">
+            <h2 class="kicker text-gold-300">Kontak</h2>
+            <ul class="mt-4 space-y-1 text-sm">
                 @if ($whatsapp)
                     <li>
-                        <a href="{{ WhatsApp::chat() }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+                        <a href="{{ WhatsApp::chat() }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
                             <x-icon.whatsapp class="size-5 shrink-0 text-whatsapp" />
                             WhatsApp +{{ WhatsApp::normalize($whatsapp) }}
                         </a>
@@ -43,14 +45,14 @@
                 @endif
                 @if ($phone = Settings::get('phone'))
                     <li>
-                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
                             <x-heroicon-o-phone class="size-5 shrink-0" aria-hidden="true" /> {{ $phone }}
                         </a>
                     </li>
                 @endif
                 @if ($email = Settings::get('email'))
                     <li>
-                        <a href="mailto:{{ $email }}" class="inline-flex min-h-11 items-center gap-2 break-all hover:text-white">
+                        <a href="mailto:{{ $email }}" class="inline-flex min-h-11 items-center gap-2 break-all hover:text-gold-200">
                             <x-heroicon-o-envelope class="size-5 shrink-0" aria-hidden="true" /> {{ $email }}
                         </a>
                     </li>
@@ -65,16 +67,18 @@
         @endif
 
         <nav aria-label="Navigasi footer" @class(['lg:col-start-4' => ! $hasContact])>
-            <h2 class="text-sm font-semibold text-white">Jelajahi</h2>
-            <ul class="mt-3 space-y-1 text-sm">
-                <li><a href="{{ route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-white">Properti dijual</a></li>
-                <li><a href="{{ route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-white">Properti disewakan</a></li>
-                <li><a href="{{ route('properties.index') }}" class="inline-flex min-h-11 items-center hover:text-white">Semua properti</a></li>
-                <li><a href="{{ route('about') }}" class="inline-flex min-h-11 items-center hover:text-white">Tentang kami</a></li>
+            <h2 class="kicker text-gold-300">Jelajahi</h2>
+            <ul class="mt-4 space-y-1 text-sm">
+                <li><a href="{{ route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">Properti dijual</a></li>
+                <li><a href="{{ route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">Properti disewakan</a></li>
+                @foreach (\App\Enums\AssetCategory::cases() as $category)
+                    <li><a href="{{ route('assets.index', $category->slug()) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ $category->getLabel() }}</a></li>
+                @endforeach
+                <li><a href="{{ route('about') }}" class="inline-flex min-h-11 items-center hover:text-gold-200">Tentang kami</a></li>
             </ul>
         </nav>
     </div>
     <div class="border-t border-white/10">
-        <p class="mx-auto max-w-7xl px-4 py-5 text-sm sm:px-6 lg:px-8">© {{ now()->year }} {{ Settings::get('site_name') }}. Semua hak dilindungi.</p>
+        <p class="mx-auto max-w-7xl px-4 py-6 text-xs tracking-wide text-stone-400 sm:px-6 lg:px-8">© {{ now()->year }} {{ Settings::get('site_name') }}. Semua hak dilindungi.</p>
     </div>
 </footer>

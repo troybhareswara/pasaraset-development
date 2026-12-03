@@ -28,10 +28,16 @@ enum PropertyStatus: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::Draft => 'gray',
-            self::Available => 'primary',
+            self::Available => 'success',
             self::Reserved => 'warning',
             self::Sold, self::Rented => 'stone',
         };
+    }
+
+    /** Status untuk aset yang hanya dijual (tanpa Tersewa). @return list<self> */
+    public static function saleOptions(): array
+    {
+        return [self::Draft, self::Available, self::Reserved, self::Sold];
     }
 
     /** Terjual/Tersewa: tetap tampil publik tapi di urutan paling akhir. */

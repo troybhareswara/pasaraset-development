@@ -2,8 +2,8 @@
 @php
     use App\Enums\PropertyStatus;
     $tone = match ($status) {
-        PropertyStatus::Available => 'brand',
-        PropertyStatus::Reserved => 'amber',
+        PropertyStatus::Available => 'success',
+        PropertyStatus::Reserved => 'booking',
         default => 'dark',
     };
 @endphp

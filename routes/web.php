@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\AssetCategory;
+use App\Http\Controllers\AssetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PropertyController;
@@ -15,3 +17,12 @@ Route::get('/properti/{property:slug}/whatsapp', WhatsAppRedirectController::cla
     ->name('properties.whatsapp');
 Route::get('/tentang', [PageController::class, 'about'])->name('about');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Aset non-properti: /mobil, /motor, /aset-lainnya (+ detail & redirect WhatsApp). Pola dibatasi agar tidak menelan rute lain.
+$assetCategories = implode('|', array_map(fn (AssetCategory $c) => $c->slug(), AssetCategory::cases()));
+Route::get('/{category}', [AssetController::class, 'index'])->where('category', $assetCategories)->name('assets.index');
+Route::get('/{category}/{asset:slug}', [AssetController::class, 'show'])->where('category', $assetCategories)->name('assets.show');
+Route::get('/{category}/{asset:slug}/whatsapp', [WhatsAppRedirectController::class, 'asset'])
+    ->where('category', $assetCategories)
+    ->middleware('throttle:30,1')
+    ->name('assets.whatsapp');

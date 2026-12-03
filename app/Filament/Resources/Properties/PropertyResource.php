@@ -30,6 +30,8 @@ class PropertyResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Listing';
+
     protected static ?string $slug = 'properti';
 
     protected static ?string $recordTitleAttribute = 'title';

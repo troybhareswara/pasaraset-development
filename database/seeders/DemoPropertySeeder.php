@@ -12,10 +12,9 @@ use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Enums\Zoning;
 use App\Models\Property;
+use Database\Seeders\Concerns\DownloadsDemoPhotos;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
-use Throwable;
 
 /**
  * 8 listing contoh di Bali untuk pengembangan lokal.
@@ -25,6 +24,8 @@ use Throwable;
  */
 class DemoPropertySeeder extends Seeder
 {
+    use DownloadsDemoPhotos;
+
     public function run(): void
     {
         if (! app()->isLocal()) {
@@ -43,27 +44,6 @@ class DemoPropertySeeder extends Seeder
         }
     }
 
-    /** Unduh foto Unsplash 1600×1200 (JPEG) ke file sementara; null jika gagal (offline, timeout). */
-    private function downloadPhoto(string $id): ?string
-    {
-        try {
-            $response = Http::timeout(20)->get("https://images.unsplash.com/photo-{$id}", [
-                'fm' => 'jpg', 'fit' => 'crop', 'w' => 1600, 'h' => 1200, 'q' => 80,
-            ]);
-        } catch (Throwable) {
-            return null;
-        }
-
-        if (! $response->successful() || ! str_starts_with((string) $response->header('Content-Type'), 'image/')) {
-            return null;
-        }
-
-        $path = sys_get_temp_dir().'/pasaraset-'.uniqid().'.jpg';
-        file_put_contents($path, $response->body());
-
-        return $path;
-    }
-
     /** @return list<array{list<string>, array<string, mixed>}> [ID foto Unsplash, atribut] */
     private function listings(): array
     {
@@ -80,7 +60,7 @@ class DemoPropertySeeder extends Seeder
                 'show_exact_location' => true, 'latitude' => -8.6478, 'longitude' => 115.1385,
                 'description' => '<p>Tanah datar seluas 5 are dengan pemandangan sawah terbuka, 5 menit ke Pantai Batu Bolong. Cocok untuk villa atau rumah tinggal.</p><h3>Keunggulan</h3><ul><li>Akses jalan mobil 6 meter</li><li>Listrik PLN sudah tersedia di depan lokasi</li><li>Zonasi pariwisata</li></ul>',
             ]],
-            [['1613977257363-707ba9348227', '1627357059324-0346e7f7fb7e', '1760067538612-c0ecd3bc3d3a', '1760067537116-de1f76fe8f95', '1613409466919-04694cb788b9', '1774280954999-9758f11f3d41', '1559628233-eb1b1a45564b'], [
+            [['1743439895141-20db90962997', '1627357059324-0346e7f7fb7e', '1760067538612-c0ecd3bc3d3a', '1760067537116-de1f76fe8f95', '1613409466919-04694cb788b9', '1774280954999-9758f11f3d41', '1559628233-eb1b1a45564b'], [
                 'title' => 'Villa 3 Kamar dengan Kolam Renang di Ubud',
                 'listing_type' => ListingType::Sale, 'property_type' => PropertyType::Villa,
                 'status' => PropertyStatus::Available, 'is_featured' => true,
@@ -91,7 +71,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Gianyar, 'area' => 'Ubud',
                 'description' => '<p>Villa dua lantai bergaya tropis modern di tengah suasana tenang Ubud. Dilengkapi kolam renang pribadi dan taman yang menghadap sawah.</p><p>Dijual lengkap dengan furnitur, siap dihuni atau disewakan kembali.</p>',
             ]],
-            [['1706808849780-7a04fbac83ef', '1720161263981-84281892ee4b', '1668277155756-0ebb2801f6b4', '1700512825920-22c85553fc0c'], [
+            [['1759372945658-1e9f56e751bd', '1706808849780-7a04fbac83ef', '1720161263981-84281892ee4b', '1668277155756-0ebb2801f6b4', '1700512825920-22c85553fc0c'], [
                 'title' => 'Villa Tebing 2 Kamar View Laut di Uluwatu',
                 'listing_type' => ListingType::Rent, 'property_type' => PropertyType::Villa,
                 'status' => PropertyStatus::Available, 'is_featured' => true,
@@ -102,7 +82,7 @@ class DemoPropertySeeder extends Seeder
                 'regency' => BaliRegency::Badung, 'area' => 'Uluwatu',
                 'description' => '<p>Villa di atas tebing dengan pemandangan laut lepas. Disewakan tahunan, minimal kontrak 1 tahun.</p>',
             ]],
-            [['1580587771525-78b9dba3b914', '1600596542815-ffad4c1539a9', '1619989652700-9984844cb0ea', '1665153515938-97aac6893f2c', '1613553474179-e1eda3ea5734'], [
+            [['1623298317883-6b70254edf31', '1580587771525-78b9dba3b914', '1619989652700-9984844cb0ea', '1665153515938-97aac6893f2c', '1613553474179-e1eda3ea5734'], [
                 'title' => 'Rumah Keluarga 3 Kamar Dekat Pantai Sanur',
                 'listing_type' => ListingType::Sale, 'property_type' => PropertyType::House,
                 'status' => PropertyStatus::Reserved,
@@ -160,55 +140,5 @@ class DemoPropertySeeder extends Seeder
                 'description' => '<p>Bangunan usaha di jalur utama kawasan wisata Lovina, cocok untuk restoran atau kafe.</p>',
             ]],
         ];
-    }
-
-    /** Gambar placeholder 1600×1200 (langit, tanah, siluet bangunan) dibuat dengan GD. */
-    private function placeholderImage(int $listing, int $photo): string
-    {
-        $width = 1600;
-        $height = 1200;
-        $image = imagecreatetruecolor($width, $height);
-
-        // Variasi warna per listing & foto agar tiap gambar terlihat berbeda.
-        $hue = ($listing * 47 + $photo * 13) % 360;
-        [$skyR, $skyG, $skyB] = $this->hsl($hue, 0.35, 0.78);
-        [$groundR, $groundG, $groundB] = $this->hsl(($hue + 90) % 360, 0.30, 0.40);
-
-        $horizon = (int) ($height * (0.55 + ($photo % 3) * 0.05));
-        for ($y = 0; $y < $horizon; $y++) {
-            $shade = 1 - $y / $horizon * 0.25;
-            imageline($image, 0, $y, $width, $y, imagecolorallocate($image, (int) ($skyR * $shade), (int) ($skyG * $shade), (int) ($skyB * $shade)));
-        }
-        imagefilledrectangle($image, 0, $horizon, $width, $height, imagecolorallocate($image, $groundR, $groundG, $groundB));
-
-        // Siluet bangunan sederhana (atap + badan).
-        $body = imagecolorallocate($image, 245, 240, 232);
-        $roof = imagecolorallocate($image, 120, 72, 48);
-        $x = 300 + ($photo * 137) % 700;
-        imagefilledrectangle($image, $x, $horizon - 260, $x + 420, $horizon + 40, $body);
-        imagefilledpolygon($image, [$x - 40, $horizon - 260, $x + 210, $horizon - 420, $x + 460, $horizon - 260], $roof);
-
-        $text = imagecolorallocate($image, 40, 40, 40);
-        imagestring($image, 5, 40, $height - 50, "PasarAset - foto contoh {$photo}", $text);
-
-        $path = sys_get_temp_dir().'/pasaraset-'.uniqid().'.jpg';
-        imagejpeg($image, $path, 85);
-        imagedestroy($image);
-
-        return $path;
-    }
-
-    /** @return array{int, int, int} */
-    private function hsl(int $h, float $s, float $l): array
-    {
-        $c = (1 - abs(2 * $l - 1)) * $s;
-        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
-        $m = $l - $c / 2;
-        [$r, $g, $b] = match (intdiv($h, 60)) {
-            0 => [$c, $x, 0], 1 => [$x, $c, 0], 2 => [0, $c, $x],
-            3 => [0, $x, $c], 4 => [$x, 0, $c], default => [$c, 0, $x],
-        };
-
-        return [(int) (($r + $m) * 255), (int) (($g + $m) * 255), (int) (($b + $m) * 255)];
     }
 }

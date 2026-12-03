@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Models\Property;
+use App\Contracts\Listing;
 
 class WhatsApp
 {
@@ -20,14 +20,14 @@ class WhatsApp
         };
     }
 
-    /** Link wa.me berisi template pesan yang sudah diisi data properti. */
-    public static function link(Property $property): string
+    /** Link wa.me berisi template pesan yang sudah diisi data listing (properti atau aset). */
+    public static function link(Listing $listing): string
     {
         $message = strtr(Settings::get('whatsapp_template'), [
-            '{title}' => $property->title,
-            '{code}' => $property->code,
-            '{url}' => route('properties.show', $property),
-            '{price}' => $property->formattedPrice(),
+            '{title}' => $listing->title,
+            '{code}' => $listing->code,
+            '{url}' => $listing->url(),
+            '{price}' => $listing->formattedPrice(),
         ]);
 
         return self::chat($message);

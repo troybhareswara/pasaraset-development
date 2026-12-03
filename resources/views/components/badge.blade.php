@@ -1,9 +1,12 @@
 @props(['tone' => 'neutral'])
+{{-- Label kecil kapital (mockup PDF: "FEATURED"). Warna status semantik & diredam agar tidak bersaing dengan emas:
+     hijau = tersedia, oranye = booking (dibedakan dari emas), terang = selesai. --}}
 <span {{ $attributes->class([
-    'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold',
-    'bg-white/95 text-stone-800 ring-1 ring-stone-900/5' => $tone === 'white',
-    'bg-brand-50 text-brand-700 ring-1 ring-brand-200' => $tone === 'brand',
-    'bg-amber-50 text-amber-800 ring-1 ring-amber-200' => $tone === 'amber',
-    'bg-stone-800 text-white' => $tone === 'dark',
-    'bg-stone-100 text-stone-700' => $tone === 'neutral',
+    'inline-flex items-center rounded-sm px-2 py-1 text-[0.6875rem] leading-none font-semibold tracking-[0.12em] uppercase',
+    'bg-charcoal-950/80 text-offwhite ring-1 ring-white/15' => $tone === 'white',
+    'bg-gold-500/10 text-gold-300 ring-1 ring-gold-500/30' => $tone === 'gold',
+    'bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/30' => $tone === 'success',
+    'bg-orange-500/10 text-orange-300 ring-1 ring-orange-400/30' => $tone === 'booking',
+    'bg-offwhite text-charcoal-950' => $tone === 'dark',
+    'bg-white/5 text-stone-300 ring-1 ring-white/10' => $tone === 'neutral',
 ]) }}>{{ $slot }}</span>

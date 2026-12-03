@@ -2,62 +2,41 @@
 
 ## ⚠️ Brand Overrides (MENGALAHKAN semua saran skill di bawah)
 
-> Sumber: ARSITEKTUR.md §9. Jika bagian "Global Rules" dst. di bawah bertentangan dengan blok ini, **blok ini yang berlaku**.
-> Token diimplementasikan di `resources/css/app.css` (`@theme`). Komponen **hanya** memakai token, tanpa hex mentah.
+> Sumber: **`design-system/pasaraset/brand.md`** — PDF brand identity resmi (7 halaman): palet & tipografi hlm. 2,
+> mockup website hlm. 6–7. Diterapkan 2026-12-02. Jika bagian "Global Rules" dst. di bawah bertentangan, **blok ini yang berlaku**.
+> Token di `resources/css/app.css` (`@theme`). Komponen **hanya** memakai token, tanpa hex mentah.
 
-### Yang ditolak dari output skill (dan alasannya)
-| Saran skill | Diganti dengan | Alasan |
+### Konsep
+**Tema gelap penuh, mewah & tenang — mengikuti mockup website di PDF.** Kanvas `#110D03`, permukaan `#252422`,
+garis rambut putih 10%, emas satu-satunya aksen. Foto properti malam/senja hangat sebagai pusat perhatian.
+
+### Token warna (resmi PDF + turunan)
+| Peran | Token | Nilai / kontras |
 |---|---|---|
-| Teal `#0F766E` + biru `#0369A1` | **Hijau brand** `brand-50…950` (primary `brand-600`) | Warna brand owner (§9.2), satu warna aksen saja |
-| Latar `#F0FDFA`, border teal | Netral **stone** (latar `stone-50`, card putih, border `stone-200`) | Nuansa hangat Bali, foto jadi fokus |
-| Cinzel / Josefin Sans | **Plus Jakarta Sans** (self-host, heading & body) | §9.3; Cinzel kapital dekoratif sulit dibaca untuk harga/spesifikasi |
-| "Exaggerated Minimalism" (judul 12rem, weight 900) | **Minimal & rapi**: skala 36/30/24/20/18, weight 600–700 | Foto properti adalah bintang, bukan tipografi raksasa |
-| GSAP page transition | **Tanpa** library animasi; transisi CSS 150–250 ms | Halaman server-rendered, Alpine saja; dial motion 3 = halus |
-| Bayangan `shadow-md` di card, hover `translateY` + shadow-lg | **Border 1px** `stone-200`; hover: border `brand-300` + `shadow-sm` + naik 2px | §9.4 "border tipis > bayangan tebal" |
-| Modal `backdrop-filter: blur` | Scrim gelap solid (`stone-950/80`), tanpa blur | §9.4 melarang glassmorphism |
-| Section "Trust/Safety" + "Become a seller" | Ikuti §6.2 (Pilihan, Terbaru, Wilayah, Cara membeli 3 langkah, CTA WA) | Satu owner, tanpa statistik/testimoni palsu |
-
-### Yang dipertahankan dari skill
-- Pola **Marketplace/Directory**: kotak pencarian di hero adalah CTA utama.
-- Dial: variance 3 (rata tengah/minimal), motion 3 (halus), density 4 (spasi standar 4–64 px, kelipatan 4/8).
-- Radius: tombol & input **8 px** (`rounded-lg`), card **12 px** (`rounded-xl`). Modal/lightbox tanpa radius besar.
-- Input: padding 12×16, font 16 px (hindari auto-zoom iOS), fokus = border brand + ring.
-- Pre-Delivery Checklist di bagian bawah file ini.
-
-### Token warna
-| Peran | Token Tailwind | Nilai |
-|---|---|---|
-| Primary (tombol, link) | `brand-600` | `#2A734E` — teks putih 5.74:1 |
-| Primary hover/pressed | `brand-700` | `#235C40` — 7.85:1 |
-| Tint lembut (badge, latar pilihan aktif) | `brand-50` / `brand-100` | `#F1F8F3` / `#DCEFE2` |
-| Footer | `brand-950` latar, teks `stone-300` (11.2:1), heading putih | |
-| Latar halaman | `stone-50` | |
-| Permukaan (card, panel) | `white` | |
-| Border | `stone-200` (hover `brand-300`) | |
-| Teks utama / sekunder | `stone-900` (16.7:1) / `stone-600` (7.3:1) | |
-| Status Tersedia | `brand-50` + teks `brand-700` (7.27:1) | |
-| Status Booking | `amber-50` + teks `amber-800` (6.84:1) | |
-| Status Terjual/Tersewa | `stone-800` + teks putih (15.2:1) | |
-| Error | `red-600` / latar `red-50` | |
-| Fokus | `ring-2 ring-brand-600 ring-offset-2` (selalu `focus-visible`) | |
+| Kanvas halaman | `charcoal-950` | `#110D03` (resmi) |
+| Permukaan (kartu, panel) | `charcoal-900` | `#252422` (resmi); input `charcoal-800` |
+| Teks utama | `offwhite` | `#F2F2F2` (resmi) — 17.3:1 / 13.9:1 |
+| Teks redup | `stone-300` / `stone-400` | minimal `stone-400` (6.2:1 di permukaan); `stone-500` tidak untuk teks |
+| Aksen / teks emas | `gold-300` (teks), `gold-500` (garis, ikon) | 12.6:1 / 8.0:1 di kanvas |
+| Tombol primer | `bg-gold-metal` (#F8E9A6 → #C8A149 → #FFF0B0) + teks `charcoal-950` | ≥ 8:1 |
+| Fokus | `outline-gold-400` | 10:1 |
+| Status | Tersedia `emerald-300` · Booking `orange-300` (beda dari emas) · Selesai label terang | diredam (latar 10%) |
 
 ### Tipografi
-- Plus Jakarta Sans Variable, body 16 px / line-height 1.6, `antialiased`.
-- Heading desktop 36/30/24/20/18 (`text-4xl/3xl/2xl/xl/lg`), mobile satu tingkat lebih kecil; weight 700 (h1–h2), 600 (h3+). `tracking-tight` hanya di h1–h2.
-- Harga: `font-semibold tabular-nums`. Label kecil/meta: 14 px `stone-600`, minimal 12 px.
-- Deskripsi rich text: kelas `.prose-pa`, maks. ~70 karakter per baris (`max-w-prose`).
+- **Montserrat** (resmi PDF) untuk UI, isi, navigasi (kapital + spasi lebar + pemisah `|`), label.
+- **Cormorant Garamond** (serif mockup) untuk judul (`heading`), judul kartu, angka besar `01`, harga sorotan — selalu `lining-nums`.
+- Label kecil kapital (`kicker`) hanya di kartu & beberapa penanda — bukan eyebrow di atas setiap section.
 
 ### Komponen (ringkas)
-- **Tombol primary**: `bg-brand-600 text-white rounded-lg px-5 min-h-11 font-semibold hover:bg-brand-700`, transisi warna 150 ms.
-- **Tombol sekunder**: `bg-white border border-stone-300 text-stone-900 hover:border-stone-400 hover:bg-stone-50`.
-- **Tombol WhatsApp**: sama dengan primary (hijau brand) + ikon chat. Tidak memakai hijau WhatsApp agar tetap satu warna aksen.
-- **Card**: `bg-white border border-stone-200 rounded-xl overflow-hidden`; foto 4:3 di atas; seluruh card satu `<a>`.
-- **Badge**: `rounded-md px-2 py-0.5 text-xs font-semibold`; di atas foto memakai latar putih solid (`bg-white/95`), bukan blur.
-- **Chip filter aktif**: `rounded-full border border-brand-200 bg-brand-50 text-brand-800` + tombol hapus ≥ 44 px area sentuh.
-- **Ikon**: Heroicons outline 20/24 px, stroke bawaan (1.5), warna `stone-500`/`currentColor`. Tanpa emoji.
-- **Container**: `max-w-7xl px-4 sm:px-6 lg:px-8`. Section vertikal `py-12 lg:py-16`.
-- **z-index**: header 30, bar WA mobile 30, bottom sheet/menu 40, lightbox 50.
-- **Gerak**: hanya warna/border/transform ≤ 250 ms; `motion-reduce:transition-none motion-reduce:transform-none`. Tidak ada animasi masuk saat scroll.
+- **Tombol**: `btn-primary` (emas metalik), `btn-outline` (garis emas), `btn-secondary` (garis putih), `btn-round` (panah bulat).
+- **Header**: transparan di atas hero beranda, solid saat digulir; logo horizontal putih; CTA `btn-outline` "Hubungi Kami".
+- **Hero**: foto penuh tinggi layar, judul serif dua warna (kalimat pertama putih, sisanya emas — diatur dari Pengaturan Situs).
+- **Pencarian**: tab kapital bergaris bawah emas + bar gelap bergaris emas tipis.
+- **Properti Pilihan**: carousel kartu tinggi 3:4 foto penuh, angka serif besar, panah bulat + penghitung `01 / 03`.
+- **Card**: `charcoal-900`, ring putih 6%, judul serif, harga `gold-300`; hover naik 4 px + ring emas.
+- **Form**: utility `field` (latar `charcoal-800`, fokus emas). `color-scheme: dark`.
+- **Gerak**: 300–1000 ms ease-out-quint (lebih lambat = tenang), zoom foto halus saat hover, `prefers-reduced-motion` dihormati.
+- **z-index**: header 30, bar WA mobile 30, sheet/menu 40, lightbox 50.
 
 ---
 

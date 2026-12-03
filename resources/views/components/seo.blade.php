@@ -10,7 +10,7 @@
 @php
     use App\Support\Settings;
     $siteName = Settings::get('site_name');
-    $image ??= Settings::url('hero_image') ?? Settings::url('logo');
+    $image ??= Settings::url('hero_image') ?? asset('images/brand/og-default.jpg');
 @endphp
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">

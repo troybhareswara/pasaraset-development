@@ -31,3 +31,6 @@ Thumbs.db
 # Konfigurasi alat AI lokal (berisi path komputer pribadi)
 /.claude
 /.gemini
+
+# File master desain berukuran besar (PSD 193 MB > batas GitHub 100 MB) — simpan di Google Drive
+*.psd

@@ -18,25 +18,28 @@
 @endsection
 
 @section('content')
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-3 lg:gap-16 lg:px-8 lg:py-16">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:gap-20 lg:px-8 lg:py-24">
         <div class="lg:col-span-2">
-            <h1 class="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">Tentang {{ Settings::get('site_name') }}</h1>
+            <h1 class="heading text-5xl sm:text-6xl">Tentang {{ Settings::get('site_name') }}</h1>
             {{-- Teks biasa (di-escape); paragraf dari baris kosong. --}}
-            <div class="mt-6 max-w-prose space-y-4 text-lg text-stone-700">
+            <div class="mt-6 h-px w-24 bg-gold-metal" aria-hidden="true"></div>
+            <div class="mt-8 max-w-prose space-y-5 text-lg/relaxed text-stone-300">
                 @foreach ($paragraphs as $paragraph)
                     <p>{!! nl2br(e($paragraph)) !!}</p>
                 @endforeach
             </div>
         </div>
 
-        <aside class="self-start rounded-xl border border-stone-200 bg-white p-6" aria-labelledby="kontak">
-            <h2 id="kontak" class="text-lg font-semibold text-stone-900">Hubungi kami</h2>
+        <aside class="relative self-start overflow-hidden rounded-md bg-charcoal-900 p-6 text-white ring-1 ring-gold-500/25 sm:p-8" aria-labelledby="kontak">
+            <div class="absolute inset-x-0 top-0 h-px bg-gold-metal" aria-hidden="true"></div>
+            <span class="absolute top-6 right-6 size-2 bg-gold-500" aria-hidden="true"></span>
+            <h2 id="kontak" class="heading text-3xl">Hubungi kami</h2>
             @if ($contacts)
                 <dl class="mt-4 space-y-3">
                     @foreach ($contacts as $label => $value)
                         <div>
-                            <dt class="text-sm text-stone-600">{{ $label }}</dt>
-                            <dd class="break-words font-medium text-stone-900">{{ $value }}</dd>
+                            <dt class="text-sm text-stone-400">{{ $label }}</dt>
+                            <dd class="break-words font-medium text-white">{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>

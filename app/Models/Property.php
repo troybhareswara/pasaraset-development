@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\Listing;
 use App\Enums\BaliRegency;
 use App\Enums\Certificate;
 use App\Enums\Facility;
@@ -11,6 +12,7 @@ use App\Enums\PriceUnit;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Enums\Zoning;
+use App\Models\Concerns\HasListingGallery;
 use App\Support\Area;
 use App\Support\Html;
 use App\Support\Money;
@@ -20,16 +22,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Property extends Model implements HasMedia
+class Property extends Model implements HasMedia, Listing
 {
-    use HasFactory, InteractsWithMedia, SoftDeletes;
-
-    public const MAX_PHOTOS = 7;
+    use HasFactory, HasListingGallery, SoftDeletes;
 
     /** Preset rentang harga untuk filter (katalog & pencarian beranda). */
     public const PRICE_STEPS = [10_000_000, 50_000_000, 100_000_000, 500_000_000, 1_000_000_000, 2_000_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000];
@@ -101,27 +99,6 @@ class Property extends Model implements HasMedia
         return $slug;
     }
 
-    // ---- Media ------------------------------------------------------------
-
-    public function registerMediaCollections(): void
-    {
-        $this->addMediaCollection('gallery')
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
-    }
-
-    public function registerMediaConversions(?Media $media = null): void
-    {
-        $this->addMediaConversion('thumb')->fit(Fit::Crop, 640, 480)->format('webp')->nonQueued();
-        $this->addMediaConversion('large')->fit(Fit::Max, 1600, 1600)->format('webp')->nonQueued();
-        $this->addMediaConversion('og')->fit(Fit::Crop, 1200, 630)->format('webp')->nonQueued();
-    }
-
-    /** Foto pertama (urutan order_column) = cover. */
-    public function cover(): ?Media
-    {
-        return $this->getFirstMedia('gallery');
-    }
-
     // ---- Scopes -----------------------------------------------------------
 
     /** Tampil publik: bukan draf. Terjual/Tersewa diurutkan paling akhir. */
@@ -173,6 +150,22 @@ class Property extends Model implements HasMedia
     }
 
     // ---- Tampilan ---------------------------------------------------------
+
+    public function url(): string
+    {
+        return route('properties.show', $this);
+    }
+
+    public function whatsappUrl(): string
+    {
+        return route('properties.whatsapp', $this);
+    }
+
+    /** ["Dijual", "Villa"] */
+    public function badges(): array
+    {
+        return [$this->listing_type->getLabel(), $this->property_type->getLabel()];
+    }
 
     /** "Rp 1,6 M", "Rp 45 jt/are", "Rp 350 jt/tahun" */
     public function formattedPrice(): string

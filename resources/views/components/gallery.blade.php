@@ -1,11 +1,11 @@
-@props(['property'])
+@props(['listing'])
 @php
-    $media = $property->getMedia('gallery');
+    $media = $listing->getMedia('gallery');
     $count = $media->count();
     $photos = $media->values()->map(fn ($m, $i) => [
         'thumb' => $m->getUrl('thumb'),
         'large' => $m->getUrl('large'),
-        'alt' => "{$property->title} – foto ke-".($i + 1),
+        'alt' => "{$listing->title} – foto ke-".($i + 1),
     ])->all();
     $small = $media->slice(1, 4)->values();
     // Tata letak grid desktop menyesuaikan jumlah foto kecil (0–4).
@@ -18,7 +18,7 @@
 @endphp
 
 @if ($count === 0)
-    <div class="flex aspect-[16/9] items-center justify-center rounded-xl bg-stone-100 text-stone-400 lg:aspect-[21/9]">
+    <div class="flex aspect-[16/9] items-center justify-center rounded-xl bg-charcoal-800 text-stone-400 lg:aspect-[21/9]">
         <x-heroicon-o-photo class="size-12" aria-hidden="true" />
         <span class="sr-only">Belum ada foto</span>
     </div>
@@ -30,7 +30,7 @@
                  @scroll.debounce.50ms="onCarouselScroll($el)"
                  aria-label="Foto properti" role="region" tabindex="0">
                 @foreach ($photos as $i => $photo)
-                    <button type="button" @click="opener = $el; open({{ $i }})" class="relative aspect-[4/3] w-full shrink-0 snap-center bg-stone-100"
+                    <button type="button" @click="opener = $el; open({{ $i }})" class="relative aspect-[4/3] w-full shrink-0 snap-center bg-charcoal-800"
                             aria-label="Buka foto ke-{{ $i + 1 }} dari {{ $count }}">
                         <img src="{{ $photo['thumb'] }}" srcset="{{ $photo['thumb'] }} 640w, {{ $photo['large'] }} 1600w" sizes="100vw"
                              width="640" height="480" alt="{{ $photo['alt'] }}" class="size-full object-cover"
@@ -46,14 +46,14 @@
         {{-- Desktop: 1 foto besar + grid 4 kecil --}}
         <div class="hidden h-[28rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl lg:grid xl:h-[32rem]">
             <button type="button" @click="opener = $el; open(0)" aria-label="Buka foto ke-1 dari {{ $count }}"
-                    @class(['group relative overflow-hidden bg-stone-100', 'col-span-4 row-span-2' => $count === 1, 'col-span-2 row-span-2' => $count > 1])>
+                    @class(['group relative overflow-hidden bg-charcoal-800', 'col-span-4 row-span-2' => $count === 1, 'col-span-2 row-span-2' => $count > 1])>
                 <img src="{{ $photos[0]['large'] }}" srcset="{{ $photos[0]['thumb'] }} 640w, {{ $photos[0]['large'] }} 1600w"
                      sizes="(min-width: 1280px) 640px, 50vw" width="1600" height="1200" fetchpriority="high"
                      alt="{{ $photos[0]['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
             </button>
             @foreach ($small as $i => $m)
                 <button type="button" @click="opener = $el; open({{ $i + 1 }})" aria-label="Buka foto ke-{{ $i + 2 }} dari {{ $count }}"
-                        class="group relative overflow-hidden bg-stone-100 {{ $smallSpan($i) }}">
+                        class="group relative overflow-hidden bg-charcoal-800 {{ $smallSpan($i) }}">
                     <img src="{{ $photos[$i + 1]['thumb'] }}" width="640" height="480" loading="lazy" decoding="async"
                          alt="{{ $photos[$i + 1]['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
                     @if ($loop->last && $count > 5)
@@ -66,7 +66,7 @@
         </div>
 
         {{-- Lightbox: <dialog> native (fokus terkunci, Esc menutup) --}}
-        <dialog x-ref="dialog" @close="onClose()" aria-label="Galeri foto {{ $property->title }}"
+        <dialog x-ref="dialog" @close="onClose()" aria-label="Galeri foto {{ $listing->title }}"
                 @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()"
                 class="m-0 h-dvh max-h-none w-screen max-w-none bg-stone-950 p-0 text-white backdrop:bg-stone-950">
             <div class="flex h-full flex-col">

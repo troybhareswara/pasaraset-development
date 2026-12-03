@@ -6,6 +6,7 @@ use App\Enums\BaliRegency;
 use App\Enums\ListingType;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
+use App\Http\Controllers\Concerns\CountsViews;
 use App\Models\Property;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class PropertyController extends Controller
 {
+    use CountsViews;
+
     /** Parameter filter yang dikenali (§5). */
     public const FILTERS = ['tipe', 'jenis', 'kabupaten', 'harga_min', 'harga_max', 'q', 'urut'];
 
@@ -91,21 +94,5 @@ class PropertyController extends Controller
         }
 
         return $chips;
-    }
-
-    /** views_count++ maks. sekali per sesi per listing, bot tidak dihitung (§5). */
-    private function countView(Request $request, Property $property): void
-    {
-        if (Str::contains(strtolower((string) $request->userAgent()), ['bot', 'crawl', 'spider', 'slurp', 'facebookexternalhit', 'whatsapp', 'preview'])) {
-            return;
-        }
-
-        $viewed = $request->session()->get('viewed_properties', []);
-        if (in_array($property->id, $viewed, true)) {
-            return;
-        }
-
-        $property->increment('views_count');
-        $request->session()->put('viewed_properties', [...$viewed, $property->id]);
     }
 }

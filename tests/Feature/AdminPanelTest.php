@@ -54,7 +54,7 @@ it('lets the admin open the dashboard, property list, create form and settings',
 
     $this->get('/admin')->assertOk()->assertSee(['Dasbor', 'Properti', 'Pengaturan Situs']);
     Livewire::test(StatsOverview::class)->assertSee(['Listing tersedia', 'Total klik WhatsApp']);
-    Livewire::test(TopPropertiesTable::class)->assertSee('Paling banyak dilihat');
+    Livewire::test(TopPropertiesTable::class)->assertSee('Properti paling banyak dilihat');
     $this->get('/admin/properti')->assertOk();
     $this->get('/admin/properti/create')->assertOk();
     $this->get('/admin/pengaturan')->assertOk();

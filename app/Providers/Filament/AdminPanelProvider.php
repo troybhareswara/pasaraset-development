@@ -3,10 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\TopAssetsTable;
 use App\Filament\Widgets\TopPropertiesTable;
 use App\Support\Settings;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -25,19 +27,19 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
-    /** Palet hijau brand (§9.2). Harus sama dengan --color-brand-* di resources/css/app.css. */
-    public const BRAND = [
-        50 => '#F1F8F3',
-        100 => '#DCEFE2',
-        200 => '#BBDFC8',
-        300 => '#8EC8A6',
-        400 => '#5CAA7F',
-        500 => '#3A8E62',
-        600 => '#2A734E',
-        700 => '#235C40',
-        800 => '#1E4A35',
-        900 => '#1A3D2D',
-        950 => '#0D2219',
+    /** Palet emas resmi (PDF brand hlm. 2: #F8E9A6 → #C8A149 → #FFF0B0; lihat design-system/pasaraset/brand.md). Harus sama dengan --color-gold-* di resources/css/app.css. */
+    public const GOLD = [
+        50 => '#FFFBE8',
+        100 => '#FFF0B0',
+        200 => '#F8E9A6',
+        300 => '#E6CF86',
+        400 => '#D8B864',
+        500 => '#C8A149',
+        600 => '#A8853A',
+        700 => '#87692C',
+        800 => '#5F4A1F',
+        900 => '#3A2D13',
+        950 => '#21190A',
     ];
 
     public function panel(Panel $panel): Panel
@@ -51,16 +53,20 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset(config('mail.default') === 'smtp' ? RequestPasswordReset::class : null)
             // Branding dibaca dari Pengaturan Situs (closure → dievaluasi saat request, bukan saat boot).
             ->brandName(fn () => Settings::get('site_name'))
-            ->brandLogo(fn () => Settings::url('logo'))
-            ->darkModeBrandLogo(fn () => Settings::url('logo_dark') ?? Settings::url('logo'))
-            ->brandLogoHeight('2.25rem')
-            ->favicon(fn () => Settings::url('favicon'))
+            // Logo resmi berwordmark putih → panel default gelap. Mode terang memakai monogram emas.
+            ->defaultThemeMode(ThemeMode::Dark)
+            ->brandLogo(fn () => Settings::url('logo') ?? asset('images/brand/logo-mark-gold.png'))
+            ->darkModeBrandLogo(fn () => Settings::url('logo_dark') ?? Settings::url('logo') ?? asset('images/brand/logo-horizontal-white.webp'))
+            ->brandLogoHeight('2rem')
+            ->favicon(fn () => Settings::url('favicon') ?? asset('favicon.ico'))
             ->colors([
-                'primary' => self::BRAND,
+                'primary' => self::GOLD,
                 'gray' => Color::Stone,
                 'stone' => Color::Stone,
+                'success' => Color::Emerald, // status Tersedia
+                'warning' => Color::Orange,  // status Booking — dibedakan dari emas
             ])
-            ->font('Plus Jakarta Sans')
+            ->font('Montserrat')
             ->userMenuItems([
                 Action::make('website')
                     ->label('Lihat Website')
@@ -76,6 +82,7 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 StatsOverview::class,
                 TopPropertiesTable::class,
+                TopAssetsTable::class,
             ])
             ->middleware([
                 EncryptCookies::class,

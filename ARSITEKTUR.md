@@ -517,6 +517,29 @@ Kalkulator KPR, artikel/blog, multi-bahasa (EN untuk ekspatriat), form lead ters
 
 ---
 
+## 16. Perluasan: Aset Non-Properti (disetujui owner 2026-12-02)
+
+Nama "Pasar Aset" → selain properti, owner menjual **aset pribadi**: **Mobil**, **Motor**, dan **Aset Lainnya** (kategori tak menentu,
+mis. kapal, jam tangan, peralatan usaha). Aset non-properti **hanya dijual** (tanpa sewa). Properti (§4–§7) tidak berubah.
+
+- **Model `Asset`** (tabel `assets`), kategori `AssetCategory` (car/motorcycle/other). Field per kategori diatur
+  `AssetCategory::FIELD_RULES` (pola sama dengan `PropertyType`): identitas (merek, model, varian, tahun, warna, kondisi),
+  tipe bodi / tipe motor, mesin (transmisi, bahan bakar, cc, km, kursi), dokumen (BPKB, BPKB a.n. sendiri, STNK, pajak s/d,
+  wilayah plat — bukan nomor lengkap, faktur, kunci serep), riwayat (pemilik ke-, servis resmi, buku servis, catatan kondisi),
+  fitur (`VehicleFeature`); aset lainnya: jenis aset (sub-kategori bebas), spesifikasi bebas (label–nilai), kelengkapan.
+- **Status** sama dengan properti tanpa "Tersewa" (`PropertyStatus::saleOptions()`). **Kode** `MB-0001` / `MT-0001` / `AL-0001`.
+- **Kontrak `App\Contracts\Listing`** (Property & Asset): kartu (`x-listing-card`), carousel beranda, galeri, dan pesan WhatsApp
+  memakai kontrak ini, sehingga tampilan sama untuk semua kategori.
+- **Rute publik**: `/mobil`, `/motor`, `/aset-lainnya` (katalog + filter: merek, tipe bodi/motor, transmisi, bahan bakar, tahun minimum,
+  kondisi, jenis aset, kabupaten, harga, kata kunci; urut terbaru/harga/tahun/km), detail `/{kategori}/{slug}` (kategori salah → 301),
+  `/{kategori}/{slug}/whatsapp`. Lokasi tanpa peta (aset bergerak). JSON-LD `Car` / `Motorcycle` / `Product`. Masuk sitemap.
+- **Beranda**: tab pencarian Properti · Mobil · Motor · Lainnya; ubin "Jelajahi aset" per kategori (hanya yang punya listing aktif);
+  "Pilihan Kami" & "Baru ditambahkan" mencampur semua kategori. Navigasi: PROPERTI | MOBIL | MOTOR | ASET LAINNYA | TENTANG.
+- **Admin**: grup menu "Listing" — Properti, Mobil, Motor, Aset Lainnya. Tiga menu terakhir = satu `AssetResource` dengan tab per kategori;
+  kategori dikunci setelah dibuat (kode bergantung padanya). Dasbor menggabungkan statistik properti + aset.
+
+---
+
 ## Catatan Implementasi
 
 Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dokumen ini:
@@ -541,3 +564,6 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
 16. **Alamat detail** hanya ditampilkan di publik jika `show_exact_location` aktif (melindungi privasi lokasi).
 17. **Kompatibilitas PHP 8.3**: `composer.json` memakai `config.platform.php = 8.3.0` agar `composer.lock` selalu cocok dengan server Hostinger (PHP 8.3), walau dikembangkan di PHP 8.4. Akibatnya: Symfony 7.4, Pest 4, PHPUnit 12. Hapus pin ini hanya jika server sudah PHP 8.4+.
 18. **Redesign beranda (2026-11-23)**: pencarian hero = tab Dijual/Disewakan di atas kapsul tersegmentasi Lokasi | Jenis | Harga maksimum | Cari (desktop satu baris, mobile kartu berbaris); preset harga dari `Property::PRICE_STEPS`. Urutan section mengikuti pola marketplace — hero foto penuh + pencarian → "Cari berdasarkan jenis" (hanya jenis dengan listing aktif, beserta jumlahnya) → Properti Pilihan (bento: 1 sorotan besar + kartu) → Baru ditambahkan (pita putih) → wilayah (ubin foto dari listing terbaru di wilayah itu) → langkah (pita gelap) → CTA terbelah. Di mobile, daftar Pilihan & Terbaru digeser horizontal. Font (Plus Jakarta Sans) dan palet hijau tidak berubah.
+19. **Rebrand ke identitas resmi (2026-12-02)**: palet hijau diganti charcoal + emas sesuai `design-system/pasaraset/brand.md`; logo resmi (PNG dipangkas dari file desainer) di header/footer/admin/favicon/OG. Header & footer gelap karena wordmark logo putih. Radius dikecilkan sistemik (logo tanpa lengkung). Status Booking memakai oranye agar tidak tertukar dengan emas. Panel admin default mode gelap. Aturan detail di `MASTER.md` (Brand Overrides).
+20. **Tema gelap mewah sesuai PDF brand (2026-12-02, menggantikan sebagian #19)**: seluruh situs publik gelap (kanvas `#110D03`, permukaan `#252422`, teks `#F2F2F2`, gradien emas resmi). Font diganti ke **Montserrat** (resmi PDF) + **Cormorant Garamond** untuk judul/angka (serif mockup website PDF), keduanya self-host via fontsource — menggantikan Plus Jakarta Sans atas keputusan owner. Beranda mengikuti mockup: hero penuh dengan judul dua warna (kalimat pertama `hero_title` putih, sisanya emas), header transparan, carousel "Properti Pilihan". Bahasa tetap Indonesia; pemilih bahasa ID/EN dicatat sebagai ide fitur berikutnya (belum dibangun).
+21. **Aset non-properti (§16, 2026-12-02)**: satu tabel `assets` untuk mobil/motor/aset lainnya (bukan tabel per kategori dan bukan EAV) — field kendaraan bertipe agar filter tajam, sisanya diatur `FIELD_RULES`. Ikon mobil/motor dari Tabler Icons (MIT) di `resources/svg` (set blade-icons `pa-`), karena Heroicons tidak punya ikon kendaraan. Logika galeri foto dipindah ke trait `HasListingGallery`, penghitung view ke trait `CountsViews`, unduhan foto demo ke trait seeder `DownloadsDemoPhotos` (dipakai bersama properti & aset).

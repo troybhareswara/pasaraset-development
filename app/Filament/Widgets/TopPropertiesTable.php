@@ -18,7 +18,7 @@ class TopPropertiesTable extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Paling banyak dilihat')
+            ->heading('Properti paling banyak dilihat')
             ->query(Property::query()->orderByDesc('views_count')->limit(5))
             ->paginated(false)
             ->recordUrl(fn (Property $record) => PropertyResource::getUrl('edit', ['record' => $record]))
