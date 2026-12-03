@@ -38,7 +38,7 @@ it('labels a sold spotlight listing on the home page', function () {
 });
 
 it('renders the branded 404 page', function () {
-    $this->get('/properti/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
+    $this->get('/properti/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ada');
 });
 
 it('hides draft and deleted listings everywhere', function () {
@@ -61,7 +61,7 @@ it('filters the catalog by type, kind and regency', function () {
     Property::factory()->create(['title' => 'Villa Sewa Gianyar', 'listing_type' => ListingType::Rent, 'property_type' => PropertyType::Villa, 'regency' => BaliRegency::Gianyar, 'price_unit' => PriceUnit::PerYear]);
 
     $this->get('/properti?tipe=jual&jenis=tanah&kabupaten=badung')
-        ->assertSee(['Tanah Dijual di Badung', 'Tanah Badung'])
+        ->assertSee(['Tanah dijual di Badung', 'Tanah Badung'])
         ->assertDontSee(['Rumah Badung', 'Villa Sewa Gianyar']);
 
     $this->get('/properti?tipe=sewa')->assertSee('Villa Sewa Gianyar')->assertDontSee('Rumah Badung');

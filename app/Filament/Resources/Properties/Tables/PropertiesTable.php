@@ -43,7 +43,7 @@ class PropertiesTable
                     ->conversion('thumb')
                     ->limit(1)
                     ->imageSize(56),
-                // Kode & lokasi jadi baris kedua judul; tipe listing di bawah harga — menghemat 2 kolom agar tabel muat di laptop 1280 px.
+                // Kode & lokasi jadi baris kedua judul; tipe listing di bawah harga, untuk menghemat 2 kolom agar tabel muat di laptop 1280 px.
                 TextColumn::make('title')
                     ->label('Judul')
                     ->searchable(['title', 'area', 'code'])

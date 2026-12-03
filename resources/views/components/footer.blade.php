@@ -33,7 +33,7 @@
 
         @if ($hasContact)
         <div>
-            <h2 class="kicker text-gold-300">Kontak</h2>
+            <h2 class="kicker text-gold-300">{{ __('site.footer.contact') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
                 @if ($whatsapp)
                     <li>
@@ -66,19 +66,19 @@
         </div>
         @endif
 
-        <nav aria-label="Navigasi footer" @class(['lg:col-start-4' => ! $hasContact])>
-            <h2 class="kicker text-gold-300">Jelajahi</h2>
+        <nav aria-label="{{ __('site.nav.footer') }}" @class(['lg:col-start-4' => ! $hasContact])>
+            <h2 class="kicker text-gold-300">{{ __('site.footer.explore') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
-                <li><a href="{{ route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">Properti dijual</a></li>
-                <li><a href="{{ route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">Properti disewakan</a></li>
+                <li><a href="{{ route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_sale') }}</a></li>
+                <li><a href="{{ route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_rent') }}</a></li>
                 @foreach (\App\Enums\AssetCategory::cases() as $category)
                     <li><a href="{{ route('assets.index', $category->slug()) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ $category->getLabel() }}</a></li>
                 @endforeach
-                <li><a href="{{ route('about') }}" class="inline-flex min-h-11 items-center hover:text-gold-200">Tentang kami</a></li>
+                <li><a href="{{ route('about') }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.about') }}</a></li>
             </ul>
         </nav>
     </div>
     <div class="border-t border-white/10">
-        <p class="mx-auto max-w-7xl px-4 py-6 text-xs tracking-wide text-stone-400 sm:px-6 lg:px-8">© {{ now()->year }} {{ Settings::get('site_name') }}. Semua hak dilindungi.</p>
+        <p class="mx-auto max-w-7xl px-4 py-6 text-xs tracking-wide text-stone-400 sm:px-6 lg:px-8">© {{ now()->year }} {{ Settings::get('site_name') }}. {{ __('site.footer.rights') }}</p>
     </div>
 </footer>

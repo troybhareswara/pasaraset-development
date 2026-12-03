@@ -15,7 +15,7 @@ class ListAssets extends ListRecords
 {
     protected static string $resource = AssetResource::class;
 
-    /** Tab per kategori (?tab=car|motorcycle|other) — tujuan menu sidebar Mobil/Motor/Aset Lainnya. */
+    /** Tab per kategori (?tab=car|motorcycle|other): tujuan menu sidebar Mobil/Motor/Aset Lainnya. */
     public function getTabs(): array
     {
         return collect(AssetCategory::cases())->mapWithKeys(fn (AssetCategory $category) => [

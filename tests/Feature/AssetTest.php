@@ -57,7 +57,7 @@ it('renders each category catalog with only its own public listings', function (
     $motor = Asset::factory()->motorcycle()->create(['title' => 'Motor Tampil']);
     $other = Asset::factory()->other()->create(['title' => 'Genset Tampil']);
 
-    $this->get('/mobil')->assertOk()->assertSee('Mobil Dijual di Bali')->assertSee($car->title)
+    $this->get('/mobil')->assertOk()->assertSee('Mobil dijual di Bali')->assertSee($car->title)
         ->assertDontSee(['Mobil Draf Rahasia', 'Motor Tampil', 'Genset Tampil']);
     $this->get('/motor')->assertOk()->assertSee($motor->title)->assertDontSee('Mobil Tampil');
     $this->get('/aset-lainnya')->assertOk()->assertSee($other->title)->assertDontSee('Mobil Tampil');
@@ -68,7 +68,7 @@ it('filters vehicles by brand, body, transmission, fuel, year and price', functi
     Asset::factory()->create(['title' => 'Fortuner Diesel', 'brand' => 'Toyota', 'car_body' => CarBodyType::Suv, 'transmission' => Transmission::Automatic, 'fuel' => FuelType::Diesel, 'year' => 2020, 'price' => 450_000_000]);
     Asset::factory()->create(['title' => 'Brio Bensin', 'brand' => 'Honda', 'car_body' => CarBodyType::Hatchback, 'transmission' => Transmission::Manual, 'fuel' => FuelType::Gasoline, 'year' => 2016, 'price' => 120_000_000]);
 
-    $this->get('/mobil?merek=Toyota')->assertSee('Fortuner Diesel')->assertDontSee('Brio Bensin')->assertSee('Mobil Toyota Dijual di Bali');
+    $this->get('/mobil?merek=Toyota')->assertSee('Fortuner Diesel')->assertDontSee('Brio Bensin')->assertSee('Mobil Toyota dijual di Bali');
     $this->get('/mobil?bodi=hatchback')->assertSee('Brio Bensin')->assertDontSee('Fortuner Diesel');
     $this->get('/mobil?transmisi=automatic&bbm=diesel')->assertSee('Fortuner Diesel')->assertDontSee('Brio Bensin');
     $this->get('/mobil?tahun_min=2018')->assertSee('Fortuner Diesel')->assertDontSee('Brio Bensin');
@@ -80,7 +80,7 @@ it('filters other assets by sub-category and condition', function () {
     Asset::factory()->other()->create(['title' => 'Rolex Submariner', 'subcategory' => 'Jam tangan', 'condition' => AssetCondition::LikeNew]);
     Asset::factory()->other()->create(['title' => 'Genset Yanmar', 'subcategory' => 'Peralatan usaha', 'condition' => AssetCondition::Used]);
 
-    $this->get('/aset-lainnya?kategori=Jam+tangan')->assertSee('Rolex Submariner')->assertDontSee('Genset Yanmar')->assertSee('Jam tangan Dijual di Bali');
+    $this->get('/aset-lainnya?kategori=Jam+tangan')->assertSee('Rolex Submariner')->assertDontSee('Genset Yanmar')->assertSee('Jam tangan dijual di Bali');
     $this->get('/aset-lainnya?kondisi=bekas')->assertSee('Genset Yanmar')->assertDontSee('Rolex Submariner');
 });
 

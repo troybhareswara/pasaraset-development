@@ -19,7 +19,7 @@ enum AssetCategory: string implements HasIcon, HasLabel
         return match ($this) {
             self::Car => 'Mobil',
             self::Motorcycle => 'Motor',
-            self::Other => 'Aset Lainnya',
+            self::Other => 'Aset lainnya',
         };
     }
 

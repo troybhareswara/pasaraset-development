@@ -27,7 +27,7 @@ enum CarBodyType: string implements HasLabel
             self::Sedan => 'Sedan',
             self::Hatchback => 'Hatchback',
             self::PickUp => 'Pick-up',
-            self::DoubleCabin => 'Double Cabin',
+            self::DoubleCabin => 'Double cabin',
             self::Minibus => 'Minibus',
             self::Van => 'Van',
             self::Coupe => 'Coupe',

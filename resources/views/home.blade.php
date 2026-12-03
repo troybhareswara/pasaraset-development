@@ -4,6 +4,7 @@
     use App\Enums\AssetCategory;
     use App\Enums\BaliRegency;
     use App\Enums\CarBodyType;
+    use App\Enums\ListingType;
     use App\Enums\MotorcycleType;
     use App\Enums\PropertyType;
     use App\Support\Settings;
@@ -20,39 +21,36 @@
 
     // Tab pencarian hero: satu form per kategori (action & parameter berbeda). Tanpa JS hanya form Properti yang tampil.
     $enumOptions = fn (array $cases) => collect($cases)->mapWithKeys(fn ($c) => [$c->slug() => $c->getLabel()])->all();
-    $priceOptions = fn (array $steps) => ['' => 'Berapa saja'] + collect($steps)->mapWithKeys(fn ($v) => [$v => 's/d '.Money::short($v)])->all();
+    $priceOptions = fn (array $steps) => ['' => __('site.search.any_price')] + collect($steps)->mapWithKeys(fn ($v) => [$v => __('site.search.up_to', ['price' => Money::short($v)])])->all();
+    $brandOptions = fn (string $category) => ['' => __('site.search.any_brand')] + collect($brands[$category] ?? [])->mapWithKeys(fn ($b) => [$b => $b])->all();
+    $tab = fn (string $key) => [__('site.search.tabs.'.$key), __('site.search.submit.'.$key)];
     $searchTabs = [
-        'properti' => ['Properti', route('properties.index'), 'Cari Properti', 'lg:grid-cols-[0.8fr_1.1fr_1fr_1fr_auto]', [
-            ['tipe', 'Tipe', ['' => 'Jual & sewa', 'jual' => 'Dijual', 'sewa' => 'Disewakan']],
-            ['kabupaten', 'Lokasi', ['' => 'Seluruh Bali'] + $enumOptions(BaliRegency::cases())],
-            ['jenis', 'Jenis properti', ['' => 'Semua jenis'] + $enumOptions(PropertyType::cases())],
-            ['harga_max', 'Harga maksimum', $priceOptions(Property::PRICE_STEPS)],
+        'properti' => [...$tab('properti'), route('properties.index'), 'lg:grid-cols-[0.8fr_1.1fr_1fr_1fr_auto]', [
+            ['tipe', __('site.search.type'), ['' => __('site.search.type_any'), 'jual' => ListingType::Sale->getLabel(), 'sewa' => ListingType::Rent->getLabel()]],
+            ['kabupaten', __('site.search.location'), ['' => __('site.search.all_bali')] + $enumOptions(BaliRegency::cases())],
+            ['jenis', __('site.search.property_type'), ['' => __('site.search.any_type')] + $enumOptions(PropertyType::cases())],
+            ['harga_max', __('site.search.max_price'), $priceOptions(Property::PRICE_STEPS)],
         ]],
-        'mobil' => ['Mobil', route('assets.index', 'mobil'), 'Cari Mobil', 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
-            ['merek', 'Merek', ['' => 'Semua merek'] + collect($brands['car'] ?? [])->mapWithKeys(fn ($b) => [$b => $b])->all()],
-            ['bodi', 'Tipe bodi', ['' => 'Semua tipe'] + $enumOptions(CarBodyType::cases())],
-            ['harga_max', 'Harga maksimum', $priceOptions(AssetCategory::Car->priceSteps())],
+        'mobil' => [...$tab('mobil'), route('assets.index', 'mobil'), 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
+            ['merek', __('site.search.brand'), $brandOptions('car')],
+            ['bodi', __('site.search.car_body'), ['' => __('site.search.any_kind')] + $enumOptions(CarBodyType::cases())],
+            ['harga_max', __('site.search.max_price'), $priceOptions(AssetCategory::Car->priceSteps())],
         ]],
-        'motor' => ['Motor', route('assets.index', 'motor'), 'Cari Motor', 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
-            ['merek', 'Merek', ['' => 'Semua merek'] + collect($brands['motorcycle'] ?? [])->mapWithKeys(fn ($b) => [$b => $b])->all()],
-            ['tipe', 'Tipe motor', ['' => 'Semua tipe'] + $enumOptions(MotorcycleType::cases())],
-            ['harga_max', 'Harga maksimum', $priceOptions(AssetCategory::Motorcycle->priceSteps())],
+        'motor' => [...$tab('motor'), route('assets.index', 'motor'), 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
+            ['merek', __('site.search.brand'), $brandOptions('motorcycle')],
+            ['tipe', __('site.search.motorcycle_type'), ['' => __('site.search.any_kind')] + $enumOptions(MotorcycleType::cases())],
+            ['harga_max', __('site.search.max_price'), $priceOptions(AssetCategory::Motorcycle->priceSteps())],
         ]],
-        'lainnya' => ['Lainnya', route('assets.index', 'aset-lainnya'), 'Cari Aset', 'lg:grid-cols-[2fr_1fr_auto]', [
-            ['q', 'Kata kunci', 'mis. speedboat, jam tangan, genset'],
-            ['harga_max', 'Harga maksimum', $priceOptions(AssetCategory::Other->priceSteps())],
+        'lainnya' => [...$tab('lainnya'), route('assets.index', 'aset-lainnya'), 'lg:grid-cols-[2fr_1fr_auto]', [
+            ['q', __('site.search.keyword'), __('site.search.keyword_other')],
+            ['harga_max', __('site.search.max_price'), $priceOptions(AssetCategory::Other->priceSteps())],
         ]],
     ];
 
-    // Judul hero dua warna (mockup PDF: "Discover Valuable Assets." putih + "Build Your Future." emas):
-    // kalimat pertama putih, sisanya emas. Diatur dari Pengaturan Situs → judul hero.
+    // Judul hero dua klausa (§2): kalimat pertama putih, sisanya aksen italic emas. Diatur dari Pengaturan Situs → judul hero.
     [$heroLead, $heroAccent] = array_pad(preg_split('/(?<=[.!?])\s+/u', trim((string) Settings::get('hero_title')), 2), 2, null);
     $ctaImage = $latest->first()?->cover()?->getUrl('large') ?? $heroImage;
-    $steps = [
-        ['Pilih aset', 'Jelajahi katalog properti, mobil, motor, dan aset lainnya. Buka detail listing: foto, spesifikasi, dan dokumen.'],
-        ['Chat via WhatsApp', 'Tekan "Tanya via WhatsApp". Kode listing otomatis terkirim agar kami langsung tahu aset yang Anda maksud.'],
-        ['Lihat langsung & proses', 'Jadwalkan survei atau lihat unit, cek dokumen bersama, lalu lanjutkan proses jual-beli atau sewa.'],
-    ];
+    $steps = __('site.home.steps');
 @endphp
 
 @section('seo')
@@ -76,7 +74,7 @@
 @endsection
 
 @section('content')
-    {{-- 1. Hero — mockup PDF hlm. 6: foto malam penuh, judul serif dua warna, header transparan di atasnya. --}}
+    {{-- 1. Hero: mockup PDF hlm. 6: foto malam penuh, judul serif dua warna, header transparan di atasnya. --}}
     <section class="relative isolate -mt-16 flex min-h-[100svh] flex-col justify-end overflow-hidden bg-charcoal-950 lg:-mt-20 lg:min-h-[56rem]">
         @if ($heroImage)
             <img src="{{ $heroImage }}" alt="" width="1600" height="1200" fetchpriority="high"
@@ -92,7 +90,7 @@
                 <h1 class="heading text-[clamp(2.75rem,1.4rem+5.4vw,5.75rem)] leading-[1.02] font-medium">
                     {{ $heroLead }}
                     @if ($heroAccent)
-                        <span class="block text-gold-300">{{ $heroAccent }}</span>
+                        <span class="block italic text-gold-300">{{ $heroAccent }}</span>
                     @endif
                 </h1>
                 @if ($subtitle = Settings::get('hero_subtitle'))
@@ -102,7 +100,7 @@
 
             {{-- Pencarian: tab kategori + bar gelap bergaris emas tipis. Tetap CTA utama (pola marketplace). --}}
             <div x-data="{ tab: 'properti' }" class="mt-12 animate-rise [animation-delay:150ms] lg:max-w-5xl">
-                <div class="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Kategori pencarian">
+                <div class="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="{{ __('site.home.search_tabs') }}">
                     @foreach ($searchTabs as $key => [$label])
                         <button type="button" @click="tab = @js($key)" :aria-pressed="tab === @js($key)" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
                                 :class="tab === @js($key) ? 'border-gold-500 text-gold-200' : 'border-transparent text-stone-300 hover:text-offwhite'"
@@ -112,8 +110,8 @@
                     @endforeach
                 </div>
 
-                @foreach ($searchTabs as $key => [$label, $action, $submit, $cols, $fields])
-                    <form method="GET" action="{{ $action }}" onsubmit="dropEmptyFields(this)" role="search" aria-label="Cari {{ strtolower($label) }}"
+                @foreach ($searchTabs as $key => [$label, $submit, $action, $cols, $fields])
+                    <form method="GET" action="{{ $action }}" onsubmit="dropEmptyFields(this)" role="search" aria-label="{{ __('site.home.search_label', ['what' => strtolower($label)]) }}"
                           x-show="tab === @js($key)" @unless ($loop->first) x-cloak @endunless
                           class="overflow-hidden rounded-md bg-charcoal-950/85 ring-1 ring-gold-500/30 shadow-2xl shadow-black/60 lg:grid {{ $cols }} lg:items-center lg:p-2">
                         @foreach ($fields as [$name, $fieldLabel, $options])
@@ -145,18 +143,18 @@
             @if ($activeTotal)
                 <p class="mt-6 flex items-center gap-3 text-sm text-stone-300">
                     <span class="h-px w-10 bg-gold-500" aria-hidden="true"></span>
-                    {{ $activeTotal }} listing aktif di seluruh Bali
+                    {{ __('site.home.active_listings', ['count' => $activeTotal]) }}
                 </p>
             @endif
         </div>
     </section>
 
-    {{-- 2. Kategori aset: pintu masuk utama "Pasar Aset" — ubin foto besar per kategori dengan jumlah listing. --}}
+    {{-- 2. Kategori aset: pintu masuk utama "Pasar Aset": ubin foto besar per kategori dengan jumlah listing. --}}
     @if ($categories->isNotEmpty())
         <section aria-labelledby="kategori" class="border-b border-white/10">
             <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-                <h2 id="kategori" class="heading text-4xl sm:text-5xl">Jelajahi aset</h2>
-                <p class="mt-3 max-w-xl text-stone-400">Properti, kendaraan, hingga aset bernilai lainnya — semua dalam satu katalog.</p>
+                <h2 id="kategori" class="heading text-4xl sm:text-5xl">{{ __('site.home.categories_title') }}</h2>
+                <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.categories_text') }}</p>
                 <ul @class([
                     'mt-10 grid grid-cols-2 gap-3 sm:gap-4',
                     'lg:grid-cols-4' => $categories->count() >= 4,
@@ -176,7 +174,7 @@
                                 </span>
                                 <span class="heading text-3xl sm:text-4xl">{{ $category['label'] }}</span>
                                 <span class="mt-1 flex items-center justify-between gap-2 text-sm text-stone-300">
-                                    <span class="tabular-nums">{{ $category['total'] }} listing</span>
+                                    <span class="tabular-nums">{{ __('site.home.listings', ['count' => $category['total']]) }}</span>
                                     <x-heroicon-o-arrow-up-right class="size-5 shrink-0 text-gold-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                                 </span>
                             </a>
@@ -187,7 +185,7 @@
         </section>
     @endif
 
-    {{-- 3. Pilihan (semua kategori) — mockup PDF hlm. 7: kartu tinggi foto penuh, judul serif, angka besar, panah bulat + penghitung. --}}
+    {{-- 3. Pilihan (semua kategori): mockup PDF hlm. 7: kartu tinggi foto penuh, judul serif, angka besar, panah bulat + penghitung. --}}
     @if ($featured->isNotEmpty())
         <section aria-labelledby="pilihan" class="py-20 lg:py-28"
                  x-data="{ i: 0, n: {{ $featured->count() }}, max: 0, left: 0,
@@ -200,11 +198,11 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                     <div>
-                        <h2 id="pilihan" class="heading text-4xl sm:text-5xl">Pilihan Kami</h2>
-                        <p class="mt-3 max-w-xl text-stone-400">Aset yang kami rekomendasikan: legalitas jelas, kondisi terjaga, nilainya teruji.</p>
+                        <h2 id="pilihan" class="heading text-4xl sm:text-5xl">{{ __('site.home.featured_title') }}</h2>
+                        <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.featured_text') }}</p>
                     </div>
-                    <a href="{{ route('properties.index') }}" class="group inline-flex min-h-11 items-center gap-3 text-sm font-semibold tracking-[0.14em] uppercase text-gold-300 hover:text-gold-200">
-                        Lihat semua
+                    <a href="#kategori" class="group inline-flex min-h-11 items-center gap-3 text-sm font-semibold tracking-[0.14em] uppercase text-gold-300 hover:text-gold-200">
+                        {{ __('site.home.pick_category') }}
                         <span class="btn-round size-9 bg-gold-500 text-charcoal-950 group-hover:bg-gold-400"><x-heroicon-o-arrow-right class="size-4" aria-hidden="true" /></span>
                     </a>
                 </div>
@@ -230,9 +228,9 @@
                                     @if ($listing->isClosed())
                                         <x-badge tone="dark">{{ $listing->status->getLabel() }}</x-badge>
                                     @elseif ($listing->status === \App\Enums\PropertyStatus::Reserved)
-                                        <x-badge tone="booking" class="bg-charcoal-950/80">Booking</x-badge>
+                                        <x-badge tone="booking" class="bg-charcoal-950/80">{{ __('site.listing.booking') }}</x-badge>
                                     @else
-                                        <span class="kicker text-gold-300">Pilihan</span>
+                                        <span class="kicker text-gold-300">{{ __('site.home.featured_label') }}</span>
                                     @endif
                                 </div>
 
@@ -241,7 +239,7 @@
                                 <div class="mt-5 flex items-end justify-between gap-4 border-t border-white/15 pt-4">
                                     <div>
                                         <p class="font-display lining-nums text-2xl font-semibold tabular-nums text-gold-200">{{ $listing->formattedPrice() }}</p>
-                                        <p class="kicker mt-2 flex items-center gap-2 text-stone-300">Lihat detail
+                                        <p class="kicker mt-2 flex items-center gap-2 text-stone-300">{{ __('site.home.view_detail') }}
                                             <span class="inline-flex size-5 items-center justify-center rounded-full bg-gold-500 text-charcoal-950 transition-transform duration-300 group-hover:translate-x-1"><x-heroicon-o-arrow-right class="size-3" aria-hidden="true" /></span>
                                         </p>
                                     </div>
@@ -259,10 +257,10 @@
                             <span class="text-gold-300" x-text="String(i + 1).padStart(2, '0')">01</span> / {{ str_pad($featured->count(), 2, '0', STR_PAD_LEFT) }}
                         </p>
                         <div class="flex gap-3">
-                            <button type="button" @click="go(-1)" :disabled="left <= 2" class="btn-round text-gold-300 ring-1 ring-gold-500/60 hover:bg-gold-500/10" aria-label="Pilihan sebelumnya">
+                            <button type="button" @click="go(-1)" :disabled="left <= 2" class="btn-round text-gold-300 ring-1 ring-gold-500/60 hover:bg-gold-500/10" aria-label="{{ __('site.home.previous') }}">
                                 <x-heroicon-o-arrow-left class="size-5" aria-hidden="true" />
                             </button>
-                            <button type="button" @click="go(1)" :disabled="left >= max - 2" class="btn-round bg-gold-500 text-charcoal-950 hover:bg-gold-400" aria-label="Pilihan berikutnya">
+                            <button type="button" @click="go(1)" :disabled="left >= max - 2" class="btn-round bg-gold-500 text-charcoal-950 hover:bg-gold-400" aria-label="{{ __('site.home.next') }}">
                                 <x-heroicon-o-arrow-right class="size-5" aria-hidden="true" />
                             </button>
                         </div>
@@ -278,11 +276,11 @@
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
                 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                     <div>
-                        <h2 id="terbaru" class="heading text-4xl sm:text-5xl">Baru ditambahkan</h2>
-                        <p class="mt-3 max-w-xl text-stone-400">Properti, kendaraan, dan aset terbaru dari seluruh Bali.</p>
+                        <h2 id="terbaru" class="heading text-4xl sm:text-5xl">{{ __('site.home.latest_title') }}</h2>
+                        <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.latest_text') }}</p>
                     </div>
-                    <a href="{{ route('properties.index') }}" class="btn-outline">
-                        Lihat semua properti
+                    <a href="#kategori" class="btn-outline">
+                        {{ __('site.home.pick_category') }}
                         <x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
                     </a>
                 </div>
@@ -299,8 +297,8 @@
 
     @if ($featured->isEmpty())
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-            <x-empty-state title="Listing segera hadir" icon="o-home-modern">
-                Kami sedang menyiapkan listing terbaru. Ceritakan properti yang Anda cari lewat WhatsApp.
+            <x-empty-state :title="__('site.home.empty_title')" icon="o-home-modern">
+                {{ __('site.home.empty_text') }}
             </x-empty-state>
         </div>
     @endif
@@ -308,8 +306,8 @@
     {{-- 5. Wilayah: ubin foto (foto listing terbaru di wilayah itu) --}}
     @if ($regions->isNotEmpty())
         <section aria-labelledby="wilayah" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <h2 id="wilayah" class="heading text-4xl sm:text-5xl">Properti per wilayah</h2>
-            <p class="mt-3 max-w-xl text-stone-400">Dari tebing Uluwatu sampai sawah Ubud. Pilih kabupaten untuk melihat semua listing di sana.</p>
+            <h2 id="wilayah" class="heading text-4xl sm:text-5xl">{{ __('site.home.regions_title') }}</h2>
+            <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.regions_text') }}</p>
             @php
                 // Ubin pertama selebar 2 kolom; ubin terakhir melebar mengisi sisa baris agar grid tidak berlubang.
                 $n = $regions->count();
@@ -328,7 +326,7 @@
                             <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950/95 via-charcoal-950/30 to-transparent" aria-hidden="true"></div>
                             <span @class(['heading', 'text-4xl' => $loop->first, 'text-2xl' => ! $loop->first])>{{ $region['regency']->getLabel() }}</span>
                             <span class="mt-1 flex items-center justify-between gap-2 text-sm text-stone-300">
-                                <span class="tabular-nums">{{ $region['total'] }} properti</span>
+                                <span class="tabular-nums">{{ __('site.home.regions_count', ['count' => $region['total']]) }}</span>
                                 <x-heroicon-o-arrow-up-right class="size-5 shrink-0 text-gold-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                             </span>
                         </a>
@@ -338,18 +336,18 @@
         </section>
     @endif
 
-    {{-- 6. Cara membeli/menyewa — angka serif besar (mockup PDF hlm. 7), garis tipis. --}}
+    {{-- 6. Cara membeli/menyewa: angka serif besar (mockup PDF hlm. 7), garis tipis. --}}
     <section aria-labelledby="cara" class="border-y border-white/10 bg-charcoal-900/40">
         <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
             <div class="max-w-2xl">
-                <h2 id="cara" class="heading text-4xl sm:text-5xl">Cara membeli atau menyewa</h2>
-                <p class="mt-3 text-stone-400">Tiga langkah, tanpa perlu daftar akun. Semua komunikasi langsung dengan kami lewat WhatsApp.</p>
+                <h2 id="cara" class="heading text-4xl sm:text-5xl">{{ __('site.home.steps_title') }}</h2>
+                <p class="mt-3 text-stone-400">{{ __('site.home.steps_text') }}</p>
             </div>
             <ol class="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
                 @foreach ($steps as $i => [$title, $text])
                     <li class="border-t border-white/15 pt-6">
                         <span class="font-display lining-nums text-6xl leading-none font-medium text-gold-300 tabular-nums" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                        <h3 class="heading mt-5 text-2xl"><span class="sr-only">Langkah {{ $i + 1 }}: </span>{{ $title }}</h3>
+                        <h3 class="heading mt-5 text-2xl"><span class="sr-only">{{ __('site.home.step', ['number' => $i + 1]) }}: </span>{{ $title }}</h3>
                         <p class="mt-2 max-w-sm text-stone-400">{{ $text }}</p>
                     </li>
                 @endforeach
@@ -365,14 +363,14 @@
                 <div class="absolute inset-0 -z-10 bg-linear-to-r from-charcoal-950 via-charcoal-950/85 to-charcoal-950/30" aria-hidden="true"></div>
             @endif
             <div class="max-w-xl">
-                <h2 id="cta" class="heading text-4xl sm:text-5xl">Belum menemukan <span class="text-gold-300">yang cocok?</span></h2>
-                <p class="mt-5 text-lg/relaxed text-stone-300">Ceritakan kebutuhan Anda (jenis, lokasi, dan budget). Kami bantu carikan properti yang sesuai.</p>
+                <h2 id="cta" class="heading text-4xl sm:text-5xl">{{ __('site.home.cta_lead') }} <span class="italic text-gold-300">{{ __('site.home.cta_accent') }}</span></h2>
+                <p class="mt-5 text-lg/relaxed text-stone-300">{{ __('site.home.cta_text') }}</p>
                 <div class="mt-10 flex flex-wrap gap-3">
-                    <a href="{{ WhatsApp::chat('Halo PasarAset, saya sedang mencari properti dengan kriteria: ') }}" target="_blank" rel="noopener" class="btn-primary min-h-12 px-7">
+                    <a href="{{ WhatsApp::chat(__('site.whatsapp.criteria')) }}" target="_blank" rel="noopener" class="btn-primary min-h-12 px-7">
                         <x-icon.whatsapp class="size-5" />
-                        Ceritakan via WhatsApp
+                        {{ __('site.whatsapp.tell_us') }}
                     </a>
-                    <a href="{{ route('properties.index') }}" class="btn-outline min-h-12 px-7">Jelajahi katalog</a>
+                    <a href="#kategori" class="btn-outline min-h-12 px-7">{{ __('site.home.pick_category') }}</a>
                 </div>
             </div>
         </div>

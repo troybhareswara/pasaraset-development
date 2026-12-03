@@ -13,9 +13,9 @@ enum Furnishing: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Unfurnished => 'Tanpa Furnitur',
-            self::Semi => 'Semi Furnished',
-            self::Full => 'Fully Furnished',
+            self::Unfurnished => 'Tanpa furnitur',
+            self::Semi => 'Semi furnished',
+            self::Full => 'Fully furnished',
         };
     }
 }

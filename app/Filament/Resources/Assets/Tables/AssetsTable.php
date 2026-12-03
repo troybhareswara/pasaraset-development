@@ -28,7 +28,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 
-/** Tabel aset (mobil/motor/lainnya — kategori dipilih lewat tab di halaman daftar). Mengikuti pola PropertiesTable. */
+/** Tabel aset (mobil/motor/lainnya: kategori dipilih lewat tab di halaman daftar). Mengikuti pola PropertiesTable. */
 class AssetsTable
 {
     public static function configure(Table $table): Table

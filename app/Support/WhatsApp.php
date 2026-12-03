@@ -33,7 +33,7 @@ class WhatsApp
         return self::chat($message);
     }
 
-    /** Link wa.me umum (tombol "Hubungi Kami", CTA). */
+    /** Link wa.me umum (tombol "Hubungi kami", CTA). */
     public static function chat(?string $message = null): string
     {
         $url = 'https://wa.me/'.self::normalize(Settings::get('whatsapp_number'));

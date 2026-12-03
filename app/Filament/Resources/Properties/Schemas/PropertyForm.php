@@ -105,6 +105,8 @@ class PropertyForm
                     ->label('Judul')
                     ->required()
                     ->maxLength(150)
+                    // Pola judul seragam (Catatan Implementasi #22).
+                    ->helperText('Format: {Jenis} {fakta pembeda} di {Kawasan}. Contoh: Villa 3 kamar dengan kolam renang di Ubud.')
                     ->columnSpanFull()
                     ->live(onBlur: true)
                     // Slug hanya diisi otomatis saat membuat listing baru (link lama tidak boleh berubah).

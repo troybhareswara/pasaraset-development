@@ -32,7 +32,7 @@
                 <x-badge tone="dark" class="px-3 py-1.5">{{ $listing->status->getLabel() }}</x-badge>
             </div>
         @elseif ($listing->status === PropertyStatus::Reserved)
-            <x-badge tone="booking" class="absolute right-3 top-3 bg-charcoal-950/80">Booking</x-badge>
+            <x-badge tone="booking" class="absolute right-3 top-3 bg-charcoal-950/80">{{ __('site.listing.booking') }}</x-badge>
         @endif
     </div>
 
@@ -45,7 +45,7 @@
         <p class="mb-4 mt-3 flex flex-wrap items-baseline gap-x-2">
             <span class="text-lg font-semibold tabular-nums text-gold-300">{{ $listing->formattedPrice() }}</span>
             @if ($listing->is_negotiable && ! $listing->isClosed())
-                <span class="text-xs font-medium text-stone-400">Nego</span>
+                <span class="text-xs font-medium text-stone-400">{{ __('site.listing.nego') }}</span>
             @endif
         </p>
 

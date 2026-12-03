@@ -160,9 +160,15 @@ class AssetForm
                     ->required(fn (Get $get) => self::requires($get, 'subcategory')),
                 TextInput::make('title')
                     ->label('Judul iklan')
-                    ->placeholder('mis. Toyota Fortuner VRZ 2020, Pemakaian Pribadi')
                     ->required()
                     ->maxLength(150)
+                    // Pola judul seragam per kategori (Catatan Implementasi #22).
+                    ->helperText(fn (Get $get) => match (self::category($get)) {
+                        AssetCategory::Car => 'Format: {Merek} {Model} {Varian} {Tahun}, {warna/transmisi}. Contoh: Toyota Fortuner 2.5 G Diesel 2021, hitam.',
+                        AssetCategory::Motorcycle => 'Format: {Merek} {Model} {Tahun}, {warna/fakta}. Contoh: Vespa Primavera 150 2022, merah.',
+                        AssetCategory::Other => 'Format: {Jenis} {merek/model}, {fakta}. Contoh: Rolex Submariner Date two-tone, fullset.',
+                        null => 'Pilih kategori dulu untuk melihat format judul.',
+                    })
                     ->columnSpanFull()
                     ->live(onBlur: true)
                     // Slug hanya diisi otomatis saat membuat listing baru (link lama tidak boleh berubah).
@@ -188,7 +194,7 @@ class AssetForm
                     ->helperText('Draf tidak tampil di website. Aset non-properti hanya dijual.'),
                 Toggle::make('is_featured')
                     ->label('Unggulan')
-                    ->helperText('Tampil di section "Pilihan Kami" beranda.')
+                    ->helperText('Tampil di section "Pilihan kami" beranda.')
                     ->inline(false),
             ]);
     }

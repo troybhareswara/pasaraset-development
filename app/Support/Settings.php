@@ -29,11 +29,11 @@ class Settings
         'instagram_url' => null,
         'facebook_url' => null,
         'tiktok_url' => null,
-        'hero_title' => 'Temukan Aset Bernilai. Bangun Masa Depan Anda.',
-        'hero_subtitle' => 'Properti, kendaraan, dan aset bernilai lainnya dengan informasi dan dokumen yang jelas. Tanya langsung ke pemilik lewat WhatsApp.',
+        'hero_title' => 'Aset pilihan di Bali. Langsung dari pemiliknya.',
+        'hero_subtitle' => 'Properti, mobil, motor, dan aset lainnya dengan foto asli dan spesifikasi lengkap. Dokumen bisa Anda periksa saat survei. Tanya harga lewat WhatsApp.',
         'hero_image' => null,
-        'about_content' => "PasarAset membantu Anda menemukan aset bernilai di Bali: tanah, rumah, villa, properti komersial, hingga mobil, motor, dan aset lainnya.\n\nSetiap listing kami cek langsung, termasuk legalitas dan dokumennya, sehingga Anda bisa memilih dengan tenang. Hubungi kami lewat WhatsApp untuk informasi lebih lanjut atau menjadwalkan survei dan melihat unit.",
-        'default_meta_description' => 'Katalog properti, mobil, motor, dan aset lainnya di Bali. Informasi lengkap, legalitas jelas, tanya langsung via WhatsApp.',
+        'about_content' => "PasarAset adalah katalog aset milik kami di Bali: tanah, rumah, villa, properti komersial, mobil, motor, dan aset lainnya.\n\nSetiap listing memuat foto asli, spesifikasi, dan kode listing. Dokumen asli bisa Anda periksa saat survei atau saat melihat unit. Hubungi kami lewat WhatsApp untuk menanyakan harga atau menjadwalkan survei.",
+        'default_meta_description' => 'Katalog properti, mobil, motor, dan aset lainnya di Bali, langsung dari pemiliknya. Foto asli, spesifikasi lengkap, tanya harga via WhatsApp.',
     ];
 
     public static function get(string $key, mixed $default = null): mixed

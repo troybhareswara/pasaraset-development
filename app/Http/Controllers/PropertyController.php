@@ -56,7 +56,7 @@ class PropertyController extends Controller
         return view('properties.show', compact('property', 'similar'));
     }
 
-    /** "Tanah Dijual di Badung", "Properti Disewakan di Bali", ... */
+    /** "Tanah dijual di Badung", "Properti disewakan di Bali", "Semua properti di Bali" (sentence case, lang/id/site.php). */
     private function heading(array $filters): string
     {
         $kind = PropertyType::fromSlug($filters['jenis'] ?? null)?->getLabel();
@@ -64,10 +64,13 @@ class PropertyController extends Controller
         $regency = BaliRegency::fromSlug($filters['kabupaten'] ?? null)?->getLabel() ?? 'Bali';
 
         if (! $kind && ! $type) {
-            return "Semua Properti di {$regency}";
+            return __('site.catalog.all_properties', ['region' => $regency]);
         }
 
-        return trim(($kind ?? 'Properti').' '.$type)." di {$regency}";
+        return __('site.catalog.heading', [
+            'subject' => trim(($kind ?? __('site.nav.properties')).' '.mb_strtolower((string) $type)),
+            'region' => $regency,
+        ]);
     }
 
     /**

@@ -3,7 +3,7 @@
 @php
     use App\Support\WhatsApp;
     $activeCount = count($chips);
-    $sorts = ['' => 'Terbaru', 'termurah' => 'Harga terendah', 'termahal' => 'Harga tertinggi'];
+    $sorts = \Illuminate\Support\Arr::only(__('site.catalog.sorts'), ['', 'termurah', 'termahal']);
 @endphp
 
 @section('seo')
@@ -28,15 +28,15 @@
             <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 z-40 bg-black/70 lg:hidden" aria-hidden="true"></div>
 
             {{-- Filter: sidebar di desktop, bottom sheet di mobile (tanpa JS: tampil biasa di atas hasil). --}}
-            <aside id="panel-filter" aria-label="Filter properti"
+            <aside id="panel-filter" aria-label="{{ __('site.catalog.filter_label', ['what' => 'properti']) }}"
                    :class="{
                        'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[85dvh] max-lg:overflow-y-auto max-lg:rounded-t-2xl max-lg:shadow-xl max-lg:transition-[transform,visibility] max-lg:duration-200': true,
                        'max-lg:invisible max-lg:translate-y-full': ! open,
                    }"
                    class="self-start rounded-md border border-white/10 bg-charcoal-900 p-5 lg:sticky lg:top-24">
                 <div class="mb-4 flex items-center justify-between lg:hidden" x-show="true" x-cloak>
-                    <h2 class="heading text-2xl">Filter</h2>
-                    <button type="button" x-ref="sheetClose" @click="open = false" class="inline-flex size-11 items-center justify-center rounded-lg text-stone-300 hover:bg-charcoal-800" aria-label="Tutup filter">
+                    <h2 class="heading text-2xl">{{ __('site.catalog.filter') }}</h2>
+                    <button type="button" x-ref="sheetClose" @click="open = false" class="inline-flex size-11 items-center justify-center rounded-lg text-stone-300 hover:bg-charcoal-800" aria-label="{{ __('site.catalog.close_filter') }}">
                         <x-heroicon-o-x-mark class="size-6" aria-hidden="true" />
                     </button>
                 </div>
@@ -54,13 +54,13 @@
                                 aria-controls="panel-filter" :aria-expanded="open"
                                 class="btn-secondary px-4 lg:hidden">
                             <x-heroicon-o-adjustments-horizontal class="size-5" aria-hidden="true" />
-                            Filter
+                            {{ __('site.catalog.filter') }}
                             @if ($activeCount)
                                 <span class="inline-flex size-6 items-center justify-center rounded-sm bg-gold-500 text-xs text-charcoal-950">{{ $activeCount }}</span>
-                                <span class="sr-only">aktif</span>
+                                <span class="sr-only">{{ __('site.catalog.active') }}</span>
                             @endif
                         </button>
-                        <label for="urut" class="sr-only">Urutkan</label>
+                        <label for="urut" class="sr-only">{{ __('site.catalog.sort') }}</label>
                         <select id="urut" name="urut" form="filter-form" onchange="this.form.requestSubmit()"
                                 class="field w-auto">
                             @foreach ($sorts as $value => $label)
@@ -71,28 +71,28 @@
                 </div>
 
                 @if ($chips)
-                    <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="Filter aktif">
+                    <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="{{ __('site.catalog.active_filters') }}">
                         @foreach ($chips as $chip)
                             <li>
                                 <a href="{{ $chip['url'] }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-gold-500/30 bg-gold-500/10 pl-3 pr-2 text-sm font-medium text-gold-200 hover:bg-gold-500/20">
                                     {{ $chip['label'] }}
                                     <x-heroicon-o-x-mark class="size-4" aria-hidden="true" />
-                                    <span class="sr-only">hapus filter</span>
+                                    <span class="sr-only">{{ __('site.catalog.remove_filter') }}</span>
                                 </a>
                             </li>
                         @endforeach
                         <li>
-                            <a href="{{ route('properties.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-stone-300 underline-offset-2 hover:underline">Hapus semua</a>
+                            <a href="{{ route('properties.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-stone-300 underline-offset-2 hover:underline">{{ __('site.catalog.clear_all') }}</a>
                         </li>
                     </ul>
                 @endif
 
                 @if ($properties->isEmpty())
-                    <x-empty-state class="mt-6" title="Belum ada properti yang cocok">
-                        Coba longgarkan filter, atau ceritakan kebutuhan Anda. Kami bantu carikan lewat WhatsApp.
+                    <x-empty-state class="mt-6" :title="__('site.catalog.empty_title', ['what' => 'properti'])">
+                        {{ __('site.catalog.empty_text') }}
                         <x-slot:actions>
-                            <a href="{{ route('properties.index') }}" class="btn-secondary">Reset filter</a>
-                            <x-whatsapp-button :href="WhatsApp::chat('Halo PasarAset, saya sedang mencari: '.$heading.'.')" label="Tanya via WhatsApp" />
+                            <a href="{{ route('properties.index') }}" class="btn-secondary">{{ __('site.catalog.reset_filter') }}</a>
+                            <x-whatsapp-button :href="WhatsApp::chat(__('site.whatsapp.looking_for', ['what' => $heading]))" />
                         </x-slot:actions>
                     </x-empty-state>
                 @else

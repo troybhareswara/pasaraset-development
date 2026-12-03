@@ -27,7 +27,7 @@ enum PropertyType: string implements HasIcon, HasLabel
             self::Shophouse => 'Ruko',
             self::Apartment => 'Apartemen',
             self::Warehouse => 'Gudang',
-            self::Commercial => 'Ruang Usaha',
+            self::Commercial => 'Ruang usaha',
         };
     }
 

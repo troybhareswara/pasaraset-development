@@ -30,7 +30,7 @@
     {{-- Ruang untuk bar WhatsApp sticky di mobile --}}
     <div class="mx-auto max-w-7xl px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pb-20">
         <x-breadcrumb class="py-2" :items="array_filter([
-            'Beranda' => route('home'),
+            __('site.nav.home') => route('home'),
             $category->getLabel() => route('assets.index', $category->slug()),
             (string) reset($crumbFilter) => reset($crumbFilter) ? route('assets.index', ['category' => $category->slug(), ...$crumbFilter]) : null,
             $asset->title => null,
@@ -56,24 +56,24 @@
                         <x-heroicon-o-map-pin class="size-5 shrink-0" aria-hidden="true" />
                         {{ $asset->location() }}
                     </span>
-                    <span class="text-sm">Kode <span class="font-semibold text-stone-200">{{ $asset->code }}</span></span>
+                    <span class="text-sm">{{ __('site.listing.code') }} <span class="font-semibold text-stone-200">{{ $asset->code }}</span></span>
                 </p>
             </header>
 
             {{-- Panel harga (sticky di desktop) --}}
-            <aside class="lg:col-start-3 lg:row-span-2 lg:row-start-1" aria-label="Harga dan kontak">
+            <aside class="lg:col-start-3 lg:row-span-2 lg:row-start-1" aria-label="{{ __('site.listing.price_and_contact') }}">
                 <div class="relative overflow-hidden rounded-md bg-charcoal-900 p-5 text-white ring-1 ring-gold-500/25 sm:p-7 lg:sticky lg:top-28">
                     <div class="absolute inset-x-0 top-0 h-px bg-gold-metal" aria-hidden="true"></div>
                     <span class="absolute top-5 right-5 size-2 bg-gold-500 sm:top-6 sm:right-6" aria-hidden="true"></span>
-                    <p class="kicker text-stone-300">Harga jual</p>
+                    <p class="kicker text-stone-300">{{ __('site.listing.price_sale') }}</p>
                     <p class="mt-2 font-display lining-nums text-[2.25rem] font-semibold leading-tight tabular-nums text-gold-200">{{ $asset->fullPrice() }}</p>
                     @if ($asset->is_negotiable && ! $asset->isClosed())
-                        <p class="mt-2 text-sm font-medium text-gold-300">Harga masih bisa dinegosiasikan</p>
+                        <p class="mt-2 text-sm font-medium text-gold-300">{{ __('site.listing.negotiable') }}</p>
                     @endif
 
                     @if ($asset->isClosed())
                         <p class="mt-4 rounded-sm bg-white/5 p-3 text-sm text-stone-200">
-                            {{ $category->getLabel() }} ini sudah terjual. Hubungi kami untuk listing serupa.
+                            {{ __('site.listing.closed', ['what' => $category->getLabel(), 'status' => strtolower($asset->status->getLabel())]) }}
                         </p>
                     @endif
 
@@ -94,18 +94,18 @@
                         <div x-data="share(@js($asset->url()), @js($asset->title))">
                             <button type="button" @click="share()" class="btn-secondary w-full">
                                 <x-heroicon-o-share class="size-5" aria-hidden="true" />
-                                Bagikan
+                                {{ __('site.listing.share') }}
                             </button>
                         </div>
                     </div>
-                    <p class="mt-4 text-xs text-stone-400">Kode listing {{ $asset->code }} otomatis disertakan di pesan WhatsApp.</p>
+                    <p class="mt-4 text-xs text-stone-400">{{ __('site.whatsapp.code_note', ['code' => $asset->code]) }}</p>
                 </div>
             </aside>
 
             <div class="space-y-14 lg:col-span-2">
                 @if ($specs || $customSpecs)
                     <section aria-labelledby="spesifikasi">
-                        <h2 id="spesifikasi" class="heading text-3xl">Spesifikasi</h2>
+                        <h2 id="spesifikasi" class="heading text-3xl">{{ __('site.detail.specs') }}</h2>
                         @if ($specs)
                             <dl class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 @foreach ($specs as $spec)
@@ -131,7 +131,7 @@
                     <section aria-labelledby="dokumen" class="grid gap-10 sm:grid-cols-2">
                         @if ($documents)
                             <div>
-                                <h2 id="dokumen" class="heading text-3xl">Dokumen &amp; legalitas</h2>
+                                <h2 id="dokumen" class="heading text-3xl">{{ __('site.detail.documents') }}</h2>
                                 <ul class="mt-5 space-y-3">
                                     @foreach ($documents as $item)
                                         <li class="flex items-start gap-3 text-stone-200">
@@ -144,7 +144,7 @@
                         @endif
                         @if ($history)
                             <div>
-                                <h2 @if (! $documents) id="dokumen" @endif class="heading text-3xl">Riwayat</h2>
+                                <h2 @if (! $documents) id="dokumen" @endif class="heading text-3xl">{{ __('site.detail.history') }}</h2>
                                 <ul class="mt-5 space-y-3">
                                     @foreach ($history as $item)
                                         <li class="flex items-start gap-3 text-stone-200">
@@ -160,14 +160,14 @@
 
                 @if ($asset->condition_notes && $category->hasField('history'))
                     <section aria-labelledby="kondisi">
-                        <h2 id="kondisi" class="heading text-3xl">Catatan kondisi</h2>
+                        <h2 id="kondisi" class="heading text-3xl">{{ __('site.detail.condition_notes') }}</h2>
                         <p class="mt-4 max-w-prose whitespace-pre-line text-stone-300">{{ $asset->condition_notes }}</p>
                     </section>
                 @endif
 
                 @if ($features)
                     <section aria-labelledby="fitur">
-                        <h2 id="fitur" class="heading text-3xl">Fitur &amp; kelengkapan</h2>
+                        <h2 id="fitur" class="heading text-3xl">{{ __('site.detail.features') }}</h2>
                         <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($features as $feature)
                                 <li class="flex items-center gap-3 text-stone-200">
@@ -181,31 +181,31 @@
 
                 @if ($asset->completeness && $category->hasField('completeness'))
                     <section aria-labelledby="kelengkapan">
-                        <h2 id="kelengkapan" class="heading text-3xl">Kelengkapan &amp; dokumen</h2>
+                        <h2 id="kelengkapan" class="heading text-3xl">{{ __('site.detail.completeness') }}</h2>
                         <p class="mt-4 max-w-prose whitespace-pre-line text-stone-300">{{ $asset->completeness }}</p>
                     </section>
                 @endif
 
                 <section aria-labelledby="deskripsi">
-                    <h2 id="deskripsi" class="heading text-3xl">Deskripsi</h2>
+                    <h2 id="deskripsi" class="heading text-3xl">{{ __('site.detail.description') }}</h2>
                     {{-- Aman: sudah disanitasi dengan whitelist §11 (App\Support\Html). --}}
                     <div class="prose-pa mt-4">{!! $asset->descriptionHtml() !!}</div>
                 </section>
 
                 <section aria-labelledby="lokasi">
-                    <h2 id="lokasi" class="heading text-3xl">Lokasi</h2>
+                    <h2 id="lokasi" class="heading text-3xl">{{ __('site.detail.location') }}</h2>
                     <p class="mt-2 flex items-center gap-2 text-stone-300">
                         <x-heroicon-o-map-pin class="size-5 shrink-0 text-gold-400" aria-hidden="true" />
                         {{ $asset->location() }}, Bali
                     </p>
-                    <p class="mt-2 text-sm text-stone-400">Lokasi persis dan jadwal melihat {{ strtolower($category->getLabel()) }} diatur lewat WhatsApp.</p>
+                    <p class="mt-2 text-sm text-stone-400">{{ __('site.detail.asset_location_note', ['what' => strtolower($category->getLabel())]) }}</p>
                 </section>
             </div>
         </div>
 
         @if ($similar->isNotEmpty())
             <section aria-labelledby="serupa" class="mt-20 border-t border-white/10 pt-12">
-                <h2 id="serupa" class="heading text-3xl">{{ $category->getLabel() }} lainnya</h2>
+                <h2 id="serupa" class="heading text-3xl">{{ __('site.detail.similar_assets', ['category' => $category->getLabel()]) }}</h2>
                 <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($similar as $item)
                         <x-listing-card :listing="$item" />
@@ -222,7 +222,7 @@
                 <p class="truncate font-display lining-nums text-xl font-semibold tabular-nums text-gold-200">{{ $asset->formattedPrice() }}</p>
                 <p class="truncate text-xs text-stone-300">{{ $asset->code }} · {{ $asset->area }}</p>
             </div>
-            <x-whatsapp-button :href="$waUrl" label="Tanya via WA" class="shrink-0" />
+            <x-whatsapp-button :href="$waUrl" :label="__('site.whatsapp.ask_short')" class="shrink-0" />
         </div>
     </div>
 @endsection

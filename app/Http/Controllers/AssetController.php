@@ -89,7 +89,7 @@ class AssetController extends Controller
         $enum = fn (array $cases): array => collect($cases)->mapWithKeys(fn ($c) => [$c->slug() => $c->getLabel()])->all();
 
         $years = $category->hasField('year') && ($oldest = $public()->min('year'))
-            ? collect(range((int) now()->year, (int) $oldest))->mapWithKeys(fn ($y) => [$y => "{$y} ke atas"])->all()
+            ? collect(range((int) now()->year, (int) $oldest))->mapWithKeys(fn ($y) => [$y => __('site.catalog.year_from', ['year' => $y])])->all()
             : [];
 
         return array_filter([
@@ -106,18 +106,20 @@ class AssetController extends Controller
         ]);
     }
 
-    /** "Mobil SUV Toyota Dijual di Badung", "Motor Matic Dijual di Bali", "Peralatan usaha Dijual di Bali" */
+    /** "Mobil SUV Toyota dijual di Badung", "Motor big bike dijual di Bali", "Peralatan usaha dijual di Bali" */
     private function heading(AssetCategory $category, array $filters): string
     {
+        // Sentence case: tipe di tengah kalimat ditulis kecil, kecuali singkatan (MPV, SUV).
+        $inline = fn (?string $label) => $label && $label !== mb_strtoupper($label) ? mb_strtolower($label) : $label;
         $parts = array_filter([
             $filters['kategori'] ?? $category->getLabel(),
-            CarBodyType::fromSlug($filters['bodi'] ?? null)?->getLabel(),
-            MotorcycleType::fromSlug($filters['tipe'] ?? null)?->getLabel(),
+            $inline(CarBodyType::fromSlug($filters['bodi'] ?? null)?->getLabel()),
+            $inline(MotorcycleType::fromSlug($filters['tipe'] ?? null)?->getLabel()),
             $filters['merek'] ?? null,
         ]);
         $regency = BaliRegency::fromSlug($filters['kabupaten'] ?? null)?->getLabel() ?? 'Bali';
 
-        return implode(' ', $parts)." Dijual di {$regency}";
+        return __('site.catalog.heading', ['subject' => implode(' ', $parts).' '.__('site.catalog.for_sale'), 'region' => $regency]);
     }
 
     /**

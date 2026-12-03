@@ -24,7 +24,7 @@
 </head>
 <body class="flex min-h-dvh flex-col">
     <a href="#konten" class="sr-only z-50 rounded-md bg-gold-500 px-4 py-3 font-semibold text-charcoal-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
-        Lewati ke konten
+        {{ __('site.skip_to_content') }}
     </a>
 
     <x-header />
