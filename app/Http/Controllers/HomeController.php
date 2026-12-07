@@ -17,8 +17,11 @@ class HomeController extends Controller
 
     public function __invoke(): View
     {
-        $properties = fn () => Property::public()->with('media');
-        $assets = fn () => Asset::public()->with('media');
+        // Beranda hanya memajang listing yang masih ditawarkan: terjual/tersewa tetap ada di katalog,
+        // tetapi tidak di sini (PRODUCT.md: jangan menyiratkan riwayat penjualan).
+        $closed = [PropertyStatus::Sold, PropertyStatus::Rented];
+        $properties = fn () => Property::public()->whereNotIn('status', $closed)->with('media');
+        $assets = fn () => Asset::public()->whereNotIn('status', $closed)->with('media');
 
         // Pilihan & Terbaru mencampur properti dan aset, diurutkan dari yang terbaru tayang.
         // ponytail: ambil 6 dari tiap tabel lalu gabung di PHP — cukup untuk katalog satu owner.
@@ -77,18 +80,14 @@ class HomeController extends Controller
         ]))->filter(fn ($row) => $row['total'] > 0)->values();
     }
 
-    /** Wilayah properti: hanya kabupaten yang punya listing aktif. */
+    /** Wilayah properti untuk deretan chip: hanya kabupaten yang punya listing aktif. */
     private function regions(): Collection
     {
         return Property::whereIn('status', self::ACTIVE)->toBase()
             ->selectRaw('regency, count(*) as total')->groupBy('regency')->orderByDesc('total')
             ->pluck('total', 'regency')
-            ->map(fn ($total, $regency) => [
-                'regency' => BaliRegency::from($regency),
-                'total' => $total,
-                // Foto sampul wilayah = foto listing terbaru di sana. ponytail: 1 query per wilayah (maks. 9).
-                'image' => Property::public()->with('media')->where('regency', $regency)->whereHas('media')->latest('published_at')->first()?->cover()?->getUrl('thumb'),
-            ])->values();
+            ->map(fn ($total, $regency) => ['regency' => BaliRegency::from($regency), 'total' => $total])
+            ->values();
     }
 
     /**

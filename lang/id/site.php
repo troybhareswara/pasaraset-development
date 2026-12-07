@@ -15,6 +15,7 @@ return [
         'properties' => 'Properti',
         'about' => 'Tentang',
         'contact' => 'Hubungi kami',
+        'contact_whatsapp' => 'Hubungi kami lewat WhatsApp',
         'open_menu' => 'Buka menu',
         'close_menu' => 'Tutup menu',
     ],

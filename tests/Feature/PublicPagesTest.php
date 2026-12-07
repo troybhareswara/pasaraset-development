@@ -31,10 +31,12 @@ it('shows home category tiles and regions only for active listings', function ()
         ->assertDontSee(['kabupaten=buleleng', 'href="'.route('assets.index', 'motor').'"\n'], false);
 });
 
-it('labels a sold spotlight listing on the home page', function () {
+it('keeps sold and rented listings off the home feeds but in the catalog', function () {
     Property::factory()->create(['title' => 'Villa Sorotan Laku', 'is_featured' => true, 'status' => PropertyStatus::Sold]);
+    Property::factory()->create(['title' => 'Rumah Masih Dijual', 'status' => PropertyStatus::Available]);
 
-    $this->get('/')->assertOk()->assertSeeInOrder(['Terjual', 'Villa Sorotan Laku']);
+    $this->get('/')->assertOk()->assertSee('Rumah Masih Dijual')->assertDontSee('Villa Sorotan Laku');
+    $this->get('/properti')->assertOk()->assertSee('Villa Sorotan Laku');
 });
 
 it('renders the branded 404 page', function () {

@@ -103,17 +103,20 @@
                 <div class="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="{{ __('site.home.search_tabs') }}">
                     @foreach ($searchTabs as $key => [$label])
                         <button type="button" @click="tab = @js($key)" :aria-pressed="tab === @js($key)" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                                :class="tab === @js($key) ? 'border-gold-500 text-gold-200' : 'border-transparent text-stone-300 hover:text-offwhite'"
-                                class="kicker flex min-h-11 shrink-0 items-center border-b-2 px-5 transition-colors {{ $loop->first ? 'border-gold-500 text-gold-200' : 'border-transparent text-stone-300' }}">
+                                class="kicker flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-5 text-stone-300 transition-colors hover:text-offwhite aria-pressed:border-gold-500 aria-pressed:text-gold-200">
                             {{ $label }}
                         </button>
                     @endforeach
                 </div>
 
+                {{-- Semua form ditumpuk di satu sel grid dan yang tidak aktif hanya disembunyikan (invisible), bukan dihapus dari tata letak:
+                     tinggi hero selalu mengikuti form tertinggi, jadi foto latar tidak membesar/menggeser saat ganti tab. --}}
+                <div class="grid">
                 @foreach ($searchTabs as $key => [$label, $submit, $action, $cols, $fields])
                     <form method="GET" action="{{ $action }}" onsubmit="dropEmptyFields(this)" role="search" aria-label="{{ __('site.home.search_label', ['what' => strtolower($label)]) }}"
-                          x-show="tab === @js($key)" @unless ($loop->first) x-cloak @endunless
-                          class="overflow-hidden rounded-md bg-charcoal-950/85 ring-1 ring-gold-500/30 shadow-2xl shadow-black/60 lg:grid {{ $cols }} lg:items-center lg:p-2">
+                          @unless ($loop->first) x-cloak @endunless
+                          :class="{ 'invisible': tab !== @js($key) }"
+                          class="col-start-1 row-start-1 self-start overflow-hidden rounded-md bg-charcoal-950/85 ring-1 ring-gold-500/30 shadow-2xl shadow-black/60 lg:grid {{ $cols }} lg:items-center lg:p-2">
                         @foreach ($fields as [$name, $fieldLabel, $options])
                             @php $id = "hero-{$key}-{$name}"; @endphp
                             <div @class(['relative h-16', 'border-t border-white/10 lg:border-t-0 lg:border-l' => ! $loop->first])>
@@ -138,6 +141,7 @@
                         </div>
                     </form>
                 @endforeach
+                </div>
             </div>
 
             @if ($activeTotal)
@@ -152,8 +156,8 @@
     {{-- 2. Kategori aset: pintu masuk utama "Pasar Aset": ubin foto besar per kategori dengan jumlah listing. --}}
     @if ($categories->isNotEmpty())
         <section aria-labelledby="kategori" class="border-b border-white/10">
-            <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-                <h2 id="kategori" class="heading text-4xl sm:text-5xl">{{ __('site.home.categories_title') }}</h2>
+            <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+                <h2 id="kategori" class="heading text-3xl sm:text-4xl">{{ __('site.home.categories_title') }}</h2>
                 <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.categories_text') }}</p>
                 <ul @class([
                     'mt-10 grid grid-cols-2 gap-3 sm:gap-4',
@@ -273,7 +277,7 @@
     {{-- 4. Baru ditambahkan --}}
     @if ($latest->isNotEmpty())
         <section aria-labelledby="terbaru" class="border-t border-white/10 bg-charcoal-900/40">
-            <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+            <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                     <div>
                         <h2 id="terbaru" class="heading text-4xl sm:text-5xl">{{ __('site.home.latest_title') }}</h2>
@@ -303,52 +307,45 @@
         </div>
     @endif
 
-    {{-- 5. Wilayah: ubin foto (foto listing terbaru di wilayah itu) --}}
+    {{-- 5. Wilayah: baris utilitas yang rapat (judul kiri, chip kabupaten kanan), bukan lagi ubin foto. --}}
     @if ($regions->isNotEmpty())
-        <section aria-labelledby="wilayah" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <h2 id="wilayah" class="heading text-4xl sm:text-5xl">{{ __('site.home.regions_title') }}</h2>
-            <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.regions_text') }}</p>
-            @php
-                // Ubin pertama selebar 2 kolom; ubin terakhir melebar mengisi sisa baris agar grid tidak berlubang.
-                $n = $regions->count();
-                $lastLg = $n === 1 ? 'lg:col-span-4' : match (($n + 1) % 4) { 1 => 'lg:col-span-4', 2 => 'lg:col-span-3', 3 => 'lg:col-span-2', default => '' };
-                $lastSm = $n > 1 && ($n - 1) % 2 === 1 ? 'col-span-2' : '';
-            @endphp
-            <ul class="mt-12 grid auto-rows-[12rem] grid-cols-2 gap-3 sm:auto-rows-[15rem] sm:gap-4 lg:grid-cols-4">
-                @foreach ($regions as $region)
-                    <li class="{{ trim(($loop->first ? 'col-span-2 ' : '').($loop->last && ! $loop->first ? $lastSm.' ' : '').($loop->last ? $lastLg : '')) }}">
-                        <a href="{{ route('properties.index', ['kabupaten' => $region['regency']->slug()]) }}"
-                           class="group relative isolate flex size-full flex-col justify-end overflow-hidden rounded-md bg-charcoal-900 p-5 ring-1 ring-white/[0.06] transition duration-500 hover:ring-gold-500/50 sm:p-6">
-                            @if ($region['image'])
-                                <img src="{{ $region['image'] }}" alt="" width="640" height="480" loading="lazy" decoding="async"
-                                     class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-1000 ease-out-quint group-hover:scale-105 motion-reduce:group-hover:scale-100">
-                            @endif
-                            <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950/95 via-charcoal-950/30 to-transparent" aria-hidden="true"></div>
-                            <span @class(['heading', 'text-4xl' => $loop->first, 'text-2xl' => ! $loop->first])>{{ $region['regency']->getLabel() }}</span>
-                            <span class="mt-1 flex items-center justify-between gap-2 text-sm text-stone-300">
-                                <span class="tabular-nums">{{ __('site.home.regions_count', ['count' => $region['total']]) }}</span>
-                                <x-heroicon-o-arrow-up-right class="size-5 shrink-0 text-gold-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                            </span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+        <section aria-labelledby="wilayah" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+            <div class="grid gap-8 lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-16">
+                <div>
+                    <h2 id="wilayah" class="heading text-3xl sm:text-4xl">{{ __('site.home.regions_title') }}</h2>
+                    <p class="mt-3 max-w-md text-stone-400">{{ __('site.home.regions_text') }}</p>
+                </div>
+                <ul class="flex flex-wrap gap-3">
+                    @foreach ($regions as $region)
+                        <li>
+                            <a href="{{ route('properties.index', ['kabupaten' => $region['regency']->slug()]) }}"
+                               class="group flex min-h-12 items-center gap-3 rounded-md py-2 pr-4 pl-4 ring-1 ring-white/10 transition duration-300 hover:bg-white/5 hover:ring-gold-500/50">
+                                <span class="font-medium text-offwhite">{{ $region['regency']->getLabel() }}</span>
+                                <span class="text-sm tabular-nums text-stone-400">{{ __('site.home.regions_count', ['count' => $region['total']]) }}</span>
+                                <x-heroicon-o-arrow-up-right class="size-4 shrink-0 text-gold-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </section>
     @endif
 
-    {{-- 6. Cara membeli/menyewa: angka serif besar (mockup PDF hlm. 7), garis tipis. --}}
+    {{-- 6. Cara membeli/menyewa: judul di kiri, tiga langkah berurutan di kanan (angka serif besar, mockup PDF hlm. 7). --}}
     <section aria-labelledby="cara" class="border-y border-white/10 bg-charcoal-900/40">
-        <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <div class="max-w-2xl">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:px-8 lg:py-24">
+            <div class="lg:sticky lg:top-28 lg:self-start">
                 <h2 id="cara" class="heading text-4xl sm:text-5xl">{{ __('site.home.steps_title') }}</h2>
-                <p class="mt-3 text-stone-400">{{ __('site.home.steps_text') }}</p>
+                <p class="mt-3 max-w-md text-stone-400">{{ __('site.home.steps_text') }}</p>
             </div>
-            <ol class="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+            <ol class="divide-y divide-white/10 border-y border-white/10">
                 @foreach ($steps as $i => [$title, $text])
-                    <li class="border-t border-white/15 pt-6">
-                        <span class="font-display lining-nums text-6xl leading-none font-medium text-gold-300 tabular-nums" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                        <h3 class="heading mt-5 text-2xl"><span class="sr-only">{{ __('site.home.step', ['number' => $i + 1]) }}: </span>{{ $title }}</h3>
-                        <p class="mt-2 max-w-sm text-stone-400">{{ $text }}</p>
+                    <li class="flex gap-6 py-7 sm:gap-8">
+                        <span class="w-14 shrink-0 font-display lining-nums text-5xl leading-none font-medium text-gold-300 tabular-nums sm:w-16 sm:text-6xl" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                        <div>
+                            <h3 class="heading text-2xl"><span class="sr-only">{{ __('site.home.step', ['number' => $i + 1]) }}: </span>{{ $title }}</h3>
+                            <p class="mt-2 max-w-md text-stone-400">{{ $text }}</p>
+                        </div>
                     </li>
                 @endforeach
             </ol>
