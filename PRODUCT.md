@@ -7,7 +7,7 @@
 web
 
 ## Users
-Pembeli lokal di Indonesia (terutama Bali) yang mencari properti, mobil, motor, atau aset lain untuk dibeli, atau properti untuk disewa. Mereka biasanya membuka situs dari HP, membandingkan beberapa listing, lalu menghubungi owner lewat WhatsApp. Situs berbahasa Indonesia; pilihan bahasa Inggris adalah ide fitur di kemudian hari, belum dibangun.
+Pembeli lokal di Indonesia (terutama Bali) yang mencari properti, mobil, motor, atau aset lain untuk dibeli, atau properti untuk disewa. Mereka biasanya membuka situs dari HP, membandingkan beberapa listing, lalu menghubungi owner lewat WhatsApp. Situs tersedia dalam Indonesia (default) dan English (awalan `/en`) untuk pembeli asing yang tinggal atau berinvestasi di Bali; admin tetap Indonesia dan pesan WhatsApp ke owner tetap Indonesia.
 
 ## Product Purpose
 Katalog aset milik satu owner di Bali: properti (dijual dan disewakan) serta mobil, motor, dan aset lainnya (dijual saja). Pengunjung menjelajahi listing, membaca spesifikasi, lalu menanyakan harga atau menjadwalkan survei lewat WhatsApp. Berhasil bila pengunjung cukup yakin pada listing untuk menghubungi owner. Tidak ada transaksi, akun pengguna, atau form lead di situs.
@@ -17,14 +17,15 @@ Semua aset adalah milik pribadi owner dan dijual langsung, tanpa agen atau peran
 
 ## Operating Context
 - Satu owner mengelola semua listing lewat panel admin `/admin` (Filament). Tidak ada agen atau multi-admin.
-- Pembeli menghubungi owner lewat tombol WhatsApp; kode listing (PA-, MB-, MT-, AL-) ikut terkirim di pesan.
+- Pembeli menghubungi owner lewat tombol WhatsApp (1 atau 2 kontak; bila 2, pembeli memilih kontak dulu); kode listing (PA-, MB-, MT-, AL-) ikut terkirim di pesan.
 - Hosting shared Hostinger; tanpa queue worker dan cron.
 
 ## Capabilities and Constraints
+- Setiap listing boleh punya satu video MP4 unggahan owner (maks. 100 MB), diputar di halaman detail tanpa autoplay; tanpa YouTube/embed dan tanpa konversi video.
 - Properti: jual dan sewa, harga per are untuk tanah, sertifikat (SHM, HGB, leasehold, dsb.), peta kawasan.
 - Mobil, motor, dan aset lainnya: hanya dijual. Dokumen kendaraan ditampilkan hanya bila dicentang owner; hanya wilayah plat yang tampil, bukan nomor lengkap. Aset lainnya memakai spesifikasi bebas (label dan nilai).
 - Tanpa Livewire di halaman publik; filter katalog berupa form GET biasa.
-- Teks statis publik ada di `lang/id/site.php`; teks yang bisa diubah owner ada di Pengaturan Situs.
+- Teks statis publik ada di `lang/id/site.php` dan `lang/en/site.php` (kunci harus sama); teks yang bisa diubah owner ada di Pengaturan Situs (versi English opsional, kosong = tampil Indonesia). Listing punya judul, deskripsi, dan meta English opsional.
 - Sumber kebenaran teknis: `ARSITEKTUR.md`. Aturan penulisan: `PROMPT-PENULISAN.md` (dicatat sebagai #22 di Catatan Implementasi).
 
 ## Brand Commitments

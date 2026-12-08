@@ -20,15 +20,7 @@ enum PropertyType: string implements HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Land => 'Tanah',
-            self::House => 'Rumah',
-            self::Villa => 'Villa',
-            self::Shophouse => 'Ruko',
-            self::Apartment => 'Apartemen',
-            self::Warehouse => 'Gudang',
-            self::Commercial => 'Ruang usaha',
-        };
+        return __('enums.property_type.'.$this->value);
     }
 
     public function getIcon(): Heroicon
@@ -72,9 +64,15 @@ enum PropertyType: string implements HasIcon, HasLabel
 
     public function slug(): string
     {
+        // Slug URL tidak diterjemahkan: sama untuk Indonesia dan English.
         return match ($this) {
+            self::Land => 'tanah',
+            self::House => 'rumah',
+            self::Villa => 'villa',
+            self::Shophouse => 'ruko',
+            self::Apartment => 'apartemen',
+            self::Warehouse => 'gudang',
             self::Commercial => 'ruang-usaha',
-            default => strtolower($this->getLabel()),
         };
     }
 }

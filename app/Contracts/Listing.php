@@ -15,8 +15,8 @@ interface Listing
     /** URL halaman detail publik. */
     public function url(): string;
 
-    /** URL pengalihan WhatsApp (dihitung sebagai klik). */
-    public function whatsappUrl(): string;
+    /** URL pengalihan WhatsApp ke kontak ke-$contact (dihitung sebagai klik). */
+    public function whatsappUrl(int $contact = 0): string;
 
     /** "Rp 1,6 M", "Rp 350 jt/tahun" */
     public function formattedPrice(): string;
@@ -33,4 +33,13 @@ interface Listing
     public function cover(): ?Media;
 
     public function isClosed(): bool;
+
+    /** Punya video (maksimal 1, MP4 unggahan owner)? */
+    public function hasVideo(): bool;
+
+    /** Judul sesuai bahasa aktif (EN bila terisi, selain itu Indonesia). */
+    public function displayTitle(): string;
+
+    /** Deskripsi sesuai bahasa aktif, sudah disanitasi. */
+    public function displayDescriptionHtml(): string;
 }

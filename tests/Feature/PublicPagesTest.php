@@ -91,7 +91,7 @@ it('searches by keyword and lists sold listings last', function () {
 });
 
 it('counts WhatsApp clicks and redirects to wa.me with the listing code', function () {
-    Settings::set(['whatsapp_number' => '6281234567890']);
+    Settings::set(['whatsapp_contacts' => [['label' => 'Admin', 'number' => '6281234567890']]]);
     $property = Property::factory()->create();
 
     $response = $this->get("/properti/{$property->slug}/whatsapp");

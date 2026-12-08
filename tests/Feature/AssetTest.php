@@ -107,7 +107,7 @@ it('redirects a wrong category URL and hides drafts', function () {
 });
 
 it('counts asset WhatsApp clicks and sends the listing code', function () {
-    Settings::set(['whatsapp_number' => '081234567890']);
+    Settings::set(['whatsapp_contacts' => [['label' => 'Admin', 'number' => '081234567890']]]);
     $car = Asset::factory()->create();
 
     $this->get($car->whatsappUrl())

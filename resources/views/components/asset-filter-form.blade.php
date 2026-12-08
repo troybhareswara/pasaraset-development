@@ -11,7 +11,7 @@
     });
 @endphp
 {{-- GET biasa: tetap berfungsi tanpa JavaScript. --}}
-<form id="filter-form" method="GET" action="{{ route('assets.index', $category->slug()) }}" onsubmit="dropEmptyFields(this)" class="space-y-5">
+<form id="filter-form" method="GET" action="{{ localized_route('assets.index', $category->slug()) }}" onsubmit="dropEmptyFields(this)" class="space-y-5">
     @foreach ($selects as $name => [$label, $empty])
         @if (! empty($options[$name]))
             <div>
@@ -50,6 +50,6 @@
 
     <div class="flex gap-3 pt-1">
         <button type="submit" class="btn-primary flex-1 px-4">{{ __('site.catalog.apply') }}</button>
-        <a href="{{ route('assets.index', $category->slug()) }}" class="btn-secondary px-4">{{ __('site.catalog.reset') }}</a>
+        <a href="{{ localized_route('assets.index', $category->slug()) }}" class="btn-secondary px-4">{{ __('site.catalog.reset') }}</a>
     </div>
 </form>

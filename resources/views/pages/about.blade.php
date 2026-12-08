@@ -6,7 +6,7 @@
     use Illuminate\Support\Str;
 
     $contacts = array_filter([
-        __('site.about.whatsapp') => Settings::get('whatsapp_number') ? '+'.WhatsApp::normalize(Settings::get('whatsapp_number')) : null,
+        __('site.about.whatsapp') => collect(WhatsApp::contacts())->map(fn ($c) => trim($c['label'].' +'.$c['number']))->implode("\n") ?: null,
         __('site.about.phone') => Settings::get('phone'),
         __('site.about.email') => Settings::get('email'),
         __('site.about.address') => Settings::get('address'),
@@ -14,7 +14,7 @@
 @endphp
 
 @section('seo')
-    <x-seo :title="__('site.about.meta_title').' | '.Settings::get('site_name')" :description="Str::limit($paragraphs[0] ?? Settings::get('default_meta_description'), 155)" />
+    <x-seo :title="__('site.about.meta_title').' | '.Settings::get('site_name')" :description="Str::limit($paragraphs[0] ?? Settings::text('default_meta_description'), 155)" />
 @endsection
 
 @section('content')
@@ -39,12 +39,12 @@
                     @foreach ($contacts as $label => $value)
                         <div>
                             <dt class="text-sm text-stone-400">{{ $label }}</dt>
-                            <dd class="break-words font-medium text-white">{{ $value }}</dd>
+                            <dd class="break-words font-medium whitespace-pre-line text-white">{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>
             @endif
-            <x-whatsapp-button :href="WhatsApp::chat(__('site.whatsapp.about_page'))" :label="__('site.whatsapp.chat')" class="mt-6 w-full" />
+            <x-whatsapp-button :links="WhatsApp::chatLinks(__('site.whatsapp.about_page'))" :label="__('site.whatsapp.chat')" class="mt-6 w-full" />
         </aside>
     </div>
 @endsection

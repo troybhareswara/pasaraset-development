@@ -20,17 +20,7 @@ enum MotorcycleType: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Scooter => 'Matic / skuter',
-            self::Underbone => 'Bebek',
-            self::Sport => 'Sport',
-            self::Naked => 'Naked',
-            self::Trail => 'Trail / adventure',
-            self::Touring => 'Touring',
-            self::Classic => 'Klasik / retro',
-            self::BigBike => 'Big bike',
-            self::Electric => 'Listrik',
-        };
+        return __('enums.motorcycle_type.'.$this->value);
     }
 
     public function slug(): string

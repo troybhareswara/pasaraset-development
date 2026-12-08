@@ -14,6 +14,7 @@ use App\Filament\Widgets\TopPropertiesTable;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\Settings;
+use App\Support\WhatsApp;
 use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 
@@ -103,17 +104,17 @@ it('requires type-specific fields', function () {
         ->assertHasFormErrors(['building_area' => 'required', 'bedrooms' => 'required', 'bathrooms' => 'required']);
 });
 
-it('saves site settings, normalizes the WhatsApp number and clears the cache', function () {
+it('saves site settings, normalizes the WhatsApp contacts and clears the cache', function () {
     $this->actingAs($this->admin);
     Settings::all(); // isi cache dulu
 
     Livewire::test(ManageSettings::class)
-        ->fillForm(['site_name' => 'PasarAset Bali', 'whatsapp_number' => '0812 3456 7890'])
+        ->fillForm(['site_name' => 'PasarAset Bali', 'whatsapp_contacts' => [['label' => 'Admin', 'number' => '0812 3456 7890']]])
         ->call('save')
         ->assertHasNoFormErrors();
 
     expect(Settings::get('site_name'))->toBe('PasarAset Bali')
-        ->and(Settings::get('whatsapp_number'))->toBe('6281234567890');
+        ->and(WhatsApp::contacts())->toBe([['label' => 'Admin', 'number' => '6281234567890']]);
 });
 
 it('opens the edit form of an existing property', function () {

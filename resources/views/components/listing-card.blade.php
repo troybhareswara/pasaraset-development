@@ -12,7 +12,7 @@
                  srcset="{{ $cover->getUrl('thumb') }} 640w, {{ $cover->getUrl('large') }} 1600w"
                  sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                  width="640" height="480" loading="lazy" decoding="async"
-                 alt="{{ $listing->title }}"
+                 alt="{{ $listing->displayTitle() }}"
                  class="size-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.04] motion-reduce:group-hover:scale-100">
             <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-charcoal-900/70 to-transparent" aria-hidden="true"></div>
         @else
@@ -27,6 +27,13 @@
             @endforeach
         </div>
 
+        @if ($listing->hasVideo())
+            <span class="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-md bg-charcoal-950/80 px-2 py-1 text-[0.6875rem] font-semibold tracking-wider text-white uppercase">
+                <x-heroicon-s-play class="size-3 text-gold-300" aria-hidden="true" />
+                {{ __('site.gallery.video') }}
+            </span>
+        @endif
+
         @if ($listing->isClosed())
             <div class="absolute inset-0 flex items-center justify-center bg-charcoal-950/55">
                 <x-badge tone="dark" class="px-3 py-1.5">{{ $listing->status->getLabel() }}</x-badge>
@@ -37,7 +44,7 @@
     </div>
 
     <div class="flex flex-1 flex-col p-5">
-        <{{ $heading }} class="heading line-clamp-2 text-xl leading-snug transition-colors group-hover:text-gold-200">{{ $listing->title }}</{{ $heading }}>
+        <{{ $heading }} class="heading line-clamp-2 text-xl leading-snug text-pretty transition-colors group-hover:text-gold-200">{{ $listing->displayTitle() }}</{{ $heading }}>
         <p class="mt-1.5 flex items-center gap-1.5 text-sm text-stone-400">
             <x-heroicon-o-map-pin class="size-4 shrink-0" aria-hidden="true" />
             {{ $listing->location() }}
@@ -49,8 +56,9 @@
             @endif
         </p>
 
-        @if ($specs = $listing->cardSpecs())
-            <ul class="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-3 text-sm tabular-nums text-stone-300">
+        @if ($specs = array_slice($listing->cardSpecs(), 0, 3))
+            {{-- Maksimal 3 spesifikasi dalam satu baris (tanpa turun baris). --}}
+            <ul class="mt-auto flex flex-nowrap gap-x-4 overflow-hidden whitespace-nowrap border-t border-white/10 pt-3 text-sm tabular-nums text-stone-300">
                 @foreach ($specs as $spec)
                     <li title="{{ $spec['label'] }}">
                         <span class="text-[0.6875rem] font-semibold tracking-wider text-stone-400" aria-hidden="true">{{ $spec['short'] }}</span>

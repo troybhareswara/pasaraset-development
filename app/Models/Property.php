@@ -12,6 +12,7 @@ use App\Enums\PriceUnit;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Enums\Zoning;
+use App\Models\Concerns\HasEnglishVersion;
 use App\Models\Concerns\HasListingGallery;
 use App\Support\Area;
 use App\Support\Html;
@@ -27,7 +28,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Property extends Model implements HasMedia, Listing
 {
-    use HasFactory, HasListingGallery, SoftDeletes;
+    use HasEnglishVersion, HasFactory, HasListingGallery, SoftDeletes;
 
     /** Preset rentang harga untuk filter (katalog & pencarian beranda). */
     public const PRICE_STEPS = [10_000_000, 50_000_000, 100_000_000, 500_000_000, 1_000_000_000, 2_000_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000];
@@ -153,12 +154,12 @@ class Property extends Model implements HasMedia, Listing
 
     public function url(): string
     {
-        return route('properties.show', $this);
+        return localized_route('properties.show', $this);
     }
 
-    public function whatsappUrl(): string
+    public function whatsappUrl(int $contact = 0): string
     {
-        return route('properties.whatsapp', $this);
+        return route('properties.whatsapp', [$this] + $this->whatsappQuery($contact));
     }
 
     /** ["Dijual", "Villa"] */
@@ -220,14 +221,14 @@ class Property extends Model implements HasMedia, Listing
     {
         $type = $this->property_type;
         $rows = [
-            ['land_area', 'Luas tanah', 'LT', 'o-map', fn ($v) => Area::format($v)],
-            ['building_area', 'Luas bangunan', 'LB', 'o-home', fn ($v) => Area::squareMeters($v)],
-            ['bedrooms', 'Kamar tidur', 'KT', 'o-moon', fn ($v) => $v.' kamar'],
-            ['bathrooms', 'Kamar mandi', 'KM', 'o-beaker', fn ($v) => $v.' kamar'],
-            ['floors', $type === PropertyType::Apartment ? 'Lantai unit' : 'Jumlah lantai', '', 'o-building-office', fn ($v) => $type === PropertyType::Apartment ? 'Lantai '.$v : $v.' lantai'],
-            ['frontage', 'Lebar muka', '', 'o-arrows-right-left', fn ($v) => Money::decimal($v).' m'],
-            ['road_access', 'Akses jalan', '', 'o-truck', fn ($v) => 'Lebar '.Money::decimal($v).' m'],
-            ['furnishing', 'Furnitur', '', 'o-swatch', fn ($v) => $v->getLabel()],
+            ['land_area', __('site.spec.land_area'), __('site.spec.land_area_short'), 'o-map', fn ($v) => Area::format($v)],
+            ['building_area', __('site.spec.building_area'), __('site.spec.building_area_short'), 'o-home', fn ($v) => Area::squareMeters($v)],
+            ['bedrooms', __('site.spec.bedrooms'), __('site.spec.bedrooms_short'), 'o-moon', fn ($v) => trans_choice('site.spec.rooms', $v)],
+            ['bathrooms', __('site.spec.bathrooms'), __('site.spec.bathrooms_short'), 'o-beaker', fn ($v) => trans_choice('site.spec.rooms', $v)],
+            ['floors', $type === PropertyType::Apartment ? __('site.spec.unit_floor') : __('site.spec.floors'), '', 'o-building-office', fn ($v) => $type === PropertyType::Apartment ? __('site.spec.floor_number', ['number' => $v]) : trans_choice('site.spec.floor_count', $v)],
+            ['frontage', __('site.spec.frontage'), '', 'o-arrows-right-left', fn ($v) => Money::decimal($v).' m'],
+            ['road_access', __('site.spec.road_access'), '', 'o-truck', fn ($v) => __('site.spec.road_width', ['width' => Money::decimal($v)])],
+            ['furnishing', __('site.spec.furnishing'), '', 'o-swatch', fn ($v) => $v->getLabel()],
         ];
 
         $specs = [];
@@ -258,7 +259,7 @@ class Property extends Model implements HasMedia, Listing
     public function leaseLabel(): ?string
     {
         return $this->certificate === Certificate::Leasehold && $this->lease_years
-            ? "Leasehold {$this->lease_years} tahun"
+            ? trans_choice('site.spec.lease_years', $this->lease_years)
             : null;
     }
 
@@ -297,9 +298,9 @@ class Property extends Model implements HasMedia, Listing
         return array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'RealEstateListing',
-            'name' => $this->title,
-            'description' => Str::limit(trim(html_entity_decode(strip_tags($this->description))), 300),
-            'url' => route('properties.show', $this),
+            'name' => $this->displayTitle(),
+            'description' => $this->displayDescriptionText(300),
+            'url' => localized_route('properties.show', $this),
             'identifier' => $this->code,
             'datePosted' => $this->published_at?->toIso8601String(),
             'image' => $this->getMedia('gallery')->map(fn (Media $m) => $m->getUrl('large'))->all() ?: null,

@@ -31,27 +31,7 @@ enum VehicleFeature: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::AirConditioning => 'AC',
-            self::PowerSteering => 'Power steering',
-            self::PowerWindow => 'Power window',
-            self::CentralLock => 'Central lock',
-            self::Airbag => 'Airbag',
-            self::ReverseCamera => 'Kamera mundur',
-            self::ParkingSensor => 'Sensor parkir',
-            self::HeadUnit => 'Head unit / audio',
-            self::Sunroof => 'Sunroof',
-            self::CruiseControl => 'Cruise control',
-            self::LeatherSeats => 'Jok kulit',
-            self::ThirdRow => 'Kursi baris ketiga',
-            self::Abs => 'ABS',
-            self::Keyless => 'Keyless',
-            self::AlloyWheels => 'Velg racing',
-            self::DiscBrake => 'Rem cakram',
-            self::LedLights => 'Lampu LED',
-            self::UsbCharger => 'USB charger',
-            self::DigitalPanel => 'Panel digital',
-        };
+        return __('enums.vehicle_feature.'.$this->value);
     }
 
     /** @return list<self> */

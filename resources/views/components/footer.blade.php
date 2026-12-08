@@ -7,7 +7,7 @@
         'Facebook' => Settings::get('facebook_url'),
         'TikTok' => Settings::get('tiktok_url'),
     ]);
-    $whatsapp = Settings::get('whatsapp_number');
+    $whatsapp = WhatsApp::contacts();
     $hasContact = $whatsapp || Settings::get('phone') || Settings::get('email') || Settings::get('address');
 @endphp
 <footer class="relative bg-charcoal-950 text-stone-300">
@@ -16,7 +16,7 @@
     <div class="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div class="lg:col-span-2">
             <x-logo variant="stacked" class="h-16 w-auto" />
-            <p class="heading mt-6 max-w-sm text-2xl font-medium text-stone-200">{{ Settings::get('tagline') }}</p>
+            <p class="heading mt-6 max-w-sm text-2xl font-medium text-stone-200">{{ Settings::text('tagline') }}</p>
             @if ($socials)
                 <ul class="mt-5 flex flex-wrap gap-2">
                     @foreach ($socials as $label => $url)
@@ -35,14 +35,14 @@
         <div>
             <h2 class="kicker text-gold-300">{{ __('site.footer.contact') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
-                @if ($whatsapp)
+                @foreach ($whatsapp as $i => $contact)
                     <li>
-                        <a href="{{ WhatsApp::chat() }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
+                        <a href="{{ WhatsApp::chat(null, $i) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
                             <x-icon.whatsapp class="size-5 shrink-0 text-whatsapp" />
-                            WhatsApp +{{ WhatsApp::normalize($whatsapp) }}
+                            {{ $contact['label'] ?: 'WhatsApp' }} +{{ $contact['number'] }}
                         </a>
                     </li>
-                @endif
+                @endforeach
                 @if ($phone = Settings::get('phone'))
                     <li>
                         <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
@@ -69,12 +69,12 @@
         <nav aria-label="{{ __('site.nav.footer') }}" @class(['lg:col-start-4' => ! $hasContact])>
             <h2 class="kicker text-gold-300">{{ __('site.footer.explore') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
-                <li><a href="{{ route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_sale') }}</a></li>
-                <li><a href="{{ route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_rent') }}</a></li>
+                <li><a href="{{ localized_route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_sale') }}</a></li>
+                <li><a href="{{ localized_route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_rent') }}</a></li>
                 @foreach (\App\Enums\AssetCategory::cases() as $category)
-                    <li><a href="{{ route('assets.index', $category->slug()) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ $category->getLabel() }}</a></li>
+                    <li><a href="{{ localized_route('assets.index', $category->slug()) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ $category->getLabel() }}</a></li>
                 @endforeach
-                <li><a href="{{ route('about') }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.about') }}</a></li>
+                <li><a href="{{ localized_route('about') }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.about') }}</a></li>
             </ul>
         </nav>
     </div>

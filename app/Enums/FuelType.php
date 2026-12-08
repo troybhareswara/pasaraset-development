@@ -15,12 +15,7 @@ enum FuelType: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Gasoline => 'Bensin',
-            self::Diesel => 'Diesel',
-            self::Hybrid => 'Hybrid',
-            self::Electric => 'Listrik',
-        };
+        return __('enums.fuel_type.'.$this->value);
     }
 
     public function slug(): string

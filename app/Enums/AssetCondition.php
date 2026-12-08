@@ -14,11 +14,7 @@ enum AssetCondition: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::New => 'Baru',
-            self::LikeNew => 'Bekas seperti baru',
-            self::Used => 'Bekas',
-        };
+        return __('enums.asset_condition.'.$this->value);
     }
 
     public function slug(): string

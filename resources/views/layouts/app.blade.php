@@ -3,14 +3,20 @@
 
 @endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{-- Halaman bisa menimpa blok "seo" dengan <x-seo ... /> sendiri. --}}
     @section('seo')
-        <x-seo :title="Settings::get('site_name').' – '.Settings::get('tagline')" :description="Settings::get('default_meta_description')" />
+        <x-seo :title="Settings::get('site_name').' – '.Settings::text('tagline')" :description="Settings::text('default_meta_description')" />
     @show
+    @php($altId = alternate_url('id', false))
+    @if ($altId && ($altEn = alternate_url('en', false)))
+        <link rel="alternate" hreflang="id" href="{{ $altId }}">
+        <link rel="alternate" hreflang="en" href="{{ $altEn }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $altId }}">
+    @endif
     <meta name="theme-color" content="#110d03">
     @if ($favicon = Settings::url('favicon'))
         <link rel="icon" href="{{ $favicon }}">

@@ -27,24 +27,7 @@ enum Facility: string implements HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::SwimmingPool => 'Kolam renang',
-            self::Garden => 'Taman',
-            self::Carport => 'Carport',
-            self::Garage => 'Garasi',
-            self::AirConditioning => 'AC',
-            self::WaterHeater => 'Water heater',
-            self::Kitchen => 'Dapur',
-            self::Security => 'Keamanan 24 jam',
-            self::Electricity => 'Listrik PLN',
-            self::WaterSupply => 'Air PDAM/sumur',
-            self::Internet => 'Internet',
-            self::OceanView => 'View laut',
-            self::RiceFieldView => 'View sawah',
-            self::MountainView => 'View gunung/hutan',
-            self::NearBeach => 'Dekat pantai',
-            self::CarAccess => 'Akses jalan mobil',
-        };
+        return __('enums.facility.'.$this->value);
     }
 
     // Heroicons tidak punya ikon spesifik properti; dipilih yang paling mendekati.

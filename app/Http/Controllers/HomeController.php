@@ -67,13 +67,13 @@ class HomeController extends Controller
 
         return collect([[
             'label' => 'Properti',
-            'url' => route('properties.index'),
+            'url' => localized_route('properties.index'),
             'icon' => 'heroicon-o-home-modern',
             'total' => Property::whereIn('status', self::ACTIVE)->count(),
             'image' => $cover(Property::query()),
         ]])->concat(collect(AssetCategory::cases())->map(fn (AssetCategory $category) => [
             'label' => $category->getLabel(),
-            'url' => route('assets.index', $category->slug()),
+            'url' => localized_route('assets.index', $category->slug()),
             'icon' => $category->getIcon(),
             'total' => (int) ($assetTotals[$category->value] ?? 0),
             'image' => $cover(Asset::where('category', $category)),

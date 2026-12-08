@@ -172,6 +172,15 @@
     @apply font-display font-semibold tracking-[-0.01em] text-offwhite lining-nums;
 }
 
+/* Peta Google embed selalu terang: digelapkan agar menyatu dengan tema; kembali normal bila pengguna meminta kontras lebih tinggi. */
+@utility map-dark {
+    filter: invert(0.9) hue-rotate(180deg) grayscale(0.25);
+
+    @media (prefers-contrast: more) {
+        filter: none;
+    }
+}
+
 /* Label kecil kapital berspasi — dipakai hemat (label kartu, satu penanda per konteks), bukan di atas setiap section. */
 @utility kicker {
     @apply text-[0.6875rem] font-semibold tracking-[0.22em] uppercase;

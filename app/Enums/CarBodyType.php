@@ -21,18 +21,7 @@ enum CarBodyType: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Mpv => 'MPV',
-            self::Suv => 'SUV',
-            self::Sedan => 'Sedan',
-            self::Hatchback => 'Hatchback',
-            self::PickUp => 'Pick-up',
-            self::DoubleCabin => 'Double cabin',
-            self::Minibus => 'Minibus',
-            self::Van => 'Van',
-            self::Coupe => 'Coupe',
-            self::Convertible => 'Convertible',
-        };
+        return __('enums.car_body_type.'.$this->value);
     }
 
     public function slug(): string

@@ -15,13 +15,7 @@ enum PropertyStatus: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Draft => 'Draf',
-            self::Available => 'Tersedia',
-            self::Reserved => 'Booking',
-            self::Sold => 'Terjual',
-            self::Rented => 'Tersewa',
-        };
+        return __('enums.property_status.'.$this->value);
     }
 
     public function getColor(): string

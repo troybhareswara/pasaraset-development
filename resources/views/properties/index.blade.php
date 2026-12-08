@@ -10,8 +10,8 @@
     {{-- Canonical = URL bersih (hanya tipe/jenis/kabupaten); parameter lain → noindex (§10). --}}
     <x-seo
         :title="$heading.' | '.\App\Support\Settings::get('site_name')"
-        :description="$heading.'. '.\App\Support\Settings::get('default_meta_description')"
-        :canonical="route('properties.index', \Illuminate\Support\Arr::only($filters, ['tipe', 'jenis', 'kabupaten']))"
+        :description="$heading.'. '.\App\Support\Settings::text('default_meta_description')"
+        :canonical="localized_route('properties.index', \Illuminate\Support\Arr::only($filters, ['tipe', 'jenis', 'kabupaten']))"
         :noindex="count(\Illuminate\Support\Arr::except(request()->query(), ['tipe', 'jenis', 'kabupaten'])) > 0" />
 @endsection
 
@@ -28,7 +28,7 @@
             <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 z-40 bg-black/70 lg:hidden" aria-hidden="true"></div>
 
             {{-- Filter: sidebar di desktop, bottom sheet di mobile (tanpa JS: tampil biasa di atas hasil). --}}
-            <aside id="panel-filter" aria-label="{{ __('site.catalog.filter_label', ['what' => 'properti']) }}"
+            <aside id="panel-filter" aria-label="{{ __('site.catalog.filter_label', ['what' => __('site.catalog.property_noun')]) }}"
                    :class="{
                        'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[85dvh] max-lg:overflow-y-auto max-lg:rounded-t-2xl max-lg:shadow-xl max-lg:transition-[transform,visibility] max-lg:duration-200': true,
                        'max-lg:invisible max-lg:translate-y-full': ! open,
@@ -47,7 +47,7 @@
                 {{-- Baris atas: jumlah hasil, tombol filter (mobile), urutan --}}
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <p class="text-stone-400" aria-live="polite">
-                        <span class="font-semibold text-offwhite">{{ $properties->total() }}</span> properti
+                        <span class="font-semibold text-offwhite">{{ $properties->total() }}</span> {{ trans_choice('site.catalog.property_count', $properties->total()) }}
                     </p>
                     <div class="flex items-center gap-2">
                         <button type="button" x-cloak x-show="true" @click="open = true; $nextTick(() => $refs.sheetClose.focus())"
@@ -82,17 +82,17 @@
                             </li>
                         @endforeach
                         <li>
-                            <a href="{{ route('properties.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-stone-300 underline-offset-2 hover:underline">{{ __('site.catalog.clear_all') }}</a>
+                            <a href="{{ localized_route('properties.index') }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-stone-300 underline-offset-2 hover:underline">{{ __('site.catalog.clear_all') }}</a>
                         </li>
                     </ul>
                 @endif
 
                 @if ($properties->isEmpty())
-                    <x-empty-state class="mt-6" :title="__('site.catalog.empty_title', ['what' => 'properti'])">
+                    <x-empty-state class="mt-6" :title="__('site.catalog.empty_title', ['what' => __('site.catalog.property_noun')])">
                         {{ __('site.catalog.empty_text') }}
                         <x-slot:actions>
-                            <a href="{{ route('properties.index') }}" class="btn-secondary">{{ __('site.catalog.reset_filter') }}</a>
-                            <x-whatsapp-button :href="WhatsApp::chat(__('site.whatsapp.looking_for', ['what' => $heading]))" />
+                            <a href="{{ localized_route('properties.index') }}" class="btn-secondary">{{ __('site.catalog.reset_filter') }}</a>
+                            <x-whatsapp-button :links="WhatsApp::chatLinks(__('site.whatsapp.looking_for', ['what' => $heading]))" />
                         </x-slot:actions>
                     </x-empty-state>
                 @else

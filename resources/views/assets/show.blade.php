@@ -5,7 +5,7 @@
     use App\Support\Money;
 
     $category = $asset->category;
-    $waUrl = $asset->whatsappUrl();
+    $waLinks = \App\Support\WhatsApp::listingLinks($asset);
     $specs = $asset->detailSpecs();
     $documents = $category->hasField('documents') ? $asset->documentList() : [];
     $history = $category->hasField('history') ? $asset->historyList() : [];
@@ -18,22 +18,22 @@
 
 @section('seo')
     <x-seo
-        :title="$asset->meta_title ?: $asset->title.' – '.$asset->formattedPrice().' | '.\App\Support\Settings::get('site_name')"
-        :description="$asset->meta_description ?: \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags($asset->description))), 155)"
+        :title="$asset->displayMetaTitle() ?: $asset->displayTitle().' – '.$asset->formattedPrice().' | '.\App\Support\Settings::get('site_name')"
+        :description="$asset->displayMetaDescription() ?: $asset->displayDescriptionText(155)"
         :canonical="$asset->url()"
         :image="$asset->cover()?->getUrl('og')"
         type="article"
-        :schema="[$asset->schema()]" />
+        :schema="array_filter([$asset->schema(), $asset->videoSchema()])" />
 @endsection
 
 @section('content')
     {{-- Ruang untuk bar WhatsApp sticky di mobile --}}
     <div class="mx-auto max-w-7xl px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pb-20">
         <x-breadcrumb class="py-2" :items="array_filter([
-            __('site.nav.home') => route('home'),
-            $category->getLabel() => route('assets.index', $category->slug()),
-            (string) reset($crumbFilter) => reset($crumbFilter) ? route('assets.index', ['category' => $category->slug(), ...$crumbFilter]) : null,
-            $asset->title => null,
+            __('site.nav.home') => localized_route('home'),
+            $category->getLabel() => localized_route('assets.index', $category->slug()),
+            (string) reset($crumbFilter) => reset($crumbFilter) ? localized_route('assets.index', ['category' => $category->slug(), ...$crumbFilter]) : null,
+            $asset->displayTitle() => null,
         ], fn ($url, $label) => $label !== '', ARRAY_FILTER_USE_BOTH)" />
 
         <x-gallery :listing="$asset" />
@@ -47,7 +47,7 @@
                     @endforeach
                     <x-status-badge :status="$asset->status" />
                 </div>
-                <h1 class="heading mt-4 text-4xl leading-[1.08] sm:text-5xl">{{ $asset->title }}</h1>
+                <h1 class="heading mt-4 text-4xl leading-[1.08] sm:text-5xl">{{ $asset->displayTitle() }}</h1>
                 @if ($vehicleName)
                     <p class="mt-3 text-lg text-stone-300">{{ $vehicleName }}@if ($asset->year) · {{ $asset->year }}@endif</p>
                 @endif
@@ -64,7 +64,6 @@
             <aside class="lg:col-start-3 lg:row-span-2 lg:row-start-1" aria-label="{{ __('site.listing.price_and_contact') }}">
                 <div class="relative overflow-hidden rounded-md bg-charcoal-900 p-5 text-white ring-1 ring-gold-500/25 sm:p-7 lg:sticky lg:top-28">
                     <div class="absolute inset-x-0 top-0 h-px bg-gold-metal" aria-hidden="true"></div>
-                    <span class="absolute top-5 right-5 size-2 bg-gold-500 sm:top-6 sm:right-6" aria-hidden="true"></span>
                     <p class="kicker text-stone-300">{{ __('site.listing.price_sale') }}</p>
                     <p class="mt-2 font-display lining-nums text-[2.25rem] font-semibold leading-tight tabular-nums text-gold-200">{{ $asset->fullPrice() }}</p>
                     @if ($asset->is_negotiable && ! $asset->isClosed())
@@ -90,8 +89,8 @@
                     @endif
 
                     <div class="mt-5 space-y-3">
-                        <x-whatsapp-button :href="$waUrl" class="w-full" />
-                        <div x-data="share(@js($asset->url()), @js($asset->title))">
+                        <x-whatsapp-button :links="$waLinks" class="w-full" />
+                        <div x-data="share(@js($asset->url()), @js($asset->displayTitle()))">
                             <button type="button" @click="share()" class="btn-secondary w-full">
                                 <x-heroicon-o-share class="size-5" aria-hidden="true" />
                                 {{ __('site.listing.share') }}
@@ -107,7 +106,7 @@
                     <section aria-labelledby="spesifikasi">
                         <h2 id="spesifikasi" class="heading text-3xl">{{ __('site.detail.specs') }}</h2>
                         @if ($specs)
-                            <dl class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            <dl class="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-3">
                                 @foreach ($specs as $spec)
                                     <x-spec-item :icon="$spec['icon']" :label="$spec['label']" :value="$spec['value']" />
                                 @endforeach
@@ -189,7 +188,7 @@
                 <section aria-labelledby="deskripsi">
                     <h2 id="deskripsi" class="heading text-3xl">{{ __('site.detail.description') }}</h2>
                     {{-- Aman: sudah disanitasi dengan whitelist §11 (App\Support\Html). --}}
-                    <div class="prose-pa mt-4">{!! $asset->descriptionHtml() !!}</div>
+                    <div class="prose-pa mt-4">{!! $asset->displayDescriptionHtml() !!}</div>
                 </section>
 
                 <section aria-labelledby="lokasi">
@@ -222,7 +221,7 @@
                 <p class="truncate font-display lining-nums text-xl font-semibold tabular-nums text-gold-200">{{ $asset->formattedPrice() }}</p>
                 <p class="truncate text-xs text-stone-300">{{ $asset->code }} · {{ $asset->area }}</p>
             </div>
-            <x-whatsapp-button :href="$waUrl" :label="__('site.whatsapp.ask_short')" class="shrink-0" />
+            <x-whatsapp-button :links="$waLinks" :label="__('site.whatsapp.ask_short')" class="shrink-0" />
         </div>
     </div>
 @endsection

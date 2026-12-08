@@ -4,7 +4,7 @@
     use App\Support\WhatsApp;
     $activeCount = count($chips);
     $sorts = $category->isVehicle() ? __('site.catalog.sorts') : \Illuminate\Support\Arr::only(__('site.catalog.sorts'), ['', 'termurah', 'termahal']);
-    $indexUrl = route('assets.index', $category->slug());
+    $indexUrl = localized_route('assets.index', $category->slug());
     $canonical = \App\Http\Controllers\AssetController::CANONICAL;
 @endphp
 
@@ -12,8 +12,8 @@
     {{-- Canonical = URL bersih (kategori + merek/tipe/kabupaten); parameter lain → noindex (§10). --}}
     <x-seo
         :title="$heading.' | '.\App\Support\Settings::get('site_name')"
-        :description="$heading.'. '.\App\Support\Settings::get('default_meta_description')"
-        :canonical="route('assets.index', ['category' => $category->slug(), ...\Illuminate\Support\Arr::only($filters, $canonical)])"
+        :description="$heading.'. '.\App\Support\Settings::text('default_meta_description')"
+        :canonical="localized_route('assets.index', ['category' => $category->slug(), ...\Illuminate\Support\Arr::only($filters, $canonical)])"
         :noindex="count(\Illuminate\Support\Arr::except(request()->query(), $canonical)) > 0" />
 @endsection
 
@@ -94,7 +94,7 @@
                         {{ __('site.catalog.empty_text') }}
                         <x-slot:actions>
                             <a href="{{ $indexUrl }}" class="btn-secondary">{{ __('site.catalog.reset_filter') }}</a>
-                            <x-whatsapp-button :href="WhatsApp::chat(__('site.whatsapp.looking_for', ['what' => $heading]))" />
+                            <x-whatsapp-button :links="WhatsApp::chatLinks(__('site.whatsapp.looking_for', ['what' => $heading]))" />
                         </x-slot:actions>
                     </x-empty-state>
                 @else

@@ -20,10 +20,7 @@ enum BaliRegency: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Denpasar => 'Kota Denpasar',
-            default => ucfirst($this->value),
-        };
+        return __('enums.bali_regency.'.$this->value);
     }
 
     /** Value sudah berupa slug yang bersih untuk URL (?kabupaten=badung). */

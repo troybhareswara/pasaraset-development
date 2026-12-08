@@ -7,6 +7,7 @@ use App\Support\WhatsApp;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -39,7 +40,10 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(array_intersect_key(Settings::all() + Settings::DEFAULTS, Settings::DEFAULTS));
+        $data = array_intersect_key(Settings::all() + Settings::DEFAULTS, Settings::DEFAULTS);
+        $data['whatsapp_contacts'] = json_decode((string) $data['whatsapp_contacts'], true) ?: [['label' => '', 'number' => '']];
+
+        $this->form->fill($data);
     }
 
     public function form(Schema $schema): Schema
@@ -63,14 +67,31 @@ class ManageSettings extends Page
                 Section::make('Kontak & WhatsApp')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('whatsapp_number')
-                            ->label('Nomor WhatsApp')
-                            ->tel()
-                            ->required()
-                            ->placeholder('0812 3456 7890')
-                            ->regex('/^(\+?62|0)8[\d\s\-]{7,15}$/')
-                            ->validationMessages(['regex' => 'Gunakan nomor HP Indonesia, mis. 0812 3456 7890 atau +62 812 3456 7890.'])
-                            ->dehydrateStateUsing(fn (?string $state) => WhatsApp::normalize($state)),
+                        Repeater::make('whatsapp_contacts')
+                            ->label('Kontak WhatsApp')
+                            ->helperText('Minimal 1, maksimal '.WhatsApp::MAX_CONTACTS.' nomor. Jika ada lebih dari satu, pengunjung memilih kontak saat menekan tombol WhatsApp. Urutan pertama menjadi kontak utama.')
+                            ->schema([
+                                TextInput::make('label')
+                                    ->label('Label')
+                                    ->required()
+                                    ->maxLength(40)
+                                    ->placeholder('Bli Made · Owner'),
+                                TextInput::make('number')
+                                    ->label('Nomor')
+                                    ->tel()
+                                    ->required()
+                                    ->placeholder('0812 3456 7890')
+                                    ->regex('/^(\+?62|0)8[\d\s\-]{7,15}$/')
+                                    ->validationMessages(['regex' => 'Gunakan nomor HP Indonesia, mis. 0812 3456 7890 atau +62 812 3456 7890.'])
+                                    ->dehydrateStateUsing(fn (?string $state) => WhatsApp::normalize($state)),
+                            ])
+                            ->columns(2)
+                            ->minItems(1)
+                            ->maxItems(WhatsApp::MAX_CONTACTS)
+                            ->reorderable()
+                            ->addActionLabel('Tambah kontak')
+                            ->itemLabel(fn (array $state) => $state['label'] ?: null)
+                            ->columnSpanFull(),
                         TextInput::make('phone')->label('Telepon')->tel()->maxLength(30),
                         Textarea::make('whatsapp_template')
                             ->label('Template pesan WhatsApp')
@@ -115,6 +136,22 @@ class ManageSettings extends Page
                             ->rows(2)
                             ->maxLength(160),
                     ]),
+                Section::make('Versi English')
+                    ->description('Kosongkan jika belum ada terjemahan. Website akan menampilkan versi Indonesia.')
+                    ->collapsed()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('tagline_en')->label('Tagline (EN)')->maxLength(120)->columnSpanFull(),
+                        TextInput::make('hero_title_en')->label('Judul hero (EN)')->maxLength(80),
+                        Textarea::make('hero_subtitle_en')->label('Subjudul hero (EN)')->rows(2)->maxLength(200),
+                        Textarea::make('about_content_en')
+                            ->label('Isi halaman Tentang (EN)')
+                            ->rows(6)
+                            ->maxLength(5000)
+                            ->helperText('Pisahkan paragraf dengan baris kosong.')
+                            ->columnSpanFull(),
+                        Textarea::make('default_meta_description_en')->label('Meta description default (EN)')->rows(2)->maxLength(160)->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -135,7 +172,9 @@ class ManageSettings extends Page
     public function save(): void
     {
         // ponytail: file logo/hero lama tidak dihapus saat diganti; bersihkan storage/app/public/settings jika menumpuk.
-        Settings::set($this->form->getState());
+        $state = $this->form->getState();
+        $state['whatsapp_contacts'] = array_values($state['whatsapp_contacts']); // kunci acak repeater → daftar JSON
+        Settings::set($state);
 
         Notification::make()->success()->title('Pengaturan disimpan')->send();
     }

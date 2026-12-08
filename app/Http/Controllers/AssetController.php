@@ -11,6 +11,7 @@ use App\Enums\MotorcycleType;
 use App\Enums\PropertyStatus;
 use App\Enums\Transmission;
 use App\Http\Controllers\Concerns\CountsViews;
+use App\Http\Controllers\Concerns\SimilarListings;
 use App\Models\Asset;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +24,7 @@ use Illuminate\View\View;
 /** Katalog & detail aset non-properti: /mobil, /motor, /aset-lainnya. */
 class AssetController extends Controller
 {
-    use CountsViews;
+    use CountsViews, SimilarListings;
 
     /** Parameter filter yang dikenali. */
     public const FILTERS = ['merek', 'bodi', 'tipe', 'transmisi', 'bbm', 'tahun_min', 'kondisi', 'kategori', 'kabupaten', 'harga_min', 'harga_max', 'q', 'urut'];
@@ -72,6 +73,7 @@ class AssetController extends Controller
             ->latest('published_at')
             ->take(3)
             ->get();
+        $similar = $this->fillSimilar($similar, $asset);
 
         return view('assets.show', compact('asset', 'similar'));
     }
@@ -137,10 +139,10 @@ class AssetController extends Controller
             'transmisi' => fn ($v) => Transmission::fromSlug($v)?->getLabel(),
             'bbm' => fn ($v) => FuelType::fromSlug($v)?->getLabel(),
             'kondisi' => fn ($v) => AssetCondition::fromSlug($v)?->getLabel(),
-            'tahun_min' => fn ($v) => is_numeric($v) ? "Tahun {$v}+" : null,
+            'tahun_min' => fn ($v) => is_numeric($v) ? __('site.chip.year', ['year' => $v]) : null,
             'kabupaten' => fn ($v) => BaliRegency::fromSlug($v)?->getLabel(),
-            'harga_min' => fn ($v) => is_numeric($v) ? 'Min '.Money::short((int) $v) : null,
-            'harga_max' => fn ($v) => is_numeric($v) ? 'Maks '.Money::short((int) $v) : null,
+            'harga_min' => fn ($v) => is_numeric($v) ? __('site.chip.min', ['price' => Money::short((int) $v)]) : null,
+            'harga_max' => fn ($v) => is_numeric($v) ? __('site.chip.max', ['price' => Money::short((int) $v)]) : null,
             'q' => fn ($v) => '"'.Str::limit($v, 30).'"',
         ];
 
@@ -148,7 +150,7 @@ class AssetController extends Controller
             ->filter(fn ($label, $key) => isset($filters[$key]) && $label($filters[$key]))
             ->map(fn ($label, $key) => [
                 'label' => $label($filters[$key]),
-                'url' => route('assets.index', ['category' => $category->slug(), ...Arr::except($filters, [$key])]),
+                'url' => localized_route('assets.index', ['category' => $category->slug(), ...Arr::except($filters, [$key])]),
             ])
             ->values()->all();
     }

@@ -34,6 +34,6 @@ class WhatsAppRedirectController extends Controller
         // increment() langsung di DB, tidak menyentuh updated_at atau model event.
         $listing::whereKey($listing->getKey())->increment('whatsapp_clicks');
 
-        return redirect()->away(WhatsApp::link($listing))->header('X-Robots-Tag', 'noindex, nofollow');
+        return redirect()->away(WhatsApp::link($listing, is_numeric($contact = request()->query('kontak')) ? (int) $contact : 0))->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

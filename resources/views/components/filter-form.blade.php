@@ -7,7 +7,7 @@
     $select = 'field mt-1.5';
 @endphp
 {{-- GET biasa: tetap berfungsi tanpa JavaScript. --}}
-<form id="filter-form" method="GET" action="{{ route('properties.index') }}" onsubmit="dropEmptyFields(this)" class="space-y-5">
+<form id="filter-form" method="GET" action="{{ localized_route('properties.index') }}" onsubmit="dropEmptyFields(this)" class="space-y-5">
     <fieldset>
         <legend class="text-sm font-semibold text-stone-200">{{ __('site.catalog.listing_type') }}</legend>
         <div class="mt-1.5 grid grid-cols-3 gap-1 rounded-md bg-charcoal-800 p-1">
@@ -68,7 +68,7 @@
         <button type="submit" class="btn-primary flex-1 px-4">
             {{ __('site.catalog.apply') }}
         </button>
-        <a href="{{ route('properties.index') }}" class="btn-secondary px-4">
+        <a href="{{ localized_route('properties.index') }}" class="btn-secondary px-4">
             {{ __('site.catalog.reset') }}
         </a>
     </div>

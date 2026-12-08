@@ -14,12 +14,6 @@ enum Zoning: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Residential => 'Perumahan',
-            self::Tourism => 'Pariwisata/Akomodasi',
-            self::Commercial => 'Komersial',
-            self::Agricultural => 'Pertanian/Jalur Hijau',
-            self::Other => 'Lainnya',
-        };
+        return __('enums.zoning.'.$this->value);
     }
 }

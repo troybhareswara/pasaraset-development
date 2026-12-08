@@ -11,6 +11,7 @@ use App\Enums\PriceUnit;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Enums\Zoning;
+use App\Filament\Schemas\EnglishVersionSection;
 use App\Models\Property;
 use App\Support\Money;
 use Filament\Forms\Components\CheckboxList;
@@ -76,7 +77,30 @@ class PropertyForm
                             ->panelLayout('grid')
                             ->helperText('Foto pertama menjadi cover. Seret untuk mengurutkan.'),
                     ]),
-                Section::make('9. SEO')
+                Section::make('9. Video (opsional)')
+                    ->description('Format MP4 (H.264), maksimal '.Property::MAX_VIDEO_MB.' MB, durasi ideal 30–90 detik. Video dari iPhone: ekspor sebagai "Most Compatible" agar bisa diputar di semua browser.')
+                    ->collapsible()
+                    ->collapsed()
+                    ->schema([
+                        SpatieMediaLibraryFileUpload::make('video')
+                            ->label('Video')
+                            ->collection('video')
+                            ->acceptedFileTypes(['video/mp4'])
+                            ->maxSize(Property::MAX_VIDEO_KB)
+                            ->maxFiles(1)
+                            ->helperText('Hanya satu video. Mengunggah video baru menggantikan yang lama.'),
+                        SpatieMediaLibraryFileUpload::make('video_poster')
+                            ->label('Gambar sampul video')
+                            ->collection('video_poster')
+                            ->conversion('poster')
+                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(8 * 1024)
+                            ->maxFiles(1)
+                            ->imageEditor()
+                            ->helperText('Opsional. Kosong = foto cover listing dipakai sebagai sampul. Situs tidak membuat sampul otomatis dari video.'),
+                    ]),
+                Section::make('10. SEO')
                     ->description('Opsional. Jika kosong, judul dan deskripsi listing dipakai otomatis.')
                     ->collapsible()
                     ->collapsed()
@@ -93,6 +117,7 @@ class PropertyForm
                             ->live(debounce: 500)
                             ->hint(fn (?string $state) => Str::length($state ?? '').'/160 karakter'),
                     ]),
+                EnglishVersionSection::make(),
             ]);
     }
 

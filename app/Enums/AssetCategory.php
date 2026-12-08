@@ -16,11 +16,7 @@ enum AssetCategory: string implements HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Car => 'Mobil',
-            self::Motorcycle => 'Motor',
-            self::Other => 'Aset lainnya',
-        };
+        return __('enums.asset_category.'.$this->value);
     }
 
     /** Nama ikon blade-icons (set "pa" = resources/svg). */

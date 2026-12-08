@@ -21,9 +21,11 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -69,6 +71,11 @@ class PropertiesTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->badge(),
+                IconColumn::make('english')
+                    ->label('EN')
+                    ->tooltip('Versi English tersedia')
+                    ->state(fn ($record) => $record->hasEnglish())
+                    ->boolean(),
                 ToggleColumn::make('is_featured')
                     ->label('Unggulan'),
                 TextColumn::make('views_count')
@@ -93,6 +100,9 @@ class PropertiesTable
                 SelectFilter::make('status')->options(PropertyStatus::class),
                 SelectFilter::make('regency')->label('Kabupaten')->options(BaliRegency::class),
                 TernaryFilter::make('is_featured')->label('Unggulan'),
+                Filter::make('no_english')
+                    ->label('Belum ada versi English')
+                    ->query(fn ($query) => $query->where(fn ($q) => $q->whereNull('title_en')->orWhere('title_en', '')->orWhereNull('description_en')->orWhere('description_en', ''))),
                 TrashedFilter::make(),
             ])
             ->recordActions([

@@ -12,6 +12,7 @@ use App\Enums\MotorcycleType;
 use App\Enums\PropertyStatus;
 use App\Enums\Transmission;
 use App\Enums\VehicleFeature;
+use App\Models\Concerns\HasEnglishVersion;
 use App\Models\Concerns\HasListingGallery;
 use App\Support\Html;
 use App\Support\Money;
@@ -30,7 +31,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class Asset extends Model implements HasMedia, Listing
 {
-    use HasFactory, HasListingGallery, SoftDeletes;
+    use HasEnglishVersion, HasFactory, HasListingGallery, SoftDeletes;
 
     protected $guarded = ['id', 'code', 'views_count', 'whatsapp_clicks'];
 
@@ -178,12 +179,12 @@ class Asset extends Model implements HasMedia, Listing
 
     public function url(): string
     {
-        return route('assets.show', ['category' => $this->category->slug(), 'asset' => $this]);
+        return localized_route('assets.show', ['category' => $this->category->slug(), 'asset' => $this]);
     }
 
-    public function whatsappUrl(): string
+    public function whatsappUrl(int $contact = 0): string
     {
-        return route('assets.whatsapp', ['category' => $this->category->slug(), 'asset' => $this]);
+        return route('assets.whatsapp', ['category' => $this->category->slug(), 'asset' => $this] + $this->whatsappQuery($contact));
     }
 
     public function formattedPrice(): string
@@ -199,7 +200,7 @@ class Asset extends Model implements HasMedia, Listing
     /** ["Dijual", "Mobil"] / ["Dijual", "Alat Berat"] */
     public function badges(): array
     {
-        return ['Dijual', $this->category === AssetCategory::Other ? ($this->subcategory ?: 'Aset') : $this->category->getLabel()];
+        return [__('site.badge.for_sale'), $this->category === AssetCategory::Other ? ($this->subcategory ?: __('site.badge.asset')) : $this->category->getLabel()];
     }
 
     /** Ringkas untuk kartu: kendaraan "2021 · 45.000 km · CVT", aset lain "Bekas · 2020". */
@@ -207,13 +208,13 @@ class Asset extends Model implements HasMedia, Listing
     {
         $items = $this->category->isVehicle()
             ? [
-                ['Tahun', $this->year],
-                ['Jarak tempuh', $this->mileage_km !== null ? self::km($this->mileage_km) : null],
-                ['Transmisi', $this->transmission?->shortLabel()],
+                [__('site.asset_spec.year'), $this->year],
+                [__('site.asset_spec.mileage'), $this->mileage_km !== null ? self::km($this->mileage_km) : null],
+                [__('site.asset_spec.transmission'), $this->transmission?->shortLabel()],
             ]
             : [
-                ['Kondisi', $this->condition?->getLabel()],
-                ['Tahun', $this->year],
+                [__('site.asset_spec.condition'), $this->condition?->getLabel()],
+                [__('site.asset_spec.year'), $this->year],
             ];
 
         return collect($items)
@@ -248,18 +249,18 @@ class Asset extends Model implements HasMedia, Listing
     public function detailSpecs(): array
     {
         $rows = [
-            ['subcategory', 'Kategori', 'o-tag', fn ($v) => $v],
-            ['brand', 'Merek', 'o-check-badge', fn ($v) => $v],
-            ['year', 'Tahun', 'o-calendar', fn ($v) => (string) $v],
-            ['mileage_km', 'Jarak tempuh', 'o-map', fn ($v) => self::km($v)],
-            ['transmission', 'Transmisi', 'o-cog-6-tooth', fn ($v) => $v->getLabel()],
-            ['fuel', 'Bahan bakar', 'o-fire', fn ($v) => $v->getLabel()],
-            ['engine_cc', 'Kapasitas mesin', 'o-bolt', fn ($v) => number_format($v, 0, ',', '.').' cc'],
-            ['car_body', 'Tipe bodi', 'pa-car', fn ($v) => $v->getLabel()],
-            ['motorcycle_type', 'Tipe motor', 'pa-motorbike', fn ($v) => $v->getLabel()],
-            ['seats', 'Kapasitas kursi', 'o-user-group', fn ($v) => $v.' kursi'],
-            ['color', 'Warna', 'o-swatch', fn ($v) => $v],
-            ['condition', 'Kondisi', 'o-sparkles', fn ($v) => $v->getLabel()],
+            ['subcategory', __('site.asset_spec.category'), 'o-tag', fn ($v) => $v],
+            ['brand', __('site.asset_spec.brand'), 'o-check-badge', fn ($v) => $v],
+            ['year', __('site.asset_spec.year'), 'o-calendar', fn ($v) => (string) $v],
+            ['mileage_km', __('site.asset_spec.mileage'), 'o-map', fn ($v) => self::km($v)],
+            ['transmission', __('site.asset_spec.transmission'), 'o-cog-6-tooth', fn ($v) => $v->getLabel()],
+            ['fuel', __('site.asset_spec.fuel'), 'o-fire', fn ($v) => $v->getLabel()],
+            ['engine_cc', __('site.asset_spec.engine'), 'o-bolt', fn ($v) => Money::decimal($v, 0).' cc'],
+            ['car_body', __('site.asset_spec.car_body'), 'pa-car', fn ($v) => $v->getLabel()],
+            ['motorcycle_type', __('site.asset_spec.motorcycle_type'), 'pa-motorbike', fn ($v) => $v->getLabel()],
+            ['seats', __('site.asset_spec.seats'), 'o-user-group', fn ($v) => trans_choice('site.asset_spec.seats_value', $v)],
+            ['color', __('site.asset_spec.color'), 'o-swatch', fn ($v) => $v],
+            ['condition', __('site.asset_spec.condition'), 'o-sparkles', fn ($v) => $v->getLabel()],
         ];
 
         $specs = [];
@@ -282,13 +283,13 @@ class Asset extends Model implements HasMedia, Listing
     public function documentList(): array
     {
         return array_values(array_filter([
-            $this->has_bpkb ? 'BPKB lengkap' : null,
-            $this->bpkb_own_name ? 'BPKB atas nama sendiri' : null,
-            $this->stnk_active ? 'STNK aktif' : null,
-            $this->tax_valid_until ? 'Pajak berlaku s/d '.$this->tax_valid_until->translatedFormat('F Y') : null,
-            $this->plate_region ? 'Plat '.$this->plate_region : null,
-            $this->has_invoice ? 'Faktur pembelian ada' : null,
-            $this->has_spare_key ? 'Kunci serep ada' : null,
+            $this->has_bpkb ? __('site.asset_doc.bpkb') : null,
+            $this->bpkb_own_name ? __('site.asset_doc.bpkb_own_name') : null,
+            $this->stnk_active ? __('site.asset_doc.stnk') : null,
+            $this->tax_valid_until ? __('site.asset_doc.tax_until', ['date' => $this->tax_valid_until->translatedFormat('F Y')]) : null,
+            $this->plate_region ? __('site.asset_doc.plate', ['region' => $this->plate_region]) : null,
+            $this->has_invoice ? __('site.asset_doc.invoice') : null,
+            $this->has_spare_key ? __('site.asset_doc.spare_key') : null,
         ]));
     }
 
@@ -296,9 +297,9 @@ class Asset extends Model implements HasMedia, Listing
     public function historyList(): array
     {
         return array_values(array_filter([
-            $this->owner_number ? 'Pemilik ke-'.$this->owner_number : null,
-            $this->official_service ? 'Servis rutin di bengkel resmi' : null,
-            $this->has_service_book ? 'Buku servis tersedia' : null,
+            $this->owner_number ? __('site.asset_history.owner', ['number' => $this->owner_number]) : null,
+            $this->official_service ? __('site.asset_history.service') : null,
+            $this->has_service_book ? __('site.asset_history.book') : null,
         ]));
     }
 
@@ -335,8 +336,8 @@ class Asset extends Model implements HasMedia, Listing
                 AssetCategory::Motorcycle => 'Motorcycle',
                 AssetCategory::Other => 'Product',
             },
-            'name' => $this->title,
-            'description' => Str::limit(trim(html_entity_decode(strip_tags($this->description))), 300),
+            'name' => $this->displayTitle(),
+            'description' => $this->displayDescriptionText(300),
             'url' => $this->url(),
             'sku' => $this->code,
             'image' => $this->getMedia('gallery')->map(fn (Media $m) => $m->getUrl('large'))->all() ?: null,
@@ -360,6 +361,6 @@ class Asset extends Model implements HasMedia, Listing
     /** "45.000 km" */
     public static function km(int $value): string
     {
-        return number_format($value, 0, ',', '.').' km';
+        return Money::decimal($value, 0).' km';
     }
 }

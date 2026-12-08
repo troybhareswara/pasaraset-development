@@ -19,25 +19,13 @@ enum Transmission: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Manual => 'Manual',
-            self::Automatic => 'Otomatis (AT)',
-            self::Cvt => 'CVT',
-            self::Matic => 'Matic',
-            self::SemiAuto => 'Semi-otomatis (bebek)',
-            self::Clutch => 'Manual (kopling)',
-        };
+        return __('enums.transmission.'.$this->value);
     }
 
     /** Label ringkas untuk kartu & panel harga. */
     public function shortLabel(): string
     {
-        return match ($this) {
-            self::Automatic => 'AT',
-            self::SemiAuto => 'Semi-auto',
-            self::Clutch => 'Kopling',
-            default => $this->getLabel(),
-        };
+        return __('enums.transmission_short.'.$this->value);
     }
 
     public function slug(): string

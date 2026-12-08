@@ -31,6 +31,16 @@ Saat domain final siap, lihat bagian [Pindah ke domain final](#9-pindah-ke-domai
    - nama database, mis. `u123456789_pasaraset`
    - username, mis. `u123456789_pasaraset`
    - password (buat yang kuat)
+4a. **Batas upload untuk video listing** — hPanel → *Advanced* → *PHP Configuration* → tab *PHP Options*, naikkan:
+   - `upload_max_filesize` ke **128M**
+   - `post_max_size` ke **128M** (selalu ≥ `upload_max_filesize`)
+   - `max_execution_time` ke **300** (detik, agar upload 100 MB di koneksi lambat tidak terputus)
+   - `max_input_time` ke **300**
+
+   Batas video listing adalah **100 MB** (konstanta `MAX_VIDEO_MB` di `app/Models/Concerns/HasListingGallery.php`, juga dipakai
+   `config/livewire.php`). Batas PHP di atas **harus ≥ batas video**; jika Anda mengubah konstanta, ubah batas PHP juga.
+   Tanpa ini unggahan video gagal tanpa pesan yang jelas (foto 8 MB tetap bisa naik). Simpan, lalu periksa dengan
+   `php -i | grep -E "upload_max|post_max"` lewat SSH (atau halaman phpinfo sementara).
 5. **SSH** — hPanel → *Advanced* → *SSH Access* → aktifkan. Catat host, port (biasanya `65002`), dan username.
 
 ---
@@ -247,6 +257,8 @@ Jalankan `php artisan optimize`. Link **Lupa password** di halaman login admin o
 | Perubahan `.env` tidak berlaku | Konfigurasi ter-cache → `php artisan optimize:clear && php artisan optimize`. |
 | `Permission denied` saat upload | `chmod -R 775 storage bootstrap/cache`. |
 | Upload foto besar gagal | hPanel → *PHP Configuration* → naikkan `upload_max_filesize` & `post_max_size` ke ≥ 16M. |
+| Upload video gagal / berhenti di tengah | Batas PHP belum ≥ 100 MB: lihat langkah 1.4a (`upload_max_filesize`, `post_max_size`, `max_execution_time`). Pastikan juga formatnya MP4 (H.264); video iPhone diekspor sebagai "Most Compatible". |
+| Video tidak bisa diputar di sebagian browser | Codec bukan H.264/AAC. Ekspor ulang sebagai MP4 H.264. Situs tidak mengonversi video (tanpa ffmpeg di hosting). |
 
 ### Backup
 

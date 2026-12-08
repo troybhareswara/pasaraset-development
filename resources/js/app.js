@@ -5,27 +5,52 @@ import Alpine from 'alpinejs';
  * Lightbox memakai <dialog> native: showModal() sudah mengunci fokus di dalam dialog,
  * Esc menutup, dan fokus kembali ke tombol pembuka saat ditutup.
  */
-Alpine.data('gallery', (photos) => ({
-    photos,
-    index: 0, // foto aktif di lightbox
+Alpine.data('gallery', (items) => ({
+    items, // [{id, type: 'photo'|'video', ...}], video (bila ada) selalu pertama
+    filter: 'all', // 'all' | 'photo' | 'video'
+    index: 0, // item aktif di lightbox (indeks dalam `visible`)
     slide: 0, // posisi carousel mobile
     touchX: null,
     opener: null,
 
-    open(i) {
-        this.index = i;
+    init() {
+        // Ganti tab: hentikan video, carousel kembali ke awal.
+        this.$watch('filter', () => {
+            this.pauseAll();
+            this.slide = 0;
+            this.$refs.scroller.scrollLeft = 0;
+        });
+    },
+    get visible() {
+        return this.filter === 'all' ? this.items : this.items.filter((item) => item.type === this.filter);
+    },
+    get current() {
+        return this.visible[this.index] ?? this.visible[0];
+    },
+    show(type) {
+        return this.filter === 'all' || this.filter === type;
+    },
+    pauseAll() {
+        this.$root.querySelectorAll('video').forEach((video) => video.pause());
+    },
+    /** Buka lightbox pada item `id` (indeks foto, atau 'video'); `play`: mulai putar (hanya dari klik tombol play). */
+    open(id, play = false) {
+        this.pauseAll();
+        this.index = Math.max(0, this.visible.findIndex((item) => item.id === id));
         this.$refs.dialog.showModal();
         document.documentElement.classList.add('overflow-hidden');
+        if (play) this.$nextTick(() => this.$refs.lbVideo?.play().catch(() => {})); // gagal putar: pengunjung bisa menekan play sendiri
     },
     onClose() {
+        this.pauseAll(); // video berhenti saat lightbox ditutup
         document.documentElement.classList.remove('overflow-hidden');
-        this.opener?.focus(); // kembalikan fokus ke tombol foto yang dibuka
+        this.opener?.focus(); // kembalikan fokus ke tombol yang membuka
     },
     next() {
-        this.index = (this.index + 1) % this.photos.length;
+        this.index = (this.index + 1) % this.visible.length;
     },
     prev() {
-        this.index = (this.index - 1 + this.photos.length) % this.photos.length;
+        this.index = (this.index - 1 + this.visible.length) % this.visible.length;
     },
     onCarouselScroll(el) {
         this.slide = Math.round(el.scrollLeft / el.clientWidth);

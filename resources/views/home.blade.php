@@ -25,47 +25,47 @@
     $brandOptions = fn (string $category) => ['' => __('site.search.any_brand')] + collect($brands[$category] ?? [])->mapWithKeys(fn ($b) => [$b => $b])->all();
     $tab = fn (string $key) => [__('site.search.tabs.'.$key), __('site.search.submit.'.$key)];
     $searchTabs = [
-        'properti' => [...$tab('properti'), route('properties.index'), 'lg:grid-cols-[0.8fr_1.1fr_1fr_1fr_auto]', [
+        'properti' => [...$tab('properti'), localized_route('properties.index'), 'lg:grid-cols-[0.8fr_1.1fr_1fr_1fr_auto]', [
             ['tipe', __('site.search.type'), ['' => __('site.search.type_any'), 'jual' => ListingType::Sale->getLabel(), 'sewa' => ListingType::Rent->getLabel()]],
             ['kabupaten', __('site.search.location'), ['' => __('site.search.all_bali')] + $enumOptions(BaliRegency::cases())],
             ['jenis', __('site.search.property_type'), ['' => __('site.search.any_type')] + $enumOptions(PropertyType::cases())],
             ['harga_max', __('site.search.max_price'), $priceOptions(Property::PRICE_STEPS)],
         ]],
-        'mobil' => [...$tab('mobil'), route('assets.index', 'mobil'), 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
+        'mobil' => [...$tab('mobil'), localized_route('assets.index', 'mobil'), 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
             ['merek', __('site.search.brand'), $brandOptions('car')],
             ['bodi', __('site.search.car_body'), ['' => __('site.search.any_kind')] + $enumOptions(CarBodyType::cases())],
             ['harga_max', __('site.search.max_price'), $priceOptions(AssetCategory::Car->priceSteps())],
         ]],
-        'motor' => [...$tab('motor'), route('assets.index', 'motor'), 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
+        'motor' => [...$tab('motor'), localized_route('assets.index', 'motor'), 'lg:grid-cols-[1fr_1fr_1fr_auto]', [
             ['merek', __('site.search.brand'), $brandOptions('motorcycle')],
             ['tipe', __('site.search.motorcycle_type'), ['' => __('site.search.any_kind')] + $enumOptions(MotorcycleType::cases())],
             ['harga_max', __('site.search.max_price'), $priceOptions(AssetCategory::Motorcycle->priceSteps())],
         ]],
-        'lainnya' => [...$tab('lainnya'), route('assets.index', 'aset-lainnya'), 'lg:grid-cols-[2fr_1fr_auto]', [
+        'lainnya' => [...$tab('lainnya'), localized_route('assets.index', 'aset-lainnya'), 'lg:grid-cols-[2fr_1fr_auto]', [
             ['q', __('site.search.keyword'), __('site.search.keyword_other')],
             ['harga_max', __('site.search.max_price'), $priceOptions(AssetCategory::Other->priceSteps())],
         ]],
     ];
 
     // Judul hero dua klausa (§2): kalimat pertama putih, sisanya aksen italic emas. Diatur dari Pengaturan Situs → judul hero.
-    [$heroLead, $heroAccent] = array_pad(preg_split('/(?<=[.!?])\s+/u', trim((string) Settings::get('hero_title')), 2), 2, null);
+    [$heroLead, $heroAccent] = array_pad(preg_split('/(?<=[.!?])\s+/u', trim((string) Settings::text('hero_title')), 2), 2, null);
     $ctaImage = $latest->first()?->cover()?->getUrl('large') ?? $heroImage;
     $steps = __('site.home.steps');
 @endphp
 
 @section('seo')
     <x-seo
-        :title="Settings::get('site_name').' – '.Settings::get('tagline')"
-        :description="Settings::get('default_meta_description')"
-        :canonical="route('home')"
+        :title="Settings::get('site_name').' – '.Settings::text('tagline')"
+        :description="Settings::text('default_meta_description')"
+        :canonical="localized_route('home')"
         :image="Settings::url('hero_image') ?? $featured->first()?->cover()?->getUrl('og')"
         :schema="[array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
             'name' => Settings::get('site_name'),
-            'url' => route('home'),
+            'url' => localized_route('home'),
             'logo' => Settings::url('logo'),
-            'telephone' => Settings::get('phone') ?: (Settings::get('whatsapp_number') ? '+'.WhatsApp::normalize(Settings::get('whatsapp_number')) : null),
+            'telephone' => Settings::get('phone') ?: (WhatsApp::contacts() ? '+'.WhatsApp::contact()['number'] : null),
             'email' => Settings::get('email'),
             'address' => Settings::get('address'),
             'areaServed' => 'Bali, Indonesia',
@@ -93,7 +93,7 @@
                         <span class="block italic text-gold-300">{{ $heroAccent }}</span>
                     @endif
                 </h1>
-                @if ($subtitle = Settings::get('hero_subtitle'))
+                @if ($subtitle = Settings::text('hero_subtitle'))
                     <p class="mt-6 max-w-xl text-base/relaxed text-stone-300 sm:text-lg/relaxed">{{ $subtitle }}</p>
                 @endif
             </div>
@@ -103,7 +103,7 @@
                 <div class="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="{{ __('site.home.search_tabs') }}">
                     @foreach ($searchTabs as $key => [$label])
                         <button type="button" @click="tab = @js($key)" :aria-pressed="tab === @js($key)" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                                class="kicker flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-5 text-stone-300 transition-colors hover:text-offwhite aria-pressed:border-gold-500 aria-pressed:text-gold-200">
+                                class="kicker flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-2.5 tracking-[0.14em] text-stone-300 sm:px-5 sm:tracking-[0.22em] transition-colors hover:text-offwhite aria-pressed:border-gold-500 aria-pressed:text-gold-200">
                             {{ $label }}
                         </button>
                     @endforeach
@@ -158,7 +158,6 @@
         <section aria-labelledby="kategori" class="border-b border-white/10">
             <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
                 <h2 id="kategori" class="heading text-3xl sm:text-4xl">{{ __('site.home.categories_title') }}</h2>
-                <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.categories_text') }}</p>
                 <ul @class([
                     'mt-10 grid grid-cols-2 gap-3 sm:gap-4',
                     'lg:grid-cols-4' => $categories->count() >= 4,
@@ -167,17 +166,21 @@
                     @foreach ($categories as $category)
                         <li>
                             <a href="{{ $category['url'] }}"
-                               class="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-md bg-charcoal-900 p-5 ring-1 ring-white/[0.06] transition duration-500 hover:ring-gold-500/50 sm:aspect-[3/4] sm:p-6">
+                               class="group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-md bg-charcoal-900 p-3.5 ring-1 ring-white/[0.06] transition duration-500 hover:ring-gold-500/50 sm:p-5">
                                 @if ($category['image'])
+                                    {{-- Foto tampil utuh (object-contain). Lapisan belakang = foto yang sama diburamkan & digelapkan,
+                                         jadi foto berasio lain (potret/persegi) tidak meninggalkan ruang kosong. --}}
+                                    <img src="{{ $category['image'] }}" alt="" width="1600" height="1200" loading="lazy" decoding="async" aria-hidden="true"
+                                         class="absolute inset-0 -z-20 size-full scale-125 object-cover blur-2xl brightness-[0.45]">
                                     <img src="{{ $category['image'] }}" alt="" width="1600" height="1200" loading="lazy" decoding="async"
-                                         class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-1000 ease-out-quint group-hover:scale-105 motion-reduce:group-hover:scale-100">
+                                         class="absolute inset-0 -z-10 size-full object-contain transition-transform duration-1000 ease-out-quint group-hover:scale-105 motion-reduce:group-hover:scale-100">
                                 @endif
                                 <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950 via-charcoal-950/45 to-charcoal-950/10" aria-hidden="true"></div>
-                                <span class="absolute top-5 left-5 inline-flex size-11 items-center justify-center rounded-sm bg-charcoal-950/70 text-gold-300 ring-1 ring-gold-500/30 sm:top-6 sm:left-6" aria-hidden="true">
-                                    @svg($category['icon'], 'size-6')
+                                <span class="absolute top-3.5 left-3.5 inline-flex size-9 items-center justify-center rounded-sm bg-charcoal-950/70 text-gold-300 ring-1 ring-gold-500/30 sm:top-5 sm:left-5 sm:size-11" aria-hidden="true">
+                                    @svg($category['icon'], 'size-5 sm:size-6')
                                 </span>
-                                <span class="heading text-3xl sm:text-4xl">{{ $category['label'] }}</span>
-                                <span class="mt-1 flex items-center justify-between gap-2 text-sm text-stone-300">
+                                <span class="heading text-2xl sm:text-3xl">{{ $category['label'] }}</span>
+                                <span class="mt-0.5 flex items-center justify-between gap-2 text-sm text-stone-300">
                                     <span class="tabular-nums">{{ __('site.home.listings', ['count' => $category['total']]) }}</span>
                                     <x-heroicon-o-arrow-up-right class="size-5 shrink-0 text-gold-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                                 </span>
@@ -201,11 +204,8 @@
                  x-init="$nextTick(() => sync())" @resize.window.debounce.150ms="sync()">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-                    <div>
-                        <h2 id="pilihan" class="heading text-4xl sm:text-5xl">{{ __('site.home.featured_title') }}</h2>
-                        <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.featured_text') }}</p>
-                    </div>
-                    <a href="#kategori" class="group inline-flex min-h-11 items-center gap-3 text-sm font-semibold tracking-[0.14em] uppercase text-gold-300 hover:text-gold-200">
+                    <h2 id="pilihan" class="heading text-4xl sm:text-5xl">{{ __('site.home.featured_title') }}</h2>
+                    <a href="#kategori" aria-label="{{ __('site.home.pick_category_label') }}" class="group inline-flex min-h-11 items-center gap-3 text-sm font-semibold tracking-[0.14em] uppercase text-gold-300 hover:text-gold-200">
                         {{ __('site.home.pick_category') }}
                         <span class="btn-round size-9 bg-gold-500 text-charcoal-950 group-hover:bg-gold-400"><x-heroicon-o-arrow-right class="size-4" aria-hidden="true" /></span>
                     </a>
@@ -220,34 +220,40 @@
                                class="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-md bg-charcoal-900 p-6 lg:aspect-[4/5] lg:p-8 ring-1 ring-white/[0.06] transition duration-500 hover:ring-gold-500/50">
                                 @if ($cover)
                                     <img src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('thumb') }} 640w, {{ $cover->getUrl('large') }} 1600w"
-                                         sizes="(min-width: 1024px) 400px, 82vw" width="1600" height="1200" loading="lazy" decoding="async" alt="{{ $listing->title }}"
+                                         sizes="(min-width: 1024px) 400px, 82vw" width="1600" height="1200" loading="lazy" decoding="async" alt="{{ $listing->displayTitle() }}"
                                          class="absolute inset-0 -z-10 size-full object-cover transition duration-1000 ease-out-quint group-hover:scale-[1.05] motion-reduce:group-hover:scale-100">
                                 @endif
                                 <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950 via-charcoal-950/50 to-charcoal-950/10" aria-hidden="true"></div>
                                 {{-- Gradien atas agar label tetap terbaca di atas langit/foto terang. --}}
                                 <div class="absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-charcoal-950/80 to-transparent" aria-hidden="true"></div>
 
-                                <div class="absolute inset-x-6 top-6 flex items-start justify-between gap-2">
-                                    <span class="kicker text-stone-200">{{ implode(' · ', $listing->badges()) }}</span>
+                                {{-- Chip kecil di atas foto: jenis listing, video, dan status (hanya bila bukan "tersedia"). --}}
+                                <div class="absolute inset-x-6 top-6 flex flex-wrap items-start gap-1.5 lg:inset-x-8 lg:top-8">
+                                    @foreach ($listing->badges() as $badge)
+                                        <x-badge tone="white">{{ $badge }}</x-badge>
+                                    @endforeach
+                                    @if ($listing->hasVideo())
+                                        <x-badge tone="white" class="gap-1">
+                                            <x-heroicon-s-play class="size-3 text-gold-300" aria-hidden="true" />
+                                            {{ __('site.gallery.video') }}
+                                        </x-badge>
+                                    @endif
                                     @if ($listing->isClosed())
                                         <x-badge tone="dark">{{ $listing->status->getLabel() }}</x-badge>
                                     @elseif ($listing->status === \App\Enums\PropertyStatus::Reserved)
                                         <x-badge tone="booking" class="bg-charcoal-950/80">{{ __('site.listing.booking') }}</x-badge>
-                                    @else
-                                        <span class="kicker text-gold-300">{{ __('site.home.featured_label') }}</span>
                                     @endif
                                 </div>
 
-                                <h3 class="heading text-3xl leading-tight">{{ $listing->title }}</h3>
+                                <h3 class="heading text-3xl leading-tight text-pretty">{{ $listing->displayTitle() }}</h3>
                                 <p class="mt-2 text-sm text-stone-300">{{ $listing->location() }}</p>
-                                <div class="mt-5 flex items-end justify-between gap-4 border-t border-white/15 pt-4">
-                                    <div>
-                                        <p class="font-display lining-nums text-2xl font-semibold tabular-nums text-gold-200">{{ $listing->formattedPrice() }}</p>
-                                        <p class="kicker mt-2 flex items-center gap-2 text-stone-300">{{ __('site.home.view_detail') }}
-                                            <span class="inline-flex size-5 items-center justify-center rounded-full bg-gold-500 text-charcoal-950 transition-transform duration-300 group-hover:translate-x-1"><x-heroicon-o-arrow-right class="size-3" aria-hidden="true" /></span>
-                                        </p>
-                                    </div>
-                                    <span class="font-display lining-nums text-7xl leading-none font-medium text-offwhite/80 tabular-nums" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <div class="mt-5 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
+                                    <p class="font-display lining-nums text-2xl font-semibold tabular-nums text-gold-200">{{ $listing->formattedPrice() }}</p>
+                                    {{-- Satu tindakan per kartu: panah bulat emas (seluruh kartu adalah satu tautan). --}}
+                                    <span class="btn-round size-11 shrink-0 bg-gold-500 text-charcoal-950 transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-gold-400 motion-reduce:group-hover:translate-x-0" aria-hidden="true">
+                                        <x-heroicon-o-arrow-right class="size-5" />
+                                    </span>
+                                    <span class="sr-only">{{ __('site.home.view_detail') }}</span>
                                 </div>
                             </a>
                         </li>
@@ -279,11 +285,8 @@
         <section aria-labelledby="terbaru" class="border-t border-white/10 bg-charcoal-900/40">
             <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-                    <div>
-                        <h2 id="terbaru" class="heading text-4xl sm:text-5xl">{{ __('site.home.latest_title') }}</h2>
-                        <p class="mt-3 max-w-xl text-stone-400">{{ __('site.home.latest_text') }}</p>
-                    </div>
-                    <a href="#kategori" class="btn-outline">
+                    <h2 id="terbaru" class="heading text-4xl sm:text-5xl">{{ __('site.home.latest_title') }}</h2>
+                    <a href="#kategori" aria-label="{{ __('site.home.pick_category_label') }}" class="btn-outline">
                         {{ __('site.home.pick_category') }}
                         <x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
                     </a>
@@ -313,12 +316,11 @@
             <div class="grid gap-8 lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-16">
                 <div>
                     <h2 id="wilayah" class="heading text-3xl sm:text-4xl">{{ __('site.home.regions_title') }}</h2>
-                    <p class="mt-3 max-w-md text-stone-400">{{ __('site.home.regions_text') }}</p>
                 </div>
                 <ul class="flex flex-wrap gap-3">
                     @foreach ($regions as $region)
                         <li>
-                            <a href="{{ route('properties.index', ['kabupaten' => $region['regency']->slug()]) }}"
+                            <a href="{{ localized_route('properties.index', ['kabupaten' => $region['regency']->slug()]) }}"
                                class="group flex min-h-12 items-center gap-3 rounded-md py-2 pr-4 pl-4 ring-1 ring-white/10 transition duration-300 hover:bg-white/5 hover:ring-gold-500/50">
                                 <span class="font-medium text-offwhite">{{ $region['regency']->getLabel() }}</span>
                                 <span class="text-sm tabular-nums text-stone-400">{{ __('site.home.regions_count', ['count' => $region['total']]) }}</span>
@@ -363,10 +365,7 @@
                 <h2 id="cta" class="heading text-4xl sm:text-5xl">{{ __('site.home.cta_lead') }} <span class="italic text-gold-300">{{ __('site.home.cta_accent') }}</span></h2>
                 <p class="mt-5 text-lg/relaxed text-stone-300">{{ __('site.home.cta_text') }}</p>
                 <div class="mt-10 flex flex-wrap gap-3">
-                    <a href="{{ WhatsApp::chat(__('site.whatsapp.criteria')) }}" target="_blank" rel="noopener" class="btn-primary min-h-12 px-7">
-                        <x-icon.whatsapp class="size-5" />
-                        {{ __('site.whatsapp.tell_us') }}
-                    </a>
+                    <x-whatsapp-button :links="WhatsApp::chatLinks(__('site.whatsapp.criteria'))" :label="__('site.whatsapp.tell_us')" class="min-h-12 px-7" />
                     <a href="#kategori" class="btn-outline min-h-12 px-7">{{ __('site.home.pick_category') }}</a>
                 </div>
             </div>

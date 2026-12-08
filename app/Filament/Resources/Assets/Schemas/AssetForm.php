@@ -11,6 +11,7 @@ use App\Enums\MotorcycleType;
 use App\Enums\PropertyStatus;
 use App\Enums\Transmission;
 use App\Enums\VehicleFeature;
+use App\Filament\Schemas\EnglishVersionSection;
 use App\Models\Asset;
 use App\Support\Money;
 use Filament\Forms\Components\CheckboxList;
@@ -115,6 +116,29 @@ class AssetForm
                             ->panelLayout('grid')
                             ->helperText('Foto pertama menjadi cover. Seret untuk mengurutkan.'),
                     ]),
+                Section::make('Video (opsional)')
+                    ->description('Format MP4 (H.264), maksimal '.Asset::MAX_VIDEO_MB.' MB, durasi ideal 30–90 detik. Video dari iPhone: ekspor sebagai "Most Compatible" agar bisa diputar di semua browser.')
+                    ->collapsible()
+                    ->collapsed()
+                    ->schema([
+                        SpatieMediaLibraryFileUpload::make('video')
+                            ->label('Video')
+                            ->collection('video')
+                            ->acceptedFileTypes(['video/mp4'])
+                            ->maxSize(Asset::MAX_VIDEO_KB)
+                            ->maxFiles(1)
+                            ->helperText('Hanya satu video. Mengunggah video baru menggantikan yang lama.'),
+                        SpatieMediaLibraryFileUpload::make('video_poster')
+                            ->label('Gambar sampul video')
+                            ->collection('video_poster')
+                            ->conversion('poster')
+                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(8 * 1024)
+                            ->maxFiles(1)
+                            ->imageEditor()
+                            ->helperText('Opsional. Kosong = foto cover listing dipakai sebagai sampul. Situs tidak membuat sampul otomatis dari video.'),
+                    ]),
                 Section::make('SEO')
                     ->description('Opsional. Jika kosong, judul dan deskripsi listing dipakai otomatis.')
                     ->collapsible()
@@ -132,6 +156,7 @@ class AssetForm
                             ->live(debounce: 500)
                             ->hint(fn (?string $state) => Str::length($state ?? '').'/160 karakter'),
                     ]),
+                EnglishVersionSection::make(),
             ]);
     }
 

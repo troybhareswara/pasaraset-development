@@ -7,6 +7,7 @@ use App\Enums\ListingType;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Http\Controllers\Concerns\CountsViews;
+use App\Http\Controllers\Concerns\SimilarListings;
 use App\Models\Property;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 class PropertyController extends Controller
 {
-    use CountsViews;
+    use CountsViews, SimilarListings;
 
     /** Parameter filter yang dikenali (§5). */
     public const FILTERS = ['tipe', 'jenis', 'kabupaten', 'harga_min', 'harga_max', 'q', 'urut'];
@@ -52,6 +53,7 @@ class PropertyController extends Controller
             ->latest('published_at')
             ->take(3)
             ->get();
+        $similar = $this->fillSimilar($similar, $property);
 
         return view('properties.show', compact('property', 'similar'));
     }
@@ -84,15 +86,15 @@ class PropertyController extends Controller
             'tipe' => fn ($v) => ListingType::fromSlug($v)?->getLabel(),
             'jenis' => fn ($v) => PropertyType::fromSlug($v)?->getLabel(),
             'kabupaten' => fn ($v) => BaliRegency::fromSlug($v)?->getLabel(),
-            'harga_min' => fn ($v) => is_numeric($v) ? 'Min '.Money::short((int) $v) : null,
-            'harga_max' => fn ($v) => is_numeric($v) ? 'Maks '.Money::short((int) $v) : null,
+            'harga_min' => fn ($v) => is_numeric($v) ? __('site.chip.min', ['price' => Money::short((int) $v)]) : null,
+            'harga_max' => fn ($v) => is_numeric($v) ? __('site.chip.max', ['price' => Money::short((int) $v)]) : null,
             'q' => fn ($v) => '"'.Str::limit($v, 30).'"',
         ];
 
         $chips = [];
         foreach ($labels as $key => $label) {
             if (isset($filters[$key]) && ($text = $label($filters[$key]))) {
-                $chips[] = ['label' => $text, 'url' => route('properties.index', Arr::except($filters, [$key]))];
+                $chips[] = ['label' => $text, 'url' => localized_route('properties.index', Arr::except($filters, [$key]))];
             }
         }
 

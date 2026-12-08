@@ -14,10 +14,7 @@ enum ListingType: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Sale => 'Dijual',
-            self::Rent => 'Disewakan',
-        };
+        return __('enums.listing_type.'.$this->value);
     }
 
     public function getColor(): string

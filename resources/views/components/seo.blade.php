@@ -20,7 +20,8 @@
 @endif
 
 <meta property="og:site_name" content="{{ $siteName }}">
-<meta property="og:locale" content="id_ID">
+<meta property="og:locale" content="{{ app()->getLocale() === 'en' ? 'en_US' : 'id_ID' }}">
+<meta property="og:locale:alternate" content="{{ app()->getLocale() === 'en' ? 'id_ID' : 'en_US' }}">
 <meta property="og:type" content="{{ $type }}">
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $description }}">

@@ -16,14 +16,6 @@ enum Certificate: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Shm => 'SHM',
-            self::Hgb => 'HGB',
-            self::HakPakai => 'Hak Pakai',
-            self::Strata => 'Strata Title (SHMSRS)',
-            self::Girik => 'Girik/Petok D',
-            self::Leasehold => 'Leasehold (Hak Sewa)',
-            self::Other => 'Lainnya',
-        };
+        return __('enums.certificate.'.$this->value);
     }
 }

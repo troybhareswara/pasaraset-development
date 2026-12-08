@@ -15,24 +15,12 @@ enum PriceUnit: string implements HasLabel
     /** Label untuk pilihan di form admin. */
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Total => 'Harga total',
-            self::PerAre => 'Per are',
-            self::PerMonth => 'Per bulan',
-            self::PerYear => 'Per tahun',
-            self::PerArePerYear => 'Per are per tahun',
-        };
+        return __('enums.price_unit.'.$this->value);
     }
 
     /** Akhiran di belakang harga, mis. "Rp 45 jt/are". */
     public function suffix(): string
     {
-        return match ($this) {
-            self::Total => '',
-            self::PerAre => '/are',
-            self::PerMonth => '/bulan',
-            self::PerYear => '/tahun',
-            self::PerArePerYear => '/are/tahun',
-        };
+        return __('enums.price_unit_suffix.'.$this->value);
     }
 }
