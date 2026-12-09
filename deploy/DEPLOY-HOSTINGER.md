@@ -188,7 +188,7 @@ Buka **https://pasar.bhareswara.site/admin**, login dengan `ADMIN_EMAIL`/`ADMIN_
 2. **Properti** → tambahkan listing pertama (minimal 1 foto) dengan status **Tersedia**.
 3. Buka https://pasar.bhareswara.site dan coba tombol **Tanya via WhatsApp**.
 
-Setelah login berhasil, Anda boleh menghapus baris `ADMIN_PASSWORD` dari `.env` (akun sudah tersimpan di database).
+Setelah login berhasil, Anda boleh menghapus baris `ADMIN_PASSWORD` dari `.env` (akun sudah tersimpan di database). `AdminUserSeeder` hanya membuat akun admin pertama bila belum ada admin di database; setelah itu nama tampilan, email login, dan kata sandi diganti langsung lewat halaman **Akun saya** (`/admin/akun`). Menjalankan `AdminUserSeeder` lagi tidak akan mengubah data atau mereset kata sandi admin yang sudah ada.
 
 ---
 

@@ -225,7 +225,7 @@ Field yang tidak relevan **disembunyikan** (bukan sekadar dikosongkan) di form m
 | default_meta_description | teks default |
 
 ### 4.6 Tabel `users`
-Default Laravel. Hanya **1 admin**, dibuat lewat `AdminUserSeeder` dari env. `User implements FilamentUser` dengan `canAccessPanel()` → `true` hanya untuk email di env `ADMIN_EMAIL`.
+Default Laravel + kolom `is_admin` (boolean, default `false`, tidak masuk `#[Fillable]`). Hanya **1 admin**, dibuat pertama kali lewat `AdminUserSeeder` dari env (`ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD`). `User implements FilamentUser` dengan `canAccessPanel()` → `true` bila `is_admin` bernilai `true` (dengan fallback `email = ADMIN_EMAIL` untuk database yang belum dimigrasi), sehingga admin tetap bisa mengakses panel setelah mengganti email di `/admin/akun`.
 
 ---
 
@@ -435,7 +435,7 @@ Satu tempat untuk mengganti warna. **Komponen tidak boleh memakai hex mentah**, 
 
 ## 11. Keamanan
 
-- Registrasi publik **tidak ada**; hanya 1 admin, `canAccessPanel` dibatasi email env.
+- Registrasi publik **tidak ada**; hanya 1 admin, `canAccessPanel` memeriksa kolom `is_admin` (tidak mass-assignable, dengan fallback `ADMIN_EMAIL` untuk database sebelum migrasi).
 - Login Filament sudah punya rate limiting; gunakan password kuat.
 - Upload: validasi MIME & ukuran; hanya gambar.
 - Rich text disanitasi saat render (whitelist tag dasar: p, h2–h4, strong, em, ul, ol, li, a[href], br).
@@ -637,3 +637,9 @@ Keputusan yang disepakati dengan owner (2026-11-22) untuk hal yang ambigu di dok
     - Label "Sampul" di foto pertama galeri admin dihapus atas permintaan klien; teks bantuan "Foto pertama menjadi sampul." tetap ada.
     - Kondisi & riwayat (form aset): dua chip servis dibungkus `Fieldset` "Riwayat servis" (legend bergaya label, `.pa-fieldset-plain`) supaya sejajar dengan "Pemilik ke-"; panah bawaan browser di input angka yang punya tombol −/+ disembunyikan (juga Kamar tidur/mandi).
     - Kondisi aset lainnya (Baru / Bekas seperti baru / Bekas): section Informasi utama memakai satu kolom bila pilihan kondisi lebih dari dua, jadi segmen mendapat satu baris penuh; label segmen tidak pernah turun baris (`minmax(max-content, 1fr)` + `nowrap`).
+33. **Halaman Akun saya & hak akses admin berbasis `is_admin` (2026-12-10)**:
+    - **Halaman `/admin/akun`**: `App\Filament\Pages\Auth\EditProfile` (`extends Filament\Auth\Pages\EditProfile`, slug `akun`, label "Akun saya", `->profile(EditProfile::class, isSimple: false)` di `AdminPanelProvider`, `maxContentWidth` `4xl`, `inlineLabel(false)`). Terdiri dari 3 section: "Profil" (Nama tampilan = `users.name`, Email), "Kata sandi" (Kata sandi baru + konfirmasi), dan "Konfirmasi perubahan" (Kata sandi saat ini) yang hanya tampil bila email atau kata sandi baru berubah. Ganti email cukup dikonfirmasi dengan kata sandi saat ini tanpa verifikasi email (SMTP belum diatur). Notifikasi simpan: "Akun tersimpan".
+    - **Akses navigasi**: item "Akun saya" tampil di menu avatar topbar; kartu nama + email di bawah sidebar (`sidebar-footer.blade.php`) dibungkus tautan `.pa-sidebar-user-link` ke `filament()->getProfileUrl()`, tombol keluar tetap terpisah.
+    - **Kolom `is_admin` & `canAccessPanel()`**: migrasi `2026_12_10_100000_add_is_admin_to_users_table` menambahkan `users.is_admin` (boolean default `false`) dan menandai akun yang cocok dengan `config('app.admin.email')` sebagai `true`. Kolom `is_admin` tidak masuk `#[Fillable]`. `User::canAccessPanel()` memeriksa `is_admin` dengan fallback `email = ADMIN_EMAIL` agar admin tidak terkunci setelah mengganti email.
+    - **Perilaku `AdminUserSeeder`**: hanya membuat akun admin pertama dari env (`ADMIN_NAME`/`ADMIN_EMAIL`/`ADMIN_PASSWORD`) lalu `forceFill(['is_admin' => true])` bila belum ada user `is_admin`; bila sudah ada, seeder tidak mengubah nama, email, maupun kata sandi admin. `UserFactory` ditambah state `admin()`.
+    - **Tes**: `tests/Feature/AccountTest.php` mencakup akses halaman, penolakan non-admin, ganti nama tampilan, ganti email (wajib kata sandi saat ini dan tetap bisa masuk `/admin`), ganti kata sandi dan validasi konfirmasi, serta perilaku `AdminUserSeeder`.
