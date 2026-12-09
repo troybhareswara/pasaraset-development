@@ -128,6 +128,8 @@ return [
         'price_range' => 'Price range',
         'price_min' => 'Minimum price',
         'price_max' => 'Maximum price',
+        'price_min_short' => 'Min. price',
+        'price_max_short' => 'Max. price',
         'min' => 'Min',
         'max' => 'Max',
         'per_are_note' => 'Price per are for land is calculated from the total area.',

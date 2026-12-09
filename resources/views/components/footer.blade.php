@@ -10,19 +10,19 @@
     $whatsapp = WhatsApp::contacts();
     $hasContact = $whatsapp || Settings::get('phone') || Settings::get('email') || Settings::get('address');
 @endphp
-<footer class="relative bg-charcoal-950 text-stone-300">
+<footer class="relative bg-charcoal-950 text-mist">
     {{-- Garis emas tipis sebagai pemisah dari konten (seluruh situs gelap). --}}
-    <div class="h-px bg-linear-to-r from-transparent via-gold-500/50 to-transparent" aria-hidden="true"></div>
-    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <div class="h-px bg-white/10" aria-hidden="true"></div>
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 pt-20 pb-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div class="lg:col-span-2">
             <x-logo variant="stacked" class="h-16 w-auto" />
-            <p class="heading mt-6 max-w-sm text-2xl font-medium text-stone-200">{{ Settings::text('tagline') }}</p>
+            <p class="mt-6 max-w-sm text-sm/relaxed text-mist">{{ Settings::text('tagline') }}</p>
             @if ($socials)
                 <ul class="mt-5 flex flex-wrap gap-2">
                     @foreach ($socials as $label => $url)
                         <li>
                             <a href="{{ $url }}" target="_blank" rel="noopener"
-                               class="inline-flex min-h-11 items-center rounded-md border border-white/15 px-4 text-xs font-semibold tracking-[0.14em] uppercase text-stone-200 transition-colors hover:border-gold-500 hover:text-gold-200">
+                               class="inline-flex min-h-11 items-center rounded-sm border border-white/15 px-4 text-[0.8125rem] font-medium text-offwhite transition-colors hover:border-gold-500 hover:text-gold-200">
                                 {{ $label }}
                             </a>
                         </li>
@@ -33,12 +33,12 @@
 
         @if ($hasContact)
         <div>
-            <h2 class="kicker text-gold-300">{{ __('site.footer.contact') }}</h2>
+            <h2 class="text-base font-semibold text-offwhite">{{ __('site.footer.contact') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
                 @foreach ($whatsapp as $i => $contact)
                     <li>
                         <a href="{{ WhatsApp::chat(null, $i) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
-                            <x-icon.whatsapp class="size-5 shrink-0 text-whatsapp" />
+                            <x-icon.whatsapp class="size-5 shrink-0 text-gold-200" />
                             {{ $contact['label'] ?: 'WhatsApp' }} +{{ $contact['number'] }}
                         </a>
                     </li>
@@ -67,7 +67,7 @@
         @endif
 
         <nav aria-label="{{ __('site.nav.footer') }}" @class(['lg:col-start-4' => ! $hasContact])>
-            <h2 class="kicker text-gold-300">{{ __('site.footer.explore') }}</h2>
+            <h2 class="text-base font-semibold text-offwhite">{{ __('site.footer.explore') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
                 <li><a href="{{ localized_route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_sale') }}</a></li>
                 <li><a href="{{ localized_route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_rent') }}</a></li>
@@ -79,6 +79,6 @@
         </nav>
     </div>
     <div class="border-t border-white/10">
-        <p class="mx-auto max-w-7xl px-4 py-6 text-xs tracking-wide text-stone-400 sm:px-6 lg:px-8">© {{ now()->year }} {{ Settings::get('site_name') }}. {{ __('site.footer.rights') }}</p>
+        <p class="mx-auto max-w-7xl px-4 py-6 text-[0.8125rem] text-mist sm:px-6 lg:px-8">© {{ now()->year }} {{ Settings::get('site_name') }}. {{ __('site.footer.rights') }}</p>
     </div>
 </footer>

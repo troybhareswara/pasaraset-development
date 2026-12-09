@@ -29,7 +29,7 @@ Semua aset adalah milik pribadi owner dan dijual langsung, tanpa agen atau peran
 - Sumber kebenaran teknis: `ARSITEKTUR.md`. Aturan penulisan: `PROMPT-PENULISAN.md` (dicatat sebagai #22 di Catatan Implementasi).
 
 ## Brand Commitments
-Identitas resmi dari PDF brand (7 halaman) ada di `design-system/pasaraset/brand/` dan diringkas di `design-system/pasaraset/brand.md`: monogram "P" emas pada badge charcoal, palet `#110D03`, `#252422`, `#F2F2F2`, gradien emas; tipografi Montserrat. Situs publik bertema gelap penuh. Sapaan "Anda" untuk pembaca dan "kami" untuk owner.
+Identitas resmi dari PDF brand (7 halaman) ada di `design-system/pasaraset/brand/` dan diringkas di `design-system/pasaraset/brand.md`: monogram "P" emas pada badge charcoal, palet `#110D03`, `#252422`, `#F2F2F2`, gradien emas; tipografi Montserrat. Situs publik memakai tema gelap untuk header, hero, kepala katalog, dan footer, dengan area terang (#F2F2F2 dan kartu putih) untuk katalog dan detail listing, sesuai redesign Figma (2026-12-08). Sapaan "Anda" untuk pembaca dan "kami" untuk owner.
 
 ## Evidence on Hand
 - Foto asli tiap listing: dikonfirmasi owner.

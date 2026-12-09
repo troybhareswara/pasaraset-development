@@ -23,8 +23,8 @@ php artisan migrate:fresh --seed   # reset DB + seeder (demo hanya di env local)
 - Identifier kode **bahasa Inggris**; teks UI, label enum, pesan validasi, URL publik **bahasa Indonesia**.
 - Locale `id`, timezone `Asia/Makassar`, `QUEUE_CONNECTION=sync` (tanpa queue worker/cron).
 - Blade selalu `{{ }}`; `{!! !!}` hanya untuk HTML yang sudah disanitasi.
-- Identitas brand resmi: `design-system/pasaraset/brand.md` (PDF 7 hlm.) — tema **gelap penuh**, palet resmi, Montserrat + serif
-  Cormorant Garamond (`lining-nums`). Tombol emas berteks charcoal. Utility: `btn-primary/outline/secondary/round`, `heading`, `kicker`, `field`.
+- Identitas brand resmi: `design-system/pasaraset/brand.md` (PDF 7 hlm.) — tema **gelap + area terang** sejak redesign Figma (header, hero, kepala katalog, footer gelap; katalog, detail, kartu di permukaan terang `surface-light`/`surface-white`), palet resmi, Montserrat + serif
+  Cormorant Garamond (`lining-nums`). Tombol emas berteks charcoal. Utility: `btn-primary/outline/secondary/round` (latar gelap), `btn-ink/line` (latar terang), `heading` (warna ikut permukaan), `kicker`, `chip`, `field`, `field-light`, `surface-light/white`.
 - UI publik: hanya token `@theme` di `resources/css/app.css` (tanpa hex mentah); ikuti
   `design-system/pasaraset/MASTER.md` dan prinsip §9.4 (bukan "AI slop"). Ikon: Heroicons, tanpa emoji.
 - Halaman publik tanpa Livewire. Form filter katalog = GET biasa.

@@ -45,7 +45,7 @@
                     'video' => [__('site.gallery.tab_video', ['count' => 1]), true],
                 ], fn ($tab) => $tab[1]) as $key => [$tabLabel])
                     <button type="button" @click="filter = '{{ $key }}'" :aria-pressed="filter === '{{ $key }}'"
-                            class="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm font-medium text-stone-300 transition-colors hover:text-offwhite aria-pressed:border-gold-500 aria-pressed:text-gold-200 motion-reduce:transition-none">
+                            class="inline-flex min-h-11 items-center rounded-full border border-charcoal-950/15 px-4 text-[0.8125rem] font-medium text-charcoal-950 transition-colors hover:border-charcoal-950 aria-pressed:border-charcoal-950 aria-pressed:bg-charcoal-950 aria-pressed:text-offwhite motion-reduce:transition-none">
                         {{ $tabLabel }}
                     </button>
                 @endforeach

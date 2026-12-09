@@ -1,12 +1,12 @@
 @props(['tone' => 'neutral'])
-{{-- Label kecil kapital (mockup PDF: "FEATURED"). Warna status semantik & diredam agar tidak bersaing dengan emas:
-     hijau = tersedia, oranye = booking (dibedakan dari emas), terang = selesai. --}}
+{{-- Label kecil (redesign Figma: huruf biasa, sudut 2 px). Warna status semantik & diredam agar tidak bersaing dengan emas:
+     hijau = tersedia, emas muda = booking, terang = selesai. white/gold/dark dipakai di atas foto; neutral/success/booking di permukaan terang. --}}
 <span {{ $attributes->class([
-    'inline-flex items-center rounded-sm px-2 py-1 text-[0.6875rem] leading-none font-semibold tracking-[0.12em] uppercase',
-    'bg-charcoal-950/80 text-offwhite ring-1 ring-white/15' => $tone === 'white',
-    'bg-gold-500/10 text-gold-300 ring-1 ring-gold-500/30' => $tone === 'gold',
-    'bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/30' => $tone === 'success',
-    'bg-orange-500/10 text-orange-300 ring-1 ring-orange-400/30' => $tone === 'booking',
+    'inline-flex items-center rounded-sm px-2.5 py-1 text-[0.8125rem] leading-tight font-medium',
+    'bg-charcoal-950/80 text-offwhite' => $tone === 'white',
+    'bg-gold-200 text-charcoal-950' => $tone === 'gold',
+    'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-700/20' => $tone === 'success',
+    'bg-gold-50 text-gold-800 ring-1 ring-gold-700/30' => $tone === 'booking',
     'bg-offwhite text-charcoal-950' => $tone === 'dark',
-    'bg-white/5 text-stone-300 ring-1 ring-white/10' => $tone === 'neutral',
+    'bg-charcoal-950/5 text-charcoal-900 ring-1 ring-charcoal-950/10' => $tone === 'neutral',
 ]) }}>{{ $slot }}</span>

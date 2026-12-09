@@ -129,6 +129,8 @@ return [
         'price_range' => 'Rentang harga',
         'price_min' => 'Harga minimum',
         'price_max' => 'Harga maksimum',
+        'price_min_short' => 'Harga min.',
+        'price_max_short' => 'Harga maks.',
         'min' => 'Min',
         'max' => 'Maks',
         'per_are_note' => 'Harga tanah per are dihitung dari total luasnya.',

@@ -4,25 +4,26 @@
     use App\Enums\PropertyType;
     use App\Support\Money;
 
-    $select = 'field mt-1.5';
+    // Redesign Figma: bar filter mendatar di desktop (label tersembunyi, pilihan pertama menjelaskan isinya),
+    // daftar bertumpuk di bottom sheet HP. Tipe (Semua/Dijual/Disewakan) ada di kepala katalog, terhubung lewat form="filter-form".
+    $label = 'text-sm font-semibold text-charcoal-950 lg:sr-only';
+    $control = 'field-light mt-1.5 lg:mt-0';
 @endphp
 {{-- GET biasa: tetap berfungsi tanpa JavaScript. --}}
-<form id="filter-form" method="GET" action="{{ localized_route('properties.index') }}" onsubmit="dropEmptyFields(this)" class="space-y-5">
-    <fieldset>
-        <legend class="text-sm font-semibold text-stone-200">{{ __('site.catalog.listing_type') }}</legend>
-        <div class="mt-1.5 grid grid-cols-3 gap-1 rounded-md bg-charcoal-800 p-1">
-            @foreach (['' => __('site.catalog.all'), 'jual' => \App\Enums\ListingType::Sale->getLabel(), 'sewa' => \App\Enums\ListingType::Rent->getLabel()] as $value => $label)
-                <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-sm px-2 text-sm font-medium text-stone-300 transition-colors hover:text-offwhite has-checked:bg-charcoal-950 has-checked:text-gold-200 has-checked:ring-1 has-checked:ring-gold-500/40 has-focus-visible:outline-2 has-focus-visible:outline-gold-400">
-                    <input type="radio" name="tipe" value="{{ $value }}" class="sr-only" @checked(($filters['tipe'] ?? '') === $value)>
-                    {{ $label }}
-                </label>
-            @endforeach
+<form id="filter-form" method="GET" action="{{ localized_route('properties.index') }}" onsubmit="dropEmptyFields(this)"
+      class="grid gap-4 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
+    <div class="lg:min-w-48 lg:flex-1">
+        <label for="filter-q" class="{{ $label }}">{{ __('site.catalog.keyword') }}</label>
+        <div class="relative">
+            <x-heroicon-o-magnifying-glass class="pointer-events-none absolute top-1/2 left-3.5 mt-0.75 size-5 -translate-y-1/2 text-muted lg:mt-0" aria-hidden="true" />
+            <input id="filter-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('site.catalog.placeholders.property') }}"
+                   class="{{ $control }} border-transparent bg-offwhite pl-11 focus:bg-white">
         </div>
-    </fieldset>
+    </div>
 
-    <div>
-        <label for="filter-jenis" class="text-sm font-semibold text-stone-200">{{ __('site.catalog.property_type') }}</label>
-        <select id="filter-jenis" name="jenis" class="{{ $select }}">
+    <div class="lg:w-44">
+        <label for="filter-jenis" class="{{ $label }}">{{ __('site.catalog.property_type') }}</label>
+        <select id="filter-jenis" name="jenis" class="{{ $control }}">
             <option value="">{{ __('site.catalog.any_type') }}</option>
             @foreach (PropertyType::cases() as $type)
                 <option value="{{ $type->slug() }}" @selected(($filters['jenis'] ?? '') === $type->slug())>{{ $type->getLabel() }}</option>
@@ -30,9 +31,9 @@
         </select>
     </div>
 
-    <div>
-        <label for="filter-kabupaten" class="text-sm font-semibold text-stone-200">{{ __('site.catalog.regency') }}</label>
-        <select id="filter-kabupaten" name="kabupaten" class="{{ $select }}">
+    <div class="lg:w-44">
+        <label for="filter-kabupaten" class="{{ $label }}">{{ __('site.catalog.regency') }}</label>
+        <select id="filter-kabupaten" name="kabupaten" class="{{ $control }}">
             <option value="">{{ __('site.catalog.all_bali') }}</option>
             @foreach (BaliRegency::cases() as $regency)
                 <option value="{{ $regency->slug() }}" @selected(($filters['kabupaten'] ?? '') === $regency->slug())>{{ $regency->getLabel() }}</option>
@@ -40,13 +41,13 @@
         </select>
     </div>
 
-    <fieldset>
-        <legend class="text-sm font-semibold text-stone-200">{{ __('site.catalog.price_range') }}</legend>
-        <div class="grid grid-cols-2 gap-2">
-            @foreach (['harga_min' => [__('site.catalog.price_min'), __('site.catalog.min')], 'harga_max' => [__('site.catalog.price_max'), __('site.catalog.max')]] as $name => [$label, $empty])
-                <div>
-                    <label for="filter-{{ $name }}" class="sr-only">{{ $label }}</label>
-                    <select id="filter-{{ $name }}" name="{{ $name }}" class="{{ $select }}">
+    <fieldset class="lg:contents">
+        <legend class="{{ $label }}">{{ __('site.catalog.price_range') }}</legend>
+        <div class="grid grid-cols-2 gap-2 lg:contents">
+            @foreach (['harga_min' => [__('site.catalog.price_min'), __('site.catalog.price_min_short')], 'harga_max' => [__('site.catalog.price_max'), __('site.catalog.price_max_short')]] as $name => [$fieldLabel, $empty])
+                <div class="lg:w-40">
+                    <label for="filter-{{ $name }}" class="sr-only">{{ $fieldLabel }}</label>
+                    <select id="filter-{{ $name }}" name="{{ $name }}" class="{{ $control }}">
                         <option value="">{{ $empty }}</option>
                         @foreach (\App\Models\Property::PRICE_STEPS as $step)
                             <option value="{{ $step }}" @selected(($filters[$name] ?? '') === (string) $step)>{{ Money::short($step) }}</option>
@@ -55,20 +56,14 @@
                 </div>
             @endforeach
         </div>
-        <p class="mt-1.5 text-xs text-stone-400">{{ __('site.catalog.per_are_note') }}</p>
+        <p class="mt-1.5 text-xs text-muted lg:hidden">{{ __('site.catalog.per_are_note') }}</p>
     </fieldset>
 
-    <div>
-        <label for="filter-q" class="text-sm font-semibold text-stone-200">{{ __('site.catalog.keyword') }}</label>
-        <input id="filter-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('site.catalog.placeholders.property') }}"
-               class="{{ $select }}">
-    </div>
-
-    <div class="flex gap-3 pt-1">
-        <button type="submit" class="btn-primary flex-1 px-4">
+    <div class="flex gap-3 pt-1 lg:pt-0">
+        <button type="submit" class="btn-ink flex-1 px-6 lg:flex-none">
             {{ __('site.catalog.apply') }}
         </button>
-        <a href="{{ localized_route('properties.index') }}" class="btn-secondary px-4">
+        <a href="{{ localized_route('properties.index') }}" class="btn-line px-5 lg:hidden">
             {{ __('site.catalog.reset') }}
         </a>
     </div>

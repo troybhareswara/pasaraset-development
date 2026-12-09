@@ -38,7 +38,7 @@
                         <li>
                             <a href="{{ $link['url'] }}" target="_blank" rel="noopener nofollow" @click="close()"
                                class="flex min-h-16 items-center gap-4 rounded-md border border-white/15 px-4 py-3 transition-colors hover:border-gold-500 hover:bg-white/5">
-                                <x-icon.whatsapp class="size-7 shrink-0 text-whatsapp" />
+                                <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-gold-200 ring-1 ring-gold-500/60"><x-icon.whatsapp class="size-5" /></span>
                                 <span class="min-w-0">
                                     <span class="block font-semibold text-offwhite">{{ $link['label'] }}</span>
                                     <span class="block text-sm tabular-nums text-stone-400">{{ $link['masked'] }}</span>

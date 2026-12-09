@@ -18,27 +18,30 @@
 @endsection
 
 @section('content')
-    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:gap-20 lg:px-8 lg:py-24">
+    {{-- Redesign Figma: kepala gelap, isi di permukaan terang, kartu kontak tinta. --}}
+    <section class="bg-charcoal-950">
+        <div class="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 lg:px-8 lg:pt-16 lg:pb-20">
+            <h1 class="heading max-w-3xl text-5xl leading-[1.05] sm:text-6xl">{{ __('site.about.title', ['name' => Settings::get('site_name')]) }}</h1>
+        </div>
+    </section>
+    <div class="surface-light">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:gap-20 lg:px-8 lg:py-20">
         <div class="lg:col-span-2">
-            <h1 class="heading text-5xl sm:text-6xl">{{ __('site.about.title', ['name' => Settings::get('site_name')]) }}</h1>
             {{-- Teks biasa (di-escape); paragraf dari baris kosong. --}}
-            <div class="mt-6 h-px w-24 bg-gold-metal" aria-hidden="true"></div>
-            <div class="mt-8 max-w-prose space-y-5 text-lg/relaxed text-stone-300">
+            <div class="max-w-prose space-y-5 text-lg/relaxed text-charcoal-900">
                 @foreach ($paragraphs as $paragraph)
                     <p>{!! nl2br(e($paragraph)) !!}</p>
                 @endforeach
             </div>
         </div>
 
-        <aside class="relative self-start overflow-hidden rounded-md bg-charcoal-900 p-6 text-white ring-1 ring-gold-500/25 sm:p-8" aria-labelledby="kontak">
-            <div class="absolute inset-x-0 top-0 h-px bg-gold-metal" aria-hidden="true"></div>
-            <span class="absolute top-6 right-6 size-2 bg-gold-500" aria-hidden="true"></span>
+        <aside class="self-start rounded-sm bg-charcoal-950 p-6 text-offwhite sm:p-8" aria-labelledby="kontak">
             <h2 id="kontak" class="heading text-3xl">{{ __('site.about.contact') }}</h2>
             @if ($contacts)
                 <dl class="mt-4 space-y-3">
                     @foreach ($contacts as $label => $value)
                         <div>
-                            <dt class="text-sm text-stone-400">{{ $label }}</dt>
+                            <dt class="text-sm text-mist">{{ $label }}</dt>
                             <dd class="break-words font-medium whitespace-pre-line text-white">{{ $value }}</dd>
                         </div>
                     @endforeach
@@ -46,5 +49,6 @@
             @endif
             <x-whatsapp-button :links="WhatsApp::chatLinks(__('site.whatsapp.about_page'))" :label="__('site.whatsapp.chat')" class="mt-6 w-full" />
         </aside>
+    </div>
     </div>
 @endsection

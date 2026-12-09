@@ -7,6 +7,8 @@
 > Token di `resources/css/app.css` (`@theme`). Komponen **hanya** memakai token, tanpa hex mentah.
 
 ### Konsep
+**Diperbarui 2026-12-08 (redesign Figma, ARSITEKTUR #28):** header, hero, kepala katalog, langkah, dan footer tetap gelap; katalog, detail listing, kartu, dan pita Pilihan/Baru ditambahkan memakai permukaan terang (`surface-light` #F2F2F2, `surface-white`), teks tinta, emas tua `gold-700` untuk teks emas di latar terang, radius 2 px. Bagian di bawah ini menjelaskan konsep awal.
+
 **Tema gelap penuh, mewah & tenang — mengikuti mockup website di PDF.** Kanvas `#110D03`, permukaan `#252422`,
 garis rambut putih 10%, emas satu-satunya aksen. Foto properti malam/senja hangat sebagai pusat perhatian.
 

@@ -14,7 +14,7 @@
         ? __('site.gallery.play', ['title' => $t['title']])
         : __('site.gallery.open', ['number' => $t['n'], 'total' => $photoTotal]);
 @endphp
-<div {{ $attributes->class('hidden h-[28rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl lg:grid xl:h-[32rem]') }}>
+<div {{ $attributes->class('hidden h-[28rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-sm lg:grid xl:h-[34rem]') }}>
     @if ($big['type'] === 'video')
         {{-- Video diputar di tempat (desktop); tanpa autoplay dan tanpa preload sampai tombol play ditekan. --}}
         <div x-data="{ playing: false }" @class(['relative overflow-hidden bg-charcoal-800', 'col-span-4 row-span-2' => $count === 1, 'col-span-2 row-span-2' => $count > 1])>
@@ -45,7 +45,7 @@
             <img src="{{ $tile['thumb'] }}" width="640" height="480" loading="lazy" decoding="async"
                  alt="{{ $tile['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
             @if ($loop->last && $count > 5)
-                <span class="absolute inset-0 flex items-center justify-center bg-stone-950/55 text-lg font-semibold text-white">
+                <span class="absolute inset-0 flex items-center justify-center bg-charcoal-950/50 text-base font-semibold text-white">
                     {{ __('site.gallery.more', ['count' => $count - 5]) }}
                 </span>
             @endif
