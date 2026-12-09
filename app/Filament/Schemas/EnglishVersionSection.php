@@ -13,8 +13,9 @@ class EnglishVersionSection
 {
     public static function make(): Section
     {
-        return Section::make('Versi English (opsional)')
-            ->description('Kosongkan jika belum ada terjemahan. Website akan menampilkan versi Indonesia.')
+        return Section::make(FormLayout::heading('EN', 'Versi English'))
+            ->id('pa-sec-english')
+            ->description('Opsional · kosong = halaman /en tampil dalam bahasa Indonesia')
             ->collapsible()
             ->collapsed()
             ->schema([

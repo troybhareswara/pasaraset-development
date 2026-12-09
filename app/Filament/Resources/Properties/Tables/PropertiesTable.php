@@ -21,7 +21,6 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -38,20 +37,25 @@ class PropertiesTable
     {
         return $table
             ->defaultSort('updated_at', 'desc')
+            ->searchPlaceholder('Cari judul, kode, kawasan')
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filter lain')->color('gray'))
+            ->columnManagerTriggerAction(fn (Action $action) => $action->iconButton()->color('gray')->tooltip('Atur kolom'))
             ->columns([
+                // Redesign Figma 03: foto + judul + kode · lokasi dalam satu kolom "Listing" (foto memakai label kolom).
                 SpatieMediaLibraryImageColumn::make('gallery')
-                    ->label('Foto')
+                    ->label('Listing')
                     ->collection('gallery')
                     ->conversion('thumb')
                     ->limit(1)
-                    ->imageSize(56),
-                // Kode & lokasi jadi baris kedua judul; tipe listing di bawah harga, untuk menghemat 2 kolom agar tabel muat di laptop 1280 px.
+                    ->imageWidth(64)
+                    ->imageHeight(48),
                 TextColumn::make('title')
-                    ->label('Judul')
+                    ->label('')
                     ->searchable(['title', 'area', 'code'])
                     ->description(fn (Property $record) => $record->code.' · '.$record->location())
                     ->limit(60)
                     ->wrap()
+                    ->lineClamp(1)
                     ->extraHeaderAttributes(['style' => 'min-width: 14rem']),
                 TextColumn::make('property_type')
                     ->label('Jenis')
@@ -71,11 +75,11 @@ class PropertiesTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->badge(),
-                IconColumn::make('english')
+                TextColumn::make('english')
                     ->label('EN')
-                    ->tooltip('Versi English tersedia')
-                    ->state(fn ($record) => $record->hasEnglish())
-                    ->boolean(),
+                    ->tooltip('Versi English')
+                    ->state(fn ($record) => $record->hasEnglish() ? 'Ada' : 'Belum')
+                    ->color(fn (string $state) => $state === 'Ada' ? 'success' : 'gray'),
                 ToggleColumn::make('is_featured')
                     ->label('Unggulan'),
                 TextColumn::make('views_count')

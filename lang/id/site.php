@@ -30,6 +30,8 @@ return [
         'chat' => 'Chat via WhatsApp',
         'tell_us' => 'Ceritakan via WhatsApp',
         'pick_title' => 'Pilih kontak WhatsApp',
+        'send_to' => 'Kirim ke',
+        'chat' => 'Chat',
         'close' => 'Tutup',
         'code_note' => 'Kode listing :code otomatis disertakan di pesan WhatsApp.',
     ],
@@ -37,6 +39,7 @@ return [
     'footer' => [
         'contact' => 'Kontak',
         'explore' => 'Jelajahi',
+        'regions' => 'Wilayah',
         'properties_sale' => 'Properti dijual',
         'properties_rent' => 'Properti disewakan',
         'about' => 'Tentang kami',
@@ -49,7 +52,10 @@ return [
         'active_listings' => ':count listing aktif di seluruh Bali',
         'categories_title' => 'Jelajahi aset',
         'listings' => ':count listing',
-        'featured_title' => 'Pilihan kami',
+        'featured_title' => 'Pilihan minggu ini',
+        'featured_badge' => 'Pilihan',
+        'open_catalog' => 'Buka katalog',
+        'see_all' => 'Lihat semua',
         'pick_category_label' => 'Pilih kategori aset',
         'pick_category' => 'Pilih kategori',
         'view_detail' => 'Lihat detail',
@@ -136,6 +142,8 @@ return [
         'per_are_note' => 'Harga tanah per are dihitung dari total luasnya.',
         'keyword' => 'Kata kunci',
         'apply' => 'Terapkan',
+        'cta_title' => 'Mencari aset lain?',
+        'cta_text' => 'Ceritakan jenis, lokasi, dan budget Anda. Kami balas lewat WhatsApp.',
         'reset' => 'Reset',
         'asset_filters' => [
             'kategori' => ['Jenis aset', 'Semua jenis'],
@@ -158,7 +166,7 @@ return [
     ],
 
     'listing' => [
-        'nego' => 'Nego',
+        'nego' => 'Bisa nego',
         'booking' => 'Booking',
         'code' => 'Kode',
         'price_sale' => 'Harga jual',
@@ -251,6 +259,8 @@ return [
     'spec' => [
         'land_area' => 'Luas tanah',
         'land_area_short' => 'LT',
+        'card_land' => 'tanah',
+        'card_building' => 'bangunan',
         'building_area' => 'Luas bangunan',
         'building_area_short' => 'LB',
         'bedrooms' => 'Kamar tidur',

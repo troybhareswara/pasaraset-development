@@ -20,7 +20,7 @@ class PropertyResource extends Resource
 {
     protected static ?string $model = Property::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
     protected static ?string $modelLabel = 'properti';
 
@@ -35,6 +35,12 @@ class PropertyResource extends Resource
     protected static ?string $slug = 'properti';
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /** Jumlah listing di sidebar (redesign Figma). */
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) Property::count();
+    }
 
     public static function form(Schema $schema): Schema
     {

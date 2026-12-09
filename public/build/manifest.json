@@ -60,7 +60,7 @@
     "src": "node_modules/@fontsource-variable/montserrat/files/montserrat-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C66UAS3V.css",
+    "file": "assets/app-25rVbWlJ.css",
     "name": "app",
     "names": [
       "app.css"
@@ -83,6 +83,27 @@
       "assets/cormorant-garamond-vietnamese-wght-italic-1M78L1Br.woff2",
       "assets/cormorant-garamond-latin-ext-wght-italic-PWzi_-0y.woff2",
       "assets/cormorant-garamond-latin-wght-italic-C-nL33vl.woff2"
+    ]
+  },
+  "resources/css/filament/admin/theme.css": {
+    "file": "assets/theme-Dx9pC2pC.css",
+    "name": "theme",
+    "names": [
+      "theme.css"
+    ],
+    "src": "resources/css/filament/admin/theme.css",
+    "isEntry": true,
+    "assets": [
+      "assets/montserrat-cyrillic-ext-wght-normal-CO5hGrJv.woff2",
+      "assets/montserrat-cyrillic-wght-normal-EAA9jha_.woff2",
+      "assets/montserrat-vietnamese-wght-normal-k7S-YeeD.woff2",
+      "assets/montserrat-latin-ext-wght-normal-BsZE-iaG.woff2",
+      "assets/montserrat-latin-wght-normal-l_AIctKy.woff2",
+      "assets/cormorant-garamond-cyrillic-ext-wght-normal-Bg62sWL9.woff2",
+      "assets/cormorant-garamond-cyrillic-wght-normal-BWCqVJN0.woff2",
+      "assets/cormorant-garamond-vietnamese-wght-normal-CDLFB6hb.woff2",
+      "assets/cormorant-garamond-latin-ext-wght-normal-ltf1AbuM.woff2",
+      "assets/cormorant-garamond-latin-wght-normal-CUoBjw-S.woff2"
     ]
   },
   "resources/js/app.js": {

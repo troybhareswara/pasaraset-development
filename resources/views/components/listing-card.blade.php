@@ -1,7 +1,20 @@
 @props(['listing', 'heading' => 'h3'])
 @php
     use App\Enums\PropertyStatus;
+    use App\Models\Property;
+    use App\Support\Money;
+
     $cover = $listing->cover();
+    // Redesign Figma: harga utama tebal, satuan sewa/are lebih kecil dan redup ("Rp 15 jt /bulan").
+    [$priceMain, $priceUnit] = $listing instanceof Property
+        ? [Money::short($listing->price), $listing->price_unit->suffix()]
+        : [$listing->formattedPrice(), ''];
+    // Spesifikasi dibaca utuh tanpa singkatan luas: "300 m² tanah · 180 m² bangunan · 2 KT".
+    $specWord = fn (array $spec) => match ($spec['short']) {
+        __('site.spec.land_area_short') => __('site.spec.card_land'),
+        __('site.spec.building_area_short') => __('site.spec.card_building'),
+        default => $spec['short'],
+    };
 @endphp
 {{-- Kartu untuk semua listing (App\Contracts\Listing: properti & aset). Seluruh card satu link (§6.4).
      Redesign Figma: kartu putih di permukaan terang, chip di atas foto, harga tebal, ringkasan spesifikasi di bawah garis. --}}
@@ -44,27 +57,37 @@
         @endif
     </div>
 
-    <div class="flex flex-1 flex-col px-5 pt-4 pb-5">
+    <div class="@container flex flex-1 flex-col px-4 pt-4 pb-5 sm:px-5">
         <p class="flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted">
             <x-heroicon-o-map-pin class="size-4 shrink-0" aria-hidden="true" />
             {{ $listing->location() }}
         </p>
         <{{ $heading }} class="mt-1.5 line-clamp-2 text-[1.0625rem] leading-6 font-semibold text-pretty">{{ $listing->displayTitle() }}</{{ $heading }}>
         <p class="mt-2 mb-4 flex flex-wrap items-baseline gap-x-2">
-            <span class="text-xl font-semibold tabular-nums">{{ $listing->formattedPrice() }}</span>
+            <span class="text-xl font-semibold tabular-nums">
+                {{ $priceMain }}
+                @if ($priceUnit)
+                    <span class="text-[0.8125rem] font-medium text-muted">{{ $priceUnit }}</span>
+                @endif
+            </span>
             @if ($listing->is_negotiable && ! $listing->isClosed())
                 <span class="text-[0.8125rem] font-medium text-gold-700">{{ __('site.listing.nego') }}</span>
             @endif
         </p>
 
         @if ($specs = array_slice($listing->cardSpecs(), 0, 3))
-            {{-- Maksimal 3 spesifikasi dalam satu baris (tanpa turun baris). --}}
-            <ul class="mt-auto flex flex-nowrap gap-x-4 overflow-hidden whitespace-nowrap border-t border-charcoal-950/10 pt-3 text-[0.8125rem] font-medium tabular-nums text-muted">
+            {{-- Maksimal 3 spesifikasi dalam satu baris (tanpa turun baris), dipisah titik tengah.
+                 Container query: kartu sempit (grid 3 kolom di laptop kecil, HP kecil) memakai bentuk pendek "LT 200 m²",
+                 kartu lebar memakai bentuk lengkap "200 m² tanah", jadi baris tidak pernah terpotong. --}}
+            <ul class="mt-auto flex flex-nowrap gap-x-1.5 overflow-hidden whitespace-nowrap border-t border-charcoal-950/10 pt-3 text-xs tabular-nums text-muted @[19rem]:gap-x-2 @[19rem]:text-[0.8125rem]">
                 @foreach ($specs as $spec)
-                    <li title="{{ $spec['label'] }}">
-                        <span class="text-[0.6875rem] font-semibold tracking-wider text-charcoal-900/70" aria-hidden="true">{{ $spec['short'] }}</span>
-                        <span class="sr-only">{{ $spec['label'] }}</span>
-                        {{ $spec['card'] }}
+                    @php $word = $specWord($spec); @endphp
+                    <li title="{{ $spec['label'] }}" class="not-first:before:mr-1.5 not-first:before:content-['·'] @[19rem]:not-first:before:mr-2">
+                        @if ($spec['short'] !== '' && $word !== $spec['short'])
+                            <span class="hidden @[17rem]:inline">{{ $spec['card'] }} {{ $word }}</span><span class="@[17rem]:hidden">{{ $spec['short'] }} {{ $spec['card'] }}</span>
+                        @else
+                            {{ trim($spec['card'].' '.$word) }}
+                        @endif
                     </li>
                 @endforeach
             </ul>

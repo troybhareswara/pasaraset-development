@@ -10,7 +10,7 @@ use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Properties\Pages\CreateProperty;
 use App\Filament\Resources\Properties\Pages\ListProperties;
 use App\Filament\Widgets\StatsOverview;
-use App\Filament\Widgets\TopPropertiesTable;
+use App\Filament\Widgets\TopListings;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\Settings;
@@ -54,11 +54,17 @@ it('lets the admin open the dashboard, property list, create form and settings',
     $this->actingAs($this->admin);
 
     $this->get('/admin')->assertOk()->assertSee(['Dasbor', 'Properti', 'Pengaturan Situs']);
-    Livewire::test(StatsOverview::class)->assertSee(['Listing tersedia', 'Total klik WhatsApp']);
-    Livewire::test(TopPropertiesTable::class)->assertSee('Properti paling banyak dilihat');
+    Livewire::test(StatsOverview::class)->assertSee(['Listing tersedia', 'Klik WhatsApp']);
+    Livewire::test(TopListings::class)->assertSee(['Properti paling banyak dilihat', 'Mobil, motor & aset lain paling dilihat']);
     $this->get('/admin/properti')->assertOk();
-    $this->get('/admin/properti/create')->assertOk();
+    $this->get('/admin/properti/create')->assertOk()->assertSee(['Publikasi', 'Bagian formulir']);
+    $this->get('/admin/aset?tab=car')->assertOk();
+    $this->get('/admin/aset/create?kategori=car')->assertOk();
     $this->get('/admin/pengaturan')->assertOk();
+});
+
+it('shows the redesigned login page to guests', function () {
+    $this->get('/admin/login')->assertOk()->assertSee(['Masuk ke panel admin', 'Kembali ke website']);
 });
 
 it('creates a property with valid data', function () {

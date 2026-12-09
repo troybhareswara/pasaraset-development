@@ -277,3 +277,11 @@
 @utility cut-corner {
     clip-path: polygon(0 0, calc(100% - var(--cut, 1.5rem)) 0, 100% var(--cut, 1.5rem), 100% 100%, 0 100%);
 }
+
+/* Halaman dengan bar WhatsApp menempel di bawah layar (detail listing di HP/tablet):
+   beri ruang di akhir footer supaya baris hak cipta tidak tertutup bar. */
+@media (width < 64rem) {
+    body:has([data-sticky-bar]) footer {
+        padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+}

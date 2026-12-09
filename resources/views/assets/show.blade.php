@@ -30,7 +30,7 @@
 @section('content')
     {{-- Redesign Figma: halaman detail di permukaan terang. Ruang bawah untuk bar WhatsApp sticky di mobile. --}}
     <div class="surface-light">
-    <div class="mx-auto max-w-7xl px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pb-24">
+    <div class="mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
         <x-breadcrumb class="py-2" :items="array_filter([
             __('site.nav.home') => localized_route('home'),
             $category->getLabel() => localized_route('assets.index', $category->slug()),
@@ -44,7 +44,7 @@
             {{-- Kepala listing --}}
             <header>
                 <x-listing-status :status="$asset->status" :parts="$asset->badges()" />
-                <h1 class="heading mt-3 text-4xl leading-[1.08] sm:text-5xl">{{ $asset->displayTitle() }}</h1>
+                <h1 class="heading mt-3 text-4xl leading-[1.08] text-pretty sm:text-5xl">{{ $asset->displayTitle() }}</h1>
                 @if ($vehicleName)
                     <p class="mt-3 text-lg text-charcoal-900">{{ $vehicleName }}@if ($asset->year) · {{ $asset->year }}@endif</p>
                 @endif
@@ -85,7 +85,7 @@
                     @endif
 
                     <div class="mt-6 space-y-3">
-                        <x-whatsapp-button :links="$waLinks" class="w-full" />
+                        <x-whatsapp-picker :links="$waLinks" />
                         <div x-data="share(@js($asset->url()), @js($asset->displayTitle()))">
                             <button type="button" @click="share()" class="btn-line w-full">
                                 <x-heroicon-o-share class="size-5" aria-hidden="true" />
@@ -199,11 +199,12 @@
         </div>
 
         @if ($similar->isNotEmpty())
-            <section aria-labelledby="serupa" class="mt-24 border-t border-charcoal-950/10 pt-14">
+            <section aria-labelledby="serupa" class="mt-16 border-t border-charcoal-950/10 pt-12 lg:mt-24 lg:pt-14">
                 <h2 id="serupa" class="heading text-4xl">{{ __('site.detail.similar_assets', ['category' => $category->getLabel()]) }}</h2>
-                <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {{-- HP: kartu digeser ke samping (seperti beranda); tablet ke atas: grid. --}}
+                <div class="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                     @foreach ($similar as $item)
-                        <x-listing-card :listing="$item" />
+                        <div class="w-[88%] shrink-0 snap-start sm:w-auto"><x-listing-card :listing="$item" /></div>
                     @endforeach
                 </div>
             </section>
@@ -212,7 +213,7 @@
     </div>
 
     {{-- Bar bawah sticky (mobile): harga + WhatsApp --}}
-    <div class="surface-white fixed inset-x-0 bottom-0 z-30 border-t border-charcoal-950/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+    <div data-sticky-bar class="surface-white fixed inset-x-0 bottom-0 z-30 border-t border-charcoal-950/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
             <div class="min-w-0">
                 <p class="truncate text-lg font-semibold tabular-nums">{{ $asset->formattedPrice() }}</p>

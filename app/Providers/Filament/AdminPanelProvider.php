@@ -2,22 +2,30 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarProviders\InitialsAvatarProvider;
+use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
+use App\Filament\Resources\Assets\Pages\ListAssets;
+use App\Filament\Resources\Properties\Pages\ListProperties;
 use App\Filament\Widgets\StatsOverview;
-use App\Filament\Widgets\TopAssetsTable;
-use App\Filament\Widgets\TopPropertiesTable;
+use App\Filament\Widgets\TopListings;
 use App\Support\Settings;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
-use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Platform;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\View\TablesRenderHook;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -48,16 +56,22 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             // Reset password hanya aktif bila SMTP sudah dikonfigurasi di .env (§7.1).
             ->passwordReset(config('mail.default') === 'smtp' ? RequestPasswordReset::class : null)
             // Branding dibaca dari Pengaturan Situs (closure → dievaluasi saat request, bukan saat boot).
             ->brandName(fn () => Settings::get('site_name'))
-            // Logo resmi berwordmark putih → panel default gelap. Mode terang memakai monogram emas.
-            ->defaultThemeMode(ThemeMode::Dark)
-            ->brandLogo(fn () => Settings::url('logo') ?? asset('images/brand/logo-mark-gold.png'))
-            ->darkModeBrandLogo(fn () => Settings::url('logo_dark') ?? Settings::url('logo') ?? asset('images/brand/logo-horizontal-white.webp'))
-            ->brandLogoHeight('2rem')
+            // Redesign Figma: panel terang saja (konten #F2F2F2) dengan sidebar & topbar HP gelap. Logo ditaruh di latar gelap,
+            // jadi memakai logo untuk latar gelap (wordmark putih). Mode gelap Filament dimatikan.
+            ->darkMode(false)
+            ->brandLogo(fn () => Settings::url('logo_dark') ?? Settings::url('logo') ?? asset('images/brand/logo-horizontal-white.webp'))
+            ->brandLogoHeight('2.0625rem')
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->sidebarWidth('16.5rem')
+            ->maxContentWidth(Width::Full)
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globalSearchFieldSuffix(fn (): string => Platform::detect() === Platform::Mac ? '⌘K' : 'Ctrl K')
             ->favicon(fn () => Settings::url('favicon') ?? asset('favicon.ico'))
             ->colors([
                 'primary' => self::GOLD,
@@ -66,7 +80,15 @@ class AdminPanelProvider extends PanelProvider
                 'success' => Color::Emerald, // status Tersedia
                 'warning' => Color::Orange,  // status Booking — dibedakan dari emas
             ])
-            ->font('Montserrat')
+            // Font dibundel lewat theme.css (@fontsource), tanpa CDN.
+            ->font('Montserrat Variable', provider: LocalFontProvider::class)
+            ->navigationGroups([
+                NavigationGroup::make('Listing')->collapsible(false),
+            ])
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.admin.sidebar-footer'))
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.admin.topbar-user-name'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.admin.bottom-nav'))
+            ->renderHook(TablesRenderHook::TOOLBAR_SEARCH_AFTER, fn () => view('filament.admin.table.quick-filters'), scopes: [ListProperties::class, ListAssets::class])
             ->userMenuItems([
                 Action::make('website')
                     ->label('Lihat Website')
@@ -81,8 +103,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->widgets([
                 StatsOverview::class,
-                TopPropertiesTable::class,
-                TopAssetsTable::class,
+                TopListings::class,
             ])
             ->middleware([
                 EncryptCookies::class,

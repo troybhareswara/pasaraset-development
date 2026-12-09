@@ -50,6 +50,10 @@
                 @foreach ($properties as $property)
                     <x-listing-card :listing="$property" heading="h2" />
                 @endforeach
+                {{-- Slot kosong di baris terakhir (3 kolom) diisi kartu "Mencari aset lain?", hanya di halaman terakhir. --}}
+                @if (! $properties->hasMorePages() && $properties->count() % 3 !== 0)
+                    <x-catalog-cta :what="$heading" class="max-xl:hidden" />
+                @endif
             </div>
 
             <div class="mt-12">{{ $properties->links() }}</div>

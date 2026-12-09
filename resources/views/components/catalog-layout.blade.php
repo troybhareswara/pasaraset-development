@@ -22,7 +22,7 @@
             @if ($segment)
                 <div role="radiogroup" aria-label="{{ $segment['label'] }}"
                      class="-mx-4 flex max-w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:px-0 [&::-webkit-scrollbar]:hidden">
-                    <div class="flex rounded-sm ring-1 ring-white/20">
+                    <div class="flex rounded-sm border border-white/20">
                         @foreach ($segment['options'] as $value => $text)
                             <label class="flex min-h-11 shrink-0 cursor-pointer items-center px-5 text-sm font-medium whitespace-nowrap text-offwhite transition-colors hover:bg-white/5 has-checked:bg-gold-200 has-checked:text-charcoal-950 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-gold-400">
                                 <input type="radio" name="{{ $segment['name'] }}" value="{{ $value }}" form="filter-form" class="sr-only"

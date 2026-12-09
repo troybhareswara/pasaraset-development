@@ -56,6 +56,9 @@
     // Pill "Baru ditambahkan": kunci kategori per listing (properti atau slug kategori aset).
     $categoryKey = fn ($listing) => $listing instanceof Property ? 'properti' : $listing->category->slug();
     $latestPills = $latest->mapWithKeys(fn ($listing) => [$categoryKey($listing) => $listing instanceof Property ? __('site.nav.properties') : $listing->category->getLabel()]);
+    // "Lihat semua" di Baru ditambahkan mengikuti pill yang aktif.
+    $pillUrls = ['all' => localized_route('properties.index'), 'properti' => localized_route('properties.index')]
+        + collect(AssetCategory::cases())->mapWithKeys(fn ($c) => [$c->slug() => localized_route('assets.index', $c->slug())])->all();
 @endphp
 
 @section('seo')
@@ -84,7 +87,7 @@
         @if ($heroImage)
             <img src="{{ $heroImage }}" alt="" width="1600" height="1200" fetchpriority="high"
                  class="absolute inset-0 -z-10 size-full animate-settle object-cover">
-            <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950 via-charcoal-950/55 to-charcoal-950/40" aria-hidden="true"></div>
+            <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950 via-charcoal-950/80 to-charcoal-950/70 sm:via-charcoal-950/55 sm:to-charcoal-950/40" aria-hidden="true"></div>
             <div class="absolute inset-0 -z-10 hidden bg-linear-to-r from-charcoal-950/90 via-charcoal-950/50 to-transparent sm:block" aria-hidden="true"></div>
         @else
             <div class="absolute inset-0 -z-10 bg-[radial-gradient(70rem_40rem_at_80%_10%,var(--color-charcoal-800),transparent)]" aria-hidden="true"></div>
@@ -161,33 +164,35 @@
         </div>
     </section>
 
-    {{-- 2. Kategori aset: pintu masuk utama "Pasar Aset": ubin foto potret per kategori dengan jumlah listing. --}}
+    {{-- 2. Kategori aset: pintu masuk utama "Pasar Aset": ubin foto per kategori dengan jumlah listing.
+         Rasio 4:3 sama dengan foto listing (konversi "large"), jadi foto tampil utuh tanpa terpotong; label di bawah foto. --}}
     @if ($categories->isNotEmpty())
         <section aria-labelledby="kategori" class="scroll-mt-20">
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
                 <h2 id="kategori" class="heading text-4xl sm:text-5xl">{{ __('site.home.categories_title') }}</h2>
                 <ul @class([
-                    'mt-12 grid grid-cols-2 gap-3 sm:gap-5',
+                    'mt-12 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8',
                     'lg:grid-cols-4' => $categories->count() >= 4,
                     'lg:grid-cols-3' => $categories->count() === 3,
                 ])>
                     @foreach ($categories as $category)
                         <li>
-                            <a href="{{ $category['url'] }}"
-                               class="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm bg-charcoal-900 p-4 sm:p-6">
-                                @if ($category['image'])
-                                    <img src="{{ $category['image'] }}" alt="" width="1600" height="1200" loading="lazy" decoding="async"
-                                         class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-1000 ease-out-quint group-hover:scale-105 motion-reduce:group-hover:scale-100">
-                                @else
-                                    <span class="absolute inset-0 -z-10 flex items-center justify-center text-gold-200/60" aria-hidden="true">@svg($category['icon'], 'size-16')</span>
-                                @endif
-                                <div class="absolute inset-0 -z-10 bg-linear-to-b from-transparent from-35% to-charcoal-950/95" aria-hidden="true"></div>
-                                <span class="flex items-end justify-between gap-3">
-                                    <span>
-                                        <span class="heading block text-[1.75rem] leading-tight sm:text-4xl">{{ $category['label'] }}</span>
-                                        <span class="mt-1 block text-[0.8125rem] tabular-nums text-mist">{{ __('site.home.listings', ['count' => $category['total']]) }}</span>
+                            <a href="{{ $category['url'] }}" class="group block">
+                                <span class="relative block aspect-[4/3] overflow-hidden rounded-sm bg-charcoal-900 ring-1 ring-white/10">
+                                    @if ($category['image'])
+                                        <img src="{{ $category['image'] }}" alt="" width="1600" height="1200" loading="lazy" decoding="async"
+                                             class="size-full object-cover transition-transform duration-1000 ease-out-quint group-hover:scale-105 motion-reduce:group-hover:scale-100">
+                                    @else
+                                        <span class="flex size-full items-center justify-center text-gold-200/60" aria-hidden="true">@svg($category['icon'], 'size-16')</span>
+                                    @endif
+                                </span>
+                                {{-- Label di bawah foto (bukan di atasnya): foto tampil bersih dan teks selalu terbaca, apa pun warna fotonya. --}}
+                                <span class="mt-3 flex items-end justify-between gap-3 sm:mt-4">
+                                    <span class="min-w-0">
+                                        <span class="heading block text-xl leading-tight transition-colors group-hover:text-gold-200 sm:text-3xl">{{ $category['label'] }}</span>
+                                        <span class="mt-0.5 block text-xs tabular-nums text-mist sm:mt-1 sm:text-[0.8125rem]">{{ __('site.home.listings', ['count' => $category['total']]) }}</span>
                                     </span>
-                                    <x-heroicon-o-arrow-up-right class="mb-1 size-5 shrink-0 text-gold-200 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                                    <x-heroicon-o-arrow-up-right class="mb-1 size-4 shrink-0 text-gold-200 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:size-5" aria-hidden="true" />
                                 </span>
                             </a>
                         </li>
@@ -201,86 +206,89 @@
     @if ($featured->isNotEmpty() || $latest->isNotEmpty())
     <div class="surface-light">
     @if ($featured->isNotEmpty())
+        {{-- Pilihan minggu ini (redesign Figma): satu kartu besar, foto kiri dan ringkasan kanan. Listing pilihan lain bergantian lewat tombol panah. --}}
         <section aria-labelledby="pilihan" class="pt-20 lg:pt-28"
-                 x-data="{ i: 0, n: {{ $featured->count() }}, max: 0, left: 0,
-                    {{-- Status tombol & penghitung dibaca dari posisi gulir nyata (bukan indeks tebakan), agar benar di semua lebar layar. --}}
-                    step() { const c = $refs.track.children[0]; return c ? c.offsetWidth + parseFloat(getComputedStyle($refs.track).columnGap || 0) : 1 },
-                    go(d) { $refs.track.scrollBy({ left: d * this.step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
-                    sync() { const t = $refs.track; this.max = t.scrollWidth - t.clientWidth; this.left = t.scrollLeft;
-                        this.i = this.left >= this.max - 2 ? this.n - 1 : Math.round(this.left / this.step()) } }"
-                 x-init="$nextTick(() => sync())" @resize.window.debounce.150ms="sync()">
+                 x-data="{ i: 0, n: {{ $featured->count() }}, go(d) { this.i = (this.i + d + this.n) % this.n } }">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                     <h2 id="pilihan" class="heading text-4xl sm:text-5xl">{{ __('site.home.featured_title') }}</h2>
-                    <a href="#kategori" aria-label="{{ __('site.home.pick_category_label') }}" class="btn-line min-h-11 px-5 text-sm">
-                        {{ __('site.home.pick_category') }}
-                        <x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
-                    </a>
+                    <a href="{{ localized_route('properties.index') }}" class="btn-line min-h-11 px-5 text-sm">{{ __('site.home.open_catalog') }}</a>
                 </div>
 
-                <ul x-ref="track" @scroll.debounce.80ms="sync()"
-                    class="-mx-4 mt-12 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+                <div class="mt-10 grid lg:mt-12">
                     @foreach ($featured as $listing)
-                        @php $cover = $listing->cover(); @endphp
-                        <li class="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[38%]">
-                            <a href="{{ $listing->url() }}"
-                               class="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm bg-charcoal-900 p-6 text-offwhite lg:aspect-[4/5] lg:p-8">
+                        @php
+                            $cover = $listing->cover();
+                            $isProperty = $listing instanceof Property;
+                            $specs = collect($listing->cardSpecs())->take(3)
+                                ->map(fn ($spec) => [$spec['label'], preg_replace('/\s*\(.*\)$/u', '', $spec['value'] ?? $spec['card'])]);
+                        @endphp
+                        <article x-show="i === {{ $loop->index }}" @unless ($loop->first) x-cloak @endunless
+                                 x-transition:enter="transition-opacity duration-500" x-transition:enter-start="opacity-0"
+                                 class="col-start-1 row-start-1 grid overflow-hidden rounded-sm bg-white text-charcoal-950 ring-1 ring-charcoal-950/10 lg:grid-cols-[1.25fr_1fr]">
+                            <a href="{{ $listing->url() }}" tabindex="-1" aria-hidden="true" class="group relative block aspect-[4/3] overflow-hidden bg-charcoal-900 lg:aspect-auto lg:min-h-[30rem]">
                                 @if ($cover)
                                     <img src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('thumb') }} 640w, {{ $cover->getUrl('large') }} 1600w"
-                                         sizes="(min-width: 1024px) 400px, 82vw" width="1600" height="1200" loading="lazy" decoding="async" alt="{{ $listing->displayTitle() }}"
-                                         class="absolute inset-0 -z-10 size-full object-cover transition duration-1000 ease-out-quint group-hover:scale-[1.04] motion-reduce:group-hover:scale-100">
+                                         sizes="(min-width: 1024px) 720px, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt=""
+                                         class="absolute inset-0 size-full object-cover transition duration-1000 ease-out-quint group-hover:scale-[1.03] motion-reduce:group-hover:scale-100">
                                 @endif
-                                <div class="absolute inset-0 -z-10 bg-linear-to-t from-charcoal-950 via-charcoal-950/45 to-transparent" aria-hidden="true"></div>
-                                {{-- Gradien atas agar label tetap terbaca di atas langit/foto terang. --}}
-                                <div class="absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-charcoal-950/70 to-transparent" aria-hidden="true"></div>
+                                @if ($listing->hasVideo())
+                                    <span class="chip absolute bottom-4 left-4">
+                                        <x-heroicon-s-play class="size-3 text-gold-200" aria-hidden="true" />
+                                        {{ __('site.gallery.video') }}
+                                    </span>
+                                @endif
+                            </a>
 
-                                {{-- Chip kecil di atas foto: jenis listing, video, dan status (hanya bila bukan "tersedia"). --}}
-                                <div class="absolute inset-x-6 top-6 flex flex-wrap items-start gap-1.5 lg:inset-x-8 lg:top-8">
-                                    @foreach ($listing->badges() as $badge)
-                                        <x-badge tone="white">{{ $badge }}</x-badge>
-                                    @endforeach
-                                    @if ($listing->hasVideo())
-                                        <span class="chip">
-                                            <x-heroicon-s-play class="size-3 text-gold-200" aria-hidden="true" />
-                                            {{ __('site.gallery.video') }}
-                                        </span>
+                            <div class="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                    <x-badge tone="gold">{{ __('site.home.featured_badge') }}</x-badge>
+                                    @if ($listing->status === \App\Enums\PropertyStatus::Reserved)
+                                        <x-badge tone="booking">{{ __('site.listing.booking') }}</x-badge>
                                     @endif
-                                    @if ($listing->isClosed())
-                                        <x-badge tone="dark">{{ $listing->status->getLabel() }}</x-badge>
-                                    @elseif ($listing->status === \App\Enums\PropertyStatus::Reserved)
-                                        <x-badge tone="gold">{{ __('site.listing.booking') }}</x-badge>
-                                    @endif
+                                    <span class="text-[0.8125rem] text-muted">{{ implode(' · ', $listing->badges()) }}</span>
                                 </div>
-
-                                <p class="flex items-center gap-1.5 text-[0.8125rem] font-medium text-mist">
+                                <h3 class="heading mt-4 text-3xl leading-tight text-pretty sm:text-4xl">
+                                    <a href="{{ $listing->url() }}" class="hover:text-gold-800">{{ $listing->displayTitle() }}</a>
+                                </h3>
+                                <p class="mt-3 flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted">
                                     <x-heroicon-o-map-pin class="size-4 shrink-0" aria-hidden="true" />
                                     {{ $listing->location() }}
                                 </p>
-                                <h3 class="heading mt-2 text-3xl leading-tight text-pretty">{{ $listing->displayTitle() }}</h3>
-                                <div class="mt-5 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
-                                    <p class="text-xl font-semibold tabular-nums">{{ $listing->formattedPrice() }}</p>
-                                    {{-- Satu tindakan per kartu: panah bulat emas (seluruh kartu adalah satu tautan). --}}
-                                    <span class="btn-round size-11 shrink-0 bg-gold-sheen text-charcoal-950 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0" aria-hidden="true">
-                                        <x-heroicon-o-arrow-right class="size-5" />
-                                    </span>
-                                    <span class="sr-only">{{ __('site.home.view_detail') }}</span>
+                                <p class="mt-6 flex flex-wrap items-baseline gap-x-2">
+                                    <span class="text-3xl font-semibold tabular-nums">{{ $isProperty ? Money::short($listing->price) : $listing->formattedPrice() }}</span>
+                                    <span class="text-sm text-muted">{{ collect([$isProperty ? ltrim($listing->price_unit->suffix(), '/') : null, $listing->is_negotiable ? strtolower(__('site.listing.nego')) : null])->filter()->implode(' · ') }}</span>
+                                </p>
+                                @if ($specs->isNotEmpty())
+                                    <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-charcoal-950/10 pt-5">
+                                        @foreach ($specs as [$specLabel, $specValue])
+                                            <div>
+                                                <dt class="text-xs text-muted">{{ $specLabel }}</dt>
+                                                <dd class="mt-1 font-semibold tabular-nums">{{ $specValue }}</dd>
+                                            </div>
+                                        @endforeach
+                                    </dl>
+                                @endif
+                                <div class="mt-8 flex flex-wrap gap-3">
+                                    <x-whatsapp-button :links="WhatsApp::listingLinks($listing)" class="px-6" />
+                                    <a href="{{ $listing->url() }}" class="btn-line px-6">{{ __('site.home.view_detail') }}</a>
                                 </div>
-                            </a>
-                        </li>
+                            </div>
+                        </article>
                     @endforeach
-                </ul>
+                </div>
 
                 @if ($featured->count() > 1)
-                    {{-- Kontrol hanya tampil dengan JS; tanpa JS daftar tetap bisa digeser. --}}
-                    <div x-cloak x-show="max > 2" class="mt-8 flex items-center justify-between gap-4">
+                    {{-- Kontrol hanya tampil dengan JS; tanpa JS kartu pertama yang tampil. --}}
+                    <div x-cloak class="mt-6 flex items-center justify-between gap-4">
                         <p class="text-sm tabular-nums tracking-[0.2em] text-muted" aria-live="polite">
                             <span class="font-semibold text-charcoal-950" x-text="String(i + 1).padStart(2, '0')">01</span> / {{ str_pad($featured->count(), 2, '0', STR_PAD_LEFT) }}
                         </p>
                         <div class="flex gap-3">
-                            <button type="button" @click="go(-1)" :disabled="left <= 2" class="btn-round ring-1 ring-charcoal-950/30 hover:bg-charcoal-950/5" aria-label="{{ __('site.home.previous') }}">
+                            <button type="button" @click="go(-1)" class="btn-round ring-1 ring-charcoal-950/30 hover:bg-charcoal-950/5" aria-label="{{ __('site.home.previous') }}">
                                 <x-heroicon-o-arrow-left class="size-5" aria-hidden="true" />
                             </button>
-                            <button type="button" @click="go(1)" :disabled="left >= max - 2" class="btn-round bg-charcoal-950 text-gold-200 hover:bg-charcoal-900" aria-label="{{ __('site.home.next') }}">
+                            <button type="button" @click="go(1)" class="btn-round bg-charcoal-950 text-gold-200 hover:bg-charcoal-900" aria-label="{{ __('site.home.next') }}">
                                 <x-heroicon-o-arrow-right class="size-5" aria-hidden="true" />
                             </button>
                         </div>
@@ -292,24 +300,32 @@
 
     {{-- 4. Baru ditambahkan: pill kategori menyaring kartu di tempat (butuh JS; tanpa JS semua kartu tampil). --}}
     @if ($latest->isNotEmpty())
-        <section aria-labelledby="terbaru" x-data="{ pick: 'all' }" class="pt-20 pb-24 lg:pt-28 lg:pb-32">
+        <section aria-labelledby="terbaru" x-data="{ pick: 'all' }" class="pt-16 pb-24 lg:pt-20 lg:pb-32">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-                    <h2 id="terbaru" class="heading text-4xl sm:text-5xl">{{ __('site.home.latest_title') }}</h2>
-                    @if ($latestPills->count() > 1)
-                        <div x-cloak role="group" aria-label="{{ __('site.home.search_tabs') }}" class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-                            @foreach (['all' => __('site.catalog.all')] + $latestPills->all() as $key => $pillLabel)
-                                <button type="button" @click="pick = @js($key)" :aria-pressed="pick === @js($key)"
-                                        class="inline-flex min-h-11 shrink-0 items-center rounded-full border border-charcoal-950/15 px-4 text-[0.8125rem] font-medium transition-colors hover:border-charcoal-950 aria-pressed:border-charcoal-950 aria-pressed:bg-charcoal-950 aria-pressed:text-offwhite">
-                                    {{ $pillLabel }}
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
+                {{-- Redesign Figma: judul sans kecil dengan pill kategori di sampingnya, "Lihat semua" di kanan. --}}
+                <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+                    <div class="flex min-w-0 flex-wrap items-center gap-x-7 gap-y-4">
+                        <h2 id="terbaru" class="text-[1.375rem] font-semibold">{{ __('site.home.latest_title') }}</h2>
+                        @if ($latestPills->count() > 1)
+                            <div x-cloak role="group" aria-label="{{ __('site.home.search_tabs') }}" class="-mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+                                @foreach (['all' => __('site.catalog.all')] + $latestPills->all() as $key => $pillLabel)
+                                    <button type="button" @click="pick = @js($key)" :aria-pressed="pick === @js($key)"
+                                            class="inline-flex min-h-11 shrink-0 items-center rounded-full border border-charcoal-950/15 px-4 text-[0.8125rem] font-medium transition-colors hover:border-charcoal-950 aria-pressed:border-charcoal-950 aria-pressed:bg-charcoal-950 aria-pressed:text-offwhite">
+                                        {{ $pillLabel }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                    <a href="{{ $pillUrls['all'] }}" :href="@js($pillUrls)[pick] ?? @js($pillUrls['all'])"
+                       class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold-700 hover:text-gold-800">
+                        {{ __('site.home.see_all') }}
+                        <x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
+                    </a>
                 </div>
                 <ul class="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                     @foreach ($latest as $listing)
-                        <li x-show="pick === 'all' || pick === @js($categoryKey($listing))" class="w-[82%] shrink-0 snap-start sm:w-auto">
+                        <li x-show="pick === 'all' || pick === @js($categoryKey($listing))" class="w-[88%] shrink-0 snap-start sm:w-auto">
                             <x-listing-card :listing="$listing" />
                         </li>
                     @endforeach
@@ -328,50 +344,7 @@
         </div>
     @endif
 
-    {{-- 5. Wilayah: baris utilitas yang rapat (judul kiri, chip kabupaten kanan) di pita putih. --}}
-    @if ($regions->isNotEmpty())
-        <section aria-labelledby="wilayah" class="surface-white border-t border-charcoal-950/10">
-            <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
-                <div>
-                    <h2 id="wilayah" class="heading text-4xl">{{ __('site.home.regions_title') }}</h2>
-                </div>
-                <ul class="flex flex-wrap gap-3">
-                    @foreach ($regions as $region)
-                        <li>
-                            <a href="{{ localized_route('properties.index', ['kabupaten' => $region['regency']->slug()]) }}"
-                               class="group flex min-h-12 items-center gap-3 rounded-sm px-4 py-2 ring-1 ring-charcoal-950/15 transition duration-300 hover:ring-charcoal-950">
-                                <span class="font-semibold">{{ $region['regency']->getLabel() }}</span>
-                                <span class="text-sm tabular-nums text-muted">{{ __('site.home.regions_count', ['count' => $region['total']]) }}</span>
-                                <x-heroicon-o-arrow-up-right class="size-4 shrink-0 text-gold-700 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-    @endif
-
-    {{-- 6. Cara membeli/menyewa: judul di kiri, tiga langkah berurutan di kanan (angka serif emas). --}}
-    <section aria-labelledby="cara">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:px-8 lg:py-28">
-            <div class="lg:sticky lg:top-28 lg:self-start">
-                <h2 id="cara" class="heading text-4xl sm:text-5xl">{{ __('site.home.steps_title') }}</h2>
-                <p class="mt-4 max-w-md text-mist">{{ __('site.home.steps_text') }}</p>
-            </div>
-            <ol class="divide-y divide-white/10 border-y border-white/10">
-                @foreach ($steps as $i => [$title, $text])
-                    <li class="flex gap-6 py-7 sm:gap-8">
-                        <span class="w-12 shrink-0 font-display lining-nums text-5xl leading-none font-medium text-gold-500 tabular-nums" aria-hidden="true">{{ $i + 1 }}</span>
-                        <div>
-                            <h3 class="text-lg font-semibold"><span class="sr-only">{{ __('site.home.step', ['number' => $i + 1]) }}: </span>{{ $title }}</h3>
-                            <p class="mt-2 max-w-md text-mist">{{ $text }}</p>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        </div>
-    </section>
-
+    {{-- Wilayah pindah ke kolom footer, langkah membeli digabung ke bagian penutup (redesign Figma). --}}
     {{-- 7. Penutup (redesign Figma "Tanya langsung ke pemiliknya"): foto kiri, judul + daftar kontak WhatsApp kanan. --}}
     <section aria-labelledby="cta" class="border-t border-white/10">
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1fr] lg:gap-24 lg:px-8 lg:py-28">
@@ -388,23 +361,32 @@
                         <li>
                             <a href="{{ $link['url'] }}" target="_blank" rel="noopener nofollow"
                                class="group flex min-h-18 items-center gap-4 rounded-sm bg-charcoal-900/60 px-5 py-3 ring-1 ring-white/12 transition-colors hover:ring-gold-500/70">
-                                <span class="flex size-11 shrink-0 items-center justify-center rounded-full ring-1 ring-gold-500/60 text-gold-200">
-                                    <x-icon.whatsapp class="size-5" />
+                                <span class="flex size-11 shrink-0 items-center justify-center rounded-full font-semibold text-gold-200 ring-1 ring-gold-500/60" aria-hidden="true">
+                                    {{ mb_strtoupper(mb_substr($link['label'] ?: 'W', 0, 1)) }}
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-semibold">{{ $link['label'] ?: 'WhatsApp' }}</span>
                                     <span class="block text-sm tabular-nums text-mist">{{ $link['masked'] }}</span>
                                 </span>
-                                <span class="hidden text-sm font-semibold text-gold-200 sm:inline">{{ __('site.whatsapp.tell_us') }}</span>
-                                <x-heroicon-o-arrow-up-right class="size-5 shrink-0 text-gold-200 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                                <span class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-sm px-4 text-sm font-semibold text-gold-200 ring-1 ring-gold-500/50 transition-colors group-hover:bg-gold-500/10">
+                                    <x-icon.whatsapp class="size-4" />
+                                    {{ __('site.whatsapp.chat') }}
+                                </span>
                             </a>
                         </li>
                     @endforeach
                 </ul>
-                <a href="#kategori" class="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-200 hover:text-gold-100">
-                    {{ __('site.home.pick_category') }}
-                    <x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
-                </a>
+
+                {{-- Tiga langkah membeli/menyewa, ringkas dalam satu baris (redesign Figma). --}}
+                <h3 class="sr-only">{{ __('site.home.steps_title') }}</h3>
+                <ol class="mt-8 grid gap-3 border-t border-white/10 pt-6 sm:flex sm:flex-wrap sm:gap-x-8">
+                    @foreach ($steps as $i => [$stepTitle])
+                        <li class="flex items-center gap-3 text-sm text-offwhite">
+                            <span class="font-display text-3xl leading-none font-medium text-gold-500 lining-nums" aria-hidden="true">{{ $i + 1 }}</span>
+                            <span><span class="sr-only">{{ __('site.home.step', ['number' => $i + 1]) }}: </span>{{ $stepTitle }}</span>
+                        </li>
+                    @endforeach
+                </ol>
             </div>
         </div>
     </section>

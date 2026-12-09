@@ -51,6 +51,7 @@ class AssetResource extends Resource
             ->group(static::getNavigationGroup())
             ->icon($category->getIcon())
             ->sort(2 + $i)
+            ->badge(fn () => (string) Asset::where('category', $category)->count())
             ->url(static::getUrl('index', ['tab' => $category->value]))
             ->isActiveWhen(fn () => request()->routeIs(static::getRouteBaseName().'.*') && static::activeCategory() === $category)
         )->all();
