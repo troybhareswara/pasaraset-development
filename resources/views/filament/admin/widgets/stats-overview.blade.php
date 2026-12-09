@@ -4,7 +4,7 @@
         <article class="pa-stat pa-stat-dark">
             <p class="pa-stat-label">Listing tersedia</p>
             <p class="pa-stat-value">{{ $available['value'] }}</p>
-            <p class="pa-stat-note">{{ $available['note'] }}</p>
+            <p class="pa-stat-note" title="{{ $available['note'] }}">{{ $available['note'] }}</p>
 
             {{-- HP: bilah komposisi properti vs aset lain. --}}
             @php
@@ -23,13 +23,13 @@
         <article class="pa-stat">
             <p class="pa-stat-label"><i class="pa-dot pa-dot-gold-dark"></i>Booking</p>
             <p class="pa-stat-value">{{ $reserved['value'] }}</p>
-            <p class="pa-stat-note">{{ $reserved['note'] }}</p>
+            <p class="pa-stat-note" title="{{ $reserved['note'] }}">{{ $reserved['note'] }}</p>
         </article>
 
         <article class="pa-stat">
             <p class="pa-stat-label"><i class="pa-dot pa-dot-mist"></i>Terjual / Tersewa</p>
             <p class="pa-stat-value">{{ $closed['value'] }}</p>
-            <p class="pa-stat-note">{{ $closed['note'] }}</p>
+            <p class="pa-stat-note" title="{{ $closed['note'] }}">{{ $closed['note'] }}</p>
         </article>
 
         <article class="pa-stat">
@@ -38,7 +38,7 @@
                 Total dilihat
             </p>
             <p class="pa-stat-value">{{ $views['value'] }}</p>
-            <p class="pa-stat-note">{{ $views['note'] }}</p>
+            <p class="pa-stat-note" title="{{ $views['note'] }}">{{ $views['note'] }}</p>
         </article>
 
         <article class="pa-stat">
@@ -47,7 +47,7 @@
                 Klik WhatsApp
             </p>
             <p class="pa-stat-value">{{ $clicks['value'] }}</p>
-            <p class="pa-stat-note">{{ $clicks['note'] }}</p>
+            <p class="pa-stat-note" title="{{ $clicks['note'] }}">{{ $clicks['note'] }}</p>
         </article>
     </div>
 </x-filament-widgets::widget>

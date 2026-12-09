@@ -26,6 +26,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
@@ -273,7 +274,8 @@ class AssetForm
         return Section::make(fn (Get $get) => self::heading($get, 'utama', 'Informasi utama'))
             ->id('pa-sec-utama')
             ->afterHeader([FormLayout::note('Wajib', required: true)])
-            ->columns(2)
+            // Tiga pilihan kondisi (aset lainnya) butuh satu baris penuh; Baru/Bekas (kendaraan) muat berdampingan dengan Merek.
+            ->columns(fn (Get $get) => ['lg' => count(AssetCondition::forCategory(self::category($get) ?? AssetCategory::Other)) > 2 ? 1 : 2])
             ->schema([
                 TextInput::make('title')
                     ->label('Judul')
@@ -300,7 +302,7 @@ class AssetForm
                     ->maxLength(180)
                     ->alphaDash()
                     ->unique(ignoreRecord: true)
-                    ->prefix(fn (Get $get) => parse_url((string) config('app.url'), PHP_URL_HOST).'/'.(self::category($get)?->slug() ?? 'aset').'/')
+                    ->prefix(fn (Get $get) => new HtmlString('<span class="pa-url-host">'.e(parse_url((string) config('app.url'), PHP_URL_HOST)).'</span>/'.e(self::category($get)?->slug() ?? 'aset').'/'))
                     ->helperText('Hindari mengubah alamat setelah listing dibagikan, agar link lama tetap berfungsi.')
                     ->columnSpanFull(),
                 TextInput::make('subcategory')
@@ -499,12 +501,18 @@ class AssetForm
                     ->minValue(1)
                     ->maxValue(20)
                     ->suffix(FormLayout::stepper()),
-                Group::make([
-                    Checkbox::make('official_service')->label('Servis rutin di bengkel resmi'),
-                    Checkbox::make('has_service_book')->label('Buku servis tersedia'),
-                ])
+                // Fieldset + legend: chip punya judul sejajar label "Pemilik ke-", dan pembaca layar membacanya sebagai satu grup.
+                Fieldset::make('Riwayat servis')
+                    ->contained(false)
+                    ->columns(1)
                     ->columnSpan(['default' => 2, 'lg' => 2])
-                    ->extraAttributes(['class' => 'pa-chips pa-chips-group pa-chips-inline']),
+                    ->extraAttributes(['class' => 'pa-fieldset-plain'])
+                    ->schema([
+                        Group::make([
+                            Checkbox::make('official_service')->label('Servis rutin di bengkel resmi'),
+                            Checkbox::make('has_service_book')->label('Buku servis tersedia'),
+                        ])->extraAttributes(['class' => 'pa-chips pa-chips-group']),
+                    ]),
                 Textarea::make('condition_notes')
                     ->label('Catatan kondisi')
                     ->placeholder('mis. Lecet halus di bumper belakang, ban baru diganti.')

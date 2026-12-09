@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
+use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Assets\Pages\ListAssets;
@@ -59,6 +60,8 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             // Reset password hanya aktif bila SMTP sudah dikonfigurasi di .env (§7.1).
             ->passwordReset(config('mail.default') === 'smtp' ? RequestPasswordReset::class : null)
+            // Akun saya: ganti nama tampilan, email, dan kata sandi di dalam layout admin (bukan halaman polos).
+            ->profile(EditProfile::class, isSimple: false)
             // Branding dibaca dari Pengaturan Situs (closure → dievaluasi saat request, bukan saat boot).
             ->brandName(fn () => Settings::get('site_name'))
             // Redesign Figma: panel terang saja (konten #F2F2F2) dengan sidebar & topbar HP gelap. Logo ditaruh di latar gelap,

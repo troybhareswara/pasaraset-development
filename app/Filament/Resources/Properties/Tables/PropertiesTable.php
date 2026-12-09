@@ -103,7 +103,7 @@ class PropertiesTable
                 SelectFilter::make('property_type')->label('Jenis')->options(PropertyType::class),
                 SelectFilter::make('status')->options(PropertyStatus::class),
                 SelectFilter::make('regency')->label('Kabupaten')->options(BaliRegency::class),
-                TernaryFilter::make('is_featured')->label('Unggulan'),
+                TernaryFilter::make('is_featured')->label('Unggulan')->placeholder('Semua'),
                 Filter::make('no_english')
                     ->label('Belum ada versi English')
                     ->query(fn ($query) => $query->where(fn ($q) => $q->whereNull('title_en')->orWhere('title_en', '')->orWhereNull('description_en')->orWhere('description_en', ''))),

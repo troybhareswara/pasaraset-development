@@ -28,12 +28,20 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 
-    /** Hanya admin tunggal (ADMIN_EMAIL di .env) yang boleh masuk panel. */
+    /**
+     * Hanya akun admin yang boleh masuk panel. Penandanya kolom is_admin, bukan email, supaya admin bisa
+     * mengganti email di halaman Akun saya. Email = ADMIN_EMAIL tetap diterima untuk database yang belum dimigrasi.
+     */
     public function canAccessPanel(Panel $panel): bool
     {
+        if ($this->is_admin) {
+            return true;
+        }
+
         $adminEmail = config('app.admin.email');
 
         return filled($adminEmail) && strcasecmp($this->email, $adminEmail) === 0;

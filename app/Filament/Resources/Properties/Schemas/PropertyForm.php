@@ -33,6 +33,7 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\RawJs;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class PropertyForm
@@ -190,7 +191,7 @@ class PropertyForm
                     ->maxLength(180)
                     ->alphaDash()
                     ->unique(ignoreRecord: true)
-                    ->prefix(parse_url((string) config('app.url'), PHP_URL_HOST).'/properti/')
+                    ->prefix(new HtmlString('<span class="pa-url-host">'.e(parse_url((string) config('app.url'), PHP_URL_HOST)).'</span>/properti/'))
                     ->helperText('Hindari mengubah alamat setelah listing dibagikan, agar link lama tetap berfungsi.')
                     ->columnSpanFull(),
                 ToggleButtons::make('listing_type')

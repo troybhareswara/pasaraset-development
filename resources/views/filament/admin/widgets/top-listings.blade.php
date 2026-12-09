@@ -55,7 +55,7 @@
                                             <span class="pa-thumb pa-thumb-empty" aria-hidden="true"></span>
                                         @endif
                                         <span class="pa-listing-text">
-                                            <span class="pa-listing-title">{{ $row['title'] }}</span>
+                                            <span class="pa-listing-title" title="{{ $row['title'] }}">{{ $row['title'] }}</span>
                                             <span class="pa-listing-meta">{{ $row['meta'] }}</span>
                                         </span>
                                     </a>

@@ -125,7 +125,7 @@ class AssetsTable
                     ->options(fn ($livewire) => collect(AssetCondition::forCategory(AssetCategory::tryFrom((string) ($livewire->activeTab ?? '')) ?? AssetCategory::Car))
                         ->mapWithKeys(fn (AssetCondition $c) => [$c->value => $c->getLabel()])->all()),
                 SelectFilter::make('regency')->label('Kabupaten')->options(BaliRegency::class),
-                TernaryFilter::make('is_featured')->label('Unggulan'),
+                TernaryFilter::make('is_featured')->label('Unggulan')->placeholder('Semua'),
                 Filter::make('no_english')
                     ->label('Belum ada versi English')
                     ->query(fn ($query) => $query->where(fn ($q) => $q->whereNull('title_en')->orWhere('title_en', '')->orWhereNull('description_en')->orWhere('description_en', ''))),

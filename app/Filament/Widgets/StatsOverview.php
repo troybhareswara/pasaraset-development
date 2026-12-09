@@ -91,7 +91,7 @@ class StatsOverview extends Widget
             : $counts->map(fn (int $total, string $label) => $total.' '.$label)->implode(' · ');
     }
 
-    /** Satu booking: sebut listing-nya ("Rumah 3 kamar…, PA-0012"); lebih dari satu: rinciannya. */
+    /** Satu booking: sebut listing-nya, kode dulu agar tetap terlihat saat teks dipotong ("PA-0012 · Rumah 3 kamar…"); lebih dari satu: rinciannya. */
     private function reservedNote(Collection $counts): string
     {
         if ($counts->sum() !== 1) {
@@ -101,6 +101,6 @@ class StatsOverview extends Widget
         $listing = Property::where('status', PropertyStatus::Reserved)->first()
             ?? Asset::where('status', PropertyStatus::Reserved)->first();
 
-        return Str::limit($listing->title, 22).', '.$listing->code;
+        return $listing->code.' · '.$listing->title;
     }
 }

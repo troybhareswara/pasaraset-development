@@ -929,7 +929,8 @@
     min-height: 100dvh;
 }
 
-@media (min-width: 64rem) {
+/* Mulai 56rem (bukan 64rem): di laptop/tablet 1024px yang punya scrollbar, lebar layoutnya sedikit di bawah 1024px. */
+@media (min-width: 56rem) {
     .pa-login {
         grid-template-columns: 1fr 1fr;
     }
@@ -947,9 +948,10 @@
     background-position: center;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 56rem) {
     .pa-login-aside {
         display: flex;
+        padding: clamp(2rem, 4vw, 3.5rem);
     }
 }
 
@@ -994,8 +996,8 @@
     margin-top: 1.25rem;
     max-width: 32.5rem;
     font-family: var(--pa-font-display);
-    font-size: 3.25rem;
-    line-height: 3.5rem;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.08;
     font-weight: 500;
     color: var(--pa-canvas);
 }
@@ -2081,7 +2083,7 @@
     font-size: 0.8125rem;
 }
 
-/* Unggah foto: zona seret bergaris emas, label "Sampul" di foto pertama. */
+/* Unggah foto: zona seret bergaris emas. */
 .pa-gallery .filepond--root {
     margin-bottom: 0;
 }
@@ -2096,21 +2098,6 @@
     color: var(--pa-ink);
     font-size: 0.875rem;
     font-weight: 600;
-}
-
-.pa-gallery .filepond--item:first-child::after {
-    content: 'Sampul';
-    position: absolute;
-    z-index: 5;
-    top: 0.375rem;
-    left: 0.375rem;
-    padding: 0.125rem 0.375rem;
-    border-radius: var(--pa-radius);
-    background: var(--pa-gold-light);
-    font-size: 0.625rem;
-    font-weight: 600;
-    color: var(--pa-ink);
-    pointer-events: none;
 }
 
 .filepond--item-panel {
@@ -2302,8 +2289,15 @@
     row-gap: 1.25rem;
 }
 
-/* Unggah logo/favicon: kotak setinggi 96 px. */
-.pa-settings .filepond--root {
+/* Unggah logo/favicon: kotak setinggi 96 px. Tingginya diatur di label, bukan di .filepond--root:
+   FilePond menggambar panel bergaris setinggi label, jadi min-height di root menyisakan pita putih di bawah panel.
+   Bingkai putih + ring bawaan Filament dilepas karena panel bergaris sudah menjadi bingkainya. */
+.pa-settings .fi-fo-file-upload .filepond--root {
+    background: transparent;
+    box-shadow: none;
+}
+
+.pa-settings .filepond--drop-label {
     min-height: 6rem;
 }
 
@@ -2319,8 +2313,21 @@
     background: var(--pa-ink);
 }
 
-.pa-upload-dark .filepond--drop-label {
-    color: var(--pa-mist);
+/* Filament memberi warna label FilePond abu-abu dengan !important di @layer components. !important di dalam layer
+   mengalahkan !important di luar layer, jadi penimpanya harus di layer yang sama dengan selektor lebih spesifik. */
+@layer components {
+    .pa-upload-dark .fi-fo-file-upload .filepond--drop-label,
+    .pa-upload-dark .fi-fo-file-upload .filepond--drop-label label {
+        color: var(--pa-mist) !important;
+    }
+}
+
+.pa-upload-dark .filepond--label-action {
+    color: var(--pa-gold);
+}
+
+.pa-upload-dark .filepond--label-action:hover {
+    color: var(--pa-gold-light);
 }
 
 /* Kontak WhatsApp: baris abu-abu bernomor. */
@@ -2801,4 +2808,358 @@
     .fi-ta-ctn .fi-pagination-records-per-page-select-ctn {
         display: none;
     }
+}
+
+/* ───────────────────────── Perbaikan hasil review admin (2026-12-09) ───────────────────────── */
+
+/*
+ * 1–2. Kolom yang menempel (kolom kanan form, menu Pengaturan Situs).
+ * Flex Filament membungkus tiap kolom dengan div tanpa kelas. Dengan align-items: flex-start, pembungkus itu
+ * setinggi isinya sendiri, jadi position: sticky tidak punya ruang untuk bergerak. Pembungkus dibuat setinggi baris.
+ */
+@media (min-width: 64rem) {
+    .pa-form-layout > :has(> .pa-form-aside),
+    .pa-settings > :has(> .pa-settings-nav) {
+        align-self: stretch;
+    }
+
+    /* Kolom kanan tidak boleh lebih tinggi dari layar: kartu Publikasi (tombol Simpan) selalu terlihat utuh,
+       panel "Bagian formulir" yang menggulir sendiri bila layar pendek. */
+    .pa-form-aside {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - var(--topbar-height) - 3rem);
+    }
+
+    .pa-form-aside > .fi-grid {
+        display: flex !important;
+        min-height: 0;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .pa-form-aside > .fi-grid > .fi-grid-col {
+        flex: none;
+    }
+
+    .pa-form-aside > .fi-grid > .fi-grid-col:last-child {
+        min-height: 0;
+        flex: 0 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: var(--pa-radius);
+        scrollbar-width: thin;
+        scrollbar-color: rgb(200 161 73 / 0.5) transparent;
+    }
+}
+
+/* 2. Bar simpan Pengaturan Situs diam di akhir form (tidak ikut menggulir), sesuai permintaan klien. */
+.pa-savebar {
+    position: static;
+}
+
+/* 3. HP & tablet: tombol simpan form listing menempel di atas navigasi bawah, jadi tidak perlu menggulir ke akhir form. */
+@media (max-width: 63.98rem) {
+    .pa-publication-actions {
+        position: fixed;
+        inset-inline: 0;
+        top: auto;
+        bottom: calc(4.375rem + env(safe-area-inset-bottom));
+        /* .fi-sc-actions bawaan Filament setinggi 100%: di posisi fixed itu berarti setinggi layar. */
+        height: auto !important;
+        z-index: 25;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--pa-line-soft);
+        background: #fff;
+        box-shadow: 0 -12px 24px -18px rgb(17 13 3 / 0.45);
+    }
+
+    .pa-publication-actions .fi-ac {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0;
+    }
+
+    .pa-publication-actions .fi-btn {
+        width: auto;
+        min-width: 0;
+        flex: 1 1 0;
+        padding-inline: 0.75rem;
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    .pa-publication-actions .fi-link {
+        flex: none;
+        align-self: center;
+        margin: 0;
+        padding-inline: 0.5rem;
+    }
+
+    body:has(.pa-publication-actions) .fi-main-ctn {
+        padding-bottom: 10.5rem;
+    }
+
+    /* 7. Menu samping terbuka: navigasi bawah dan bar simpan disembunyikan agar kartu pengguna (tombol Keluar) terlihat. */
+    body:has(.fi-main-sidebar.fi-sidebar-open) .pa-bottom-nav,
+    body:has(.fi-main-sidebar.fi-sidebar-open) .pa-publication-actions {
+        visibility: hidden;
+    }
+}
+
+/* 5. Toolbar tabel tetap satu baris di desktop lebar, juga saat tombol "Tindakan" muncul karena ada baris dicentang:
+   kolom cari dan filter cepat menyusut (teks filter terpotong rapi) alih-alih turun ke baris kedua. */
+@media (min-width: 80rem) {
+    .fi-ta-header-toolbar > div:last-of-type {
+        flex-wrap: nowrap;
+    }
+
+    .fi-ta-search-field {
+        width: auto;
+        min-width: 10rem;
+        max-width: 20rem;
+        flex: 1 1 20rem;
+    }
+
+    .pa-quick-filters {
+        min-width: 0;
+        flex: 0 1 auto;
+        flex-wrap: nowrap;
+    }
+
+    .pa-quick-filter {
+        min-width: 7.5rem;
+        flex: 0 1 auto;
+    }
+
+    .pa-quick-select {
+        width: 100%;
+        min-width: 0;
+        max-width: 13rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Tombol "Filter lain", atur kolom, dan "Tindakan" tidak ikut menyusut (teksnya tidak boleh turun baris). */
+    .fi-ta-header-toolbar .fi-ta-filters-dropdown,
+    .fi-ta-header-toolbar .fi-ta-col-manager-dropdown,
+    .fi-ta-header-toolbar > .fi-ta-actions {
+        flex: none;
+    }
+
+    .fi-ta-header-toolbar .fi-btn {
+        white-space: nowrap;
+    }
+}
+
+/* ───────────────────────── Perbaikan hasil review admin, tahap 2 (2026-12-09) ───────────────────────── */
+
+/* 9. Judul listing di "Paling banyak dilihat": dua baris (bukan satu baris terpotong), judul lengkap di tooltip. */
+.pa-listing-title {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* 10. Email di kartu pengguna sidebar: muat penuh untuk alamat biasa, yang sangat panjang tetap dipotong rapi (tooltip). */
+.pa-sidebar-user {
+    gap: 0.625rem;
+}
+
+.pa-sidebar-user-email {
+    font-size: 0.6875rem;
+}
+
+/* 11. Nilai pilihan (select Filament) selalu satu baris, terpotong rapi bila kotaknya sempit. */
+.fi-select-input-value-ctn {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.fi-select-input-value-label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 39.98rem) {
+    /* Di grid dua kolom HP (Spesifikasi), pilihan mendapat satu baris penuh agar teks dan tombol × tidak berdempetan. */
+    .fi-section-content.fi-grid > .fi-grid-col:has(> .fi-sc-component > .fi-fo-select-wrp) {
+        grid-column: 1 / -1 !important;
+    }
+
+    /* Awalan Alamat URL: domain disembunyikan di HP, cukup "/properti/". */
+    .pa-url-host {
+        display: none;
+    }
+}
+
+/* 13. Kontak WhatsApp di layar sempit (repeater bertumpuk): satu kartu ringkas per kontak.
+       Kolom: nomor urut | nama dan nomor WA | hapus dan urutkan. */
+@container (width < 36rem) {
+    .pa-wa-contacts.fi-fo-table-repeater > table > tbody > tr {
+        display: grid;
+        grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.75rem;
+        border: 0 !important;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater > table > tbody > tr + tr {
+        margin-top: 0.75rem;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater > table > tbody > tr::before {
+        content: counter(wa);
+        display: grid;
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: 2.25rem;
+        height: 2.25rem;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--pa-ink);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--pa-gold-light);
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td {
+        min-width: 0;
+        padding: 0 !important;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td:first-child {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: center;
+        padding-inline-start: 0 !important;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td:first-child::before {
+        content: none;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td:last-child {
+        width: auto;
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: center;
+        padding-inline-end: 0 !important;
+    }
+
+    .pa-wa-contacts.fi-fo-table-repeater tbody td .fi-fo-table-repeater-actions {
+        justify-content: center;
+    }
+
+    /* Tombol hapus & urutkan cukup besar untuk jari. */
+    .pa-wa-contacts.fi-fo-table-repeater tbody td .fi-icon-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+/* ───────────── Kondisi & riwayat (2026-12-10) ───────────── */
+
+/* Fieldset tanpa bingkai: legend tampil seperti label field biasa (float membuat legend ikut alur blok). */
+.pa-fieldset-plain.fi-fieldset {
+    min-width: 0;
+    padding-top: 0;
+}
+
+.pa-fieldset-plain.fi-fieldset > legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.1875rem;
+    color: var(--pa-ink);
+}
+
+.pa-fieldset-plain.fi-fieldset > legend + * {
+    clear: both;
+}
+
+/* Chip sejajar tengah dengan kotak input di sebelahnya. */
+.pa-fieldset-plain .pa-chips-group {
+    min-height: var(--pa-input-h, 2.75rem);
+    align-items: center;
+}
+
+/* Input angka dengan tombol −/+ sendiri: panah bawaan browser disembunyikan supaya tidak dobel. */
+.fi-input-wrp:has(.pa-stepper) input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.fi-input-wrp:has(.pa-stepper) input[type='number']::-webkit-inner-spin-button,
+.fi-input-wrp:has(.pa-stepper) input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Segmen kondisi: label tidak pernah terpotong ke dua baris. Kolom selebar label terpanjang bila ruang sempit
+   ("Bekas seperti baru" di HP), selebihnya dibagi rata. */
+.pa-segmented .fi-btn-group {
+    grid-auto-columns: minmax(max-content, 1fr);
+}
+
+.pa-segmented .fi-btn-group .fi-btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 39.98rem) {
+    .pa-segmented .fi-btn-group .fi-btn {
+        padding-inline: 0.625rem;
+        font-size: 0.8125rem;
+    }
+}
+
+/* ───────────── Akun saya (2026-12-10) ───────────── */
+
+/* Kartu nama di bawah sidebar menjadi tautan ke Akun saya; tombol keluar tetap terpisah di kanan. */
+.pa-sidebar-user-link {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.625rem;
+    margin: -0.375rem 0 -0.375rem -0.375rem;
+    padding: 0.375rem;
+    border-radius: var(--pa-radius);
+    transition: background-color 120ms ease;
+}
+
+.pa-sidebar-user-link:hover {
+    background: rgb(242 242 242 / 0.06);
+}
+
+.pa-sidebar-user-link:hover .pa-sidebar-user-name {
+    color: var(--pa-gold-light);
+}
+
+.pa-sidebar-user-link:focus-visible {
+    outline: 2px solid var(--pa-gold);
+    outline-offset: 2px;
 }
