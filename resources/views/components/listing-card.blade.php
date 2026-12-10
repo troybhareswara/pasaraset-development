@@ -19,7 +19,7 @@
 {{-- Kartu untuk semua listing (App\Contracts\Listing: properti & aset). Seluruh card satu link (§6.4).
      Redesign Figma: kartu putih di permukaan terang, chip di atas foto, harga tebal, ringkasan spesifikasi di bawah garis. --}}
 <a href="{{ $listing->url() }}"
-   class="group relative flex h-full flex-col overflow-hidden rounded-sm bg-white text-charcoal-950 ring-1 ring-charcoal-950/10 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-12px] hover:shadow-charcoal-950/20 motion-reduce:hover:translate-y-0">
+   class="group relative flex h-full flex-col overflow-hidden rounded-sm bg-white text-charcoal-950 ring-1 ring-charcoal-950/10 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:ring-gold-500/45 hover:shadow-[0_18px_40px_-12px] hover:shadow-charcoal-950/20 motion-reduce:hover:translate-y-0">
     <div class="relative aspect-[4/3] overflow-hidden bg-charcoal-900">
         @if ($cover)
             <img src="{{ $cover->getUrl('thumb') }}"
@@ -62,7 +62,7 @@
             <x-heroicon-o-map-pin class="size-4 shrink-0" aria-hidden="true" />
             {{ $listing->location() }}
         </p>
-        <{{ $heading }} class="mt-1.5 line-clamp-2 text-[1.0625rem] leading-6 font-semibold text-pretty">{{ $listing->displayTitle() }}</{{ $heading }}>
+        <{{ $heading }} class="mt-1.5 line-clamp-2 text-[1.0625rem] leading-6 font-semibold text-pretty transition-colors duration-300 group-hover:text-gold-800">{{ $listing->displayTitle() }}</{{ $heading }}>
         <p class="mt-2 mb-4 flex flex-wrap items-baseline gap-x-2">
             <span class="text-xl font-semibold tabular-nums">
                 {{ $priceMain }}

@@ -84,11 +84,11 @@
 
         {{-- Desktop: 1 tile besar + grid 4 kecil. Dengan video: satu grid per tab (Semua, Foto, Video). --}}
         @if ($videoItem)
-            <x-gallery.mosaic x-show="filter === 'all'" :tiles="$items" :photo-total="$photoTotal" />
+            <x-gallery.mosaic x-show="filter === 'all'" x-transition:enter="transition-opacity duration-300 ease-out-quint" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" :tiles="$items" :photo-total="$photoTotal" />
             @if ($photoTotal > 0)
-                <x-gallery.mosaic x-show="filter === 'photo'" x-cloak :tiles="$photos" :photo-total="$photoTotal" />
+                <x-gallery.mosaic x-show="filter === 'photo'" x-cloak x-transition:enter="transition-opacity duration-300 ease-out-quint" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" :tiles="$photos" :photo-total="$photoTotal" />
             @endif
-            <x-gallery.mosaic x-show="filter === 'video'" x-cloak :tiles="[$videoItem]" :photo-total="$photoTotal" />
+            <x-gallery.mosaic x-show="filter === 'video'" x-cloak x-transition:enter="transition-opacity duration-300 ease-out-quint" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" :tiles="[$videoItem]" :photo-total="$photoTotal" />
         @else
             <x-gallery.mosaic :tiles="$photos" :photo-total="$photoTotal" />
         @endif
@@ -96,7 +96,7 @@
         {{-- Lightbox: <dialog> native (fokus terkunci, Esc menutup) --}}
         <dialog x-ref="dialog" @close="onClose()" aria-label="{{ __('site.gallery.dialog', ['title' => $title]) }}"
                 @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()"
-                class="m-0 h-dvh max-h-none w-screen max-w-none bg-stone-950 p-0 text-white backdrop:bg-stone-950">
+                class="pa-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-stone-950 p-0 text-white backdrop:bg-stone-950">
             <div class="flex h-full flex-col">
                 <div class="flex items-center justify-between px-4 py-2">
                     <p class="text-sm font-medium tabular-nums" aria-live="polite">
@@ -121,11 +121,11 @@
                     </template>
 
                     <button type="button" x-show="visible.length > 1" @click="prev()" aria-label="{{ __('site.gallery.previous') }}"
-                            class="absolute left-2 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:left-4">
+                            class="absolute left-2 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition-colors duration-200 hover:bg-white/20 sm:left-4">
                         <x-heroicon-o-chevron-left class="size-6" aria-hidden="true" />
                     </button>
                     <button type="button" x-show="visible.length > 1" @click="next()" aria-label="{{ __('site.gallery.next') }}"
-                            class="absolute right-2 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:right-4">
+                            class="absolute right-2 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition-colors duration-200 hover:bg-white/20 sm:right-4">
                         <x-heroicon-o-chevron-right class="size-6" aria-hidden="true" />
                     </button>
                 </div>

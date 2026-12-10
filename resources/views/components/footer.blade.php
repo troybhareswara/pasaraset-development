@@ -38,12 +38,12 @@
         <nav aria-label="{{ __('site.nav.footer') }}">
             <h2 class="text-base font-semibold text-offwhite">{{ __('site.footer.explore') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
-                <li><a href="{{ localized_route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_sale') }}</a></li>
-                <li><a href="{{ localized_route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.properties_rent') }}</a></li>
+                <li><a href="{{ localized_route('properties.index', ['tipe' => 'jual']) }}" class="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-gold-200">{{ __('site.footer.properties_sale') }}</a></li>
+                <li><a href="{{ localized_route('properties.index', ['tipe' => 'sewa']) }}" class="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-gold-200">{{ __('site.footer.properties_rent') }}</a></li>
                 @foreach (\App\Enums\AssetCategory::cases() as $category)
-                    <li><a href="{{ localized_route('assets.index', $category->slug()) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ $category->getLabel() }}</a></li>
+                    <li><a href="{{ localized_route('assets.index', $category->slug()) }}" class="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-gold-200">{{ $category->getLabel() }}</a></li>
                 @endforeach
-                <li><a href="{{ localized_route('about') }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ __('site.footer.about') }}</a></li>
+                <li><a href="{{ localized_route('about') }}" class="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-gold-200">{{ __('site.footer.about') }}</a></li>
             </ul>
         </nav>
 
@@ -52,7 +52,7 @@
             <h2 class="text-base font-semibold text-offwhite">{{ __('site.footer.regions') }}</h2>
             <ul class="mt-4 space-y-1 text-sm">
                 @foreach ($regions as $regency)
-                    <li><a href="{{ localized_route('properties.index', ['kabupaten' => $regency->slug()]) }}" class="inline-flex min-h-11 items-center hover:text-gold-200">{{ $regency->getLabel() }}</a></li>
+                    <li><a href="{{ localized_route('properties.index', ['kabupaten' => $regency->slug()]) }}" class="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-gold-200">{{ $regency->getLabel() }}</a></li>
                 @endforeach
             </ul>
         </div>
@@ -64,7 +64,7 @@
             <ul class="mt-4 space-y-1 text-sm">
                 @foreach ($whatsapp as $i => $contact)
                     <li>
-                        <a href="{{ WhatsApp::chat(null, $i) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
+                        <a href="{{ WhatsApp::chat(null, $i) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 transition-colors duration-200 hover:text-gold-200">
                             <x-icon.whatsapp class="size-5 shrink-0 text-gold-200" />
                             {{ $contact['label'] ?: 'WhatsApp' }} +{{ $contact['number'] }}
                         </a>
@@ -72,14 +72,14 @@
                 @endforeach
                 @if ($phone = Settings::get('phone'))
                     <li>
-                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
+                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-11 items-center gap-2 transition-colors duration-200 hover:text-gold-200">
                             <x-heroicon-o-phone class="size-5 shrink-0" aria-hidden="true" /> {{ $phone }}
                         </a>
                     </li>
                 @endif
                 @if ($email = Settings::get('email'))
                     <li>
-                        <a href="mailto:{{ $email }}" class="inline-flex min-h-11 items-center gap-2 break-all hover:text-gold-200">
+                        <a href="mailto:{{ $email }}" class="inline-flex min-h-11 items-center gap-2 break-all transition-colors duration-200 hover:text-gold-200">
                             <x-heroicon-o-envelope class="size-5 shrink-0" aria-hidden="true" /> {{ $email }}
                         </a>
                     </li>

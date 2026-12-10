@@ -21,12 +21,12 @@
     {{-- Redesign Figma: kepala gelap, isi di permukaan terang, kartu kontak tinta. --}}
     <section class="bg-charcoal-950">
         <div class="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 lg:px-8 lg:pt-16 lg:pb-20">
-            <h1 class="heading max-w-3xl text-5xl leading-[1.05] sm:text-6xl">{{ __('site.about.title', ['name' => Settings::get('site_name')]) }}</h1>
+            <h1 class="heading max-w-3xl animate-rise-fast text-5xl leading-[1.05] sm:text-6xl">{{ __('site.about.title', ['name' => Settings::get('site_name')]) }}</h1>
         </div>
     </section>
     <div class="surface-light">
     <div class="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:gap-20 lg:px-8 lg:py-20">
-        <div class="lg:col-span-2">
+        <div class="animate-rise-fast [animation-delay:80ms] lg:col-span-2">
             {{-- Teks biasa (di-escape); paragraf dari baris kosong. --}}
             <div class="max-w-prose space-y-5 text-lg/relaxed text-charcoal-900">
                 @foreach ($paragraphs as $paragraph)
@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <aside class="self-start rounded-sm bg-charcoal-950 p-6 text-offwhite sm:p-8" aria-labelledby="kontak">
+        <aside class="animate-rise-fast self-start rounded-sm bg-charcoal-950 p-6 text-offwhite [animation-delay:140ms] sm:p-8" aria-labelledby="kontak">
             <h2 id="kontak" class="heading text-3xl">{{ __('site.about.contact') }}</h2>
             @if ($contacts)
                 <dl class="mt-4 space-y-3">

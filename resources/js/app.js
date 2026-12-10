@@ -107,5 +107,84 @@ window.dropEmptyFields = (form) => {
     setTimeout(() => emptied.forEach((el) => (el.disabled = false)));
 };
 
+/**
+ * Scroll-reveal editorial (progressive enhancement):
+ * Tanpa JS atau saat prefers-reduced-motion aktif, semua elemen langsung tampil utuh.
+ * Elemen yang sudah terlihat di viewport saat halaman dimuat tidak disembunyikan (tanpa kedip).
+ */
+function initScrollReveal() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        return;
+    }
+
+    const targets = document.querySelectorAll('[data-reveal]');
+    if (!targets.length) return;
+
+    const pending = new Set();
+
+    const reveal = (el) => {
+        if (!pending.delete(el)) return;
+        observer.unobserve(el);
+        el.dataset.revealState = 'shown';
+        const delay = Number(el.dataset.revealDelay || 0);
+        // Bersihkan state setelah animasi selesai agar tidak pernah berbenturan dengan transisi hover komponen.
+        window.setTimeout(() => {
+            delete el.dataset.revealState;
+        }, 850 + delay);
+        if (pending.size === 0) {
+            window.removeEventListener('scroll', revealPassed);
+        }
+    };
+
+    // Menangkap elemen yang terlewati saat pengguna menggulir sangat cepat atau melompat ke anchor.
+    let ticking = false;
+    const revealPassed = () => {
+        if (ticking || pending.size === 0) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+            ticking = false;
+            const limit = window.innerHeight * 0.96;
+            for (const el of [...pending]) {
+                if (el.getBoundingClientRect().top <= limit) {
+                    reveal(el);
+                }
+            }
+        });
+    };
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
+                    reveal(entry.target);
+                }
+            }
+        },
+        { rootMargin: '0px 0px -4% 0px', threshold: 0.02 },
+    );
+
+    const fold = window.innerHeight * 0.94;
+    targets.forEach((el) => {
+        if (el.dataset.revealDelay) {
+            el.style.setProperty('--reveal-delay', `${el.dataset.revealDelay}ms`);
+        }
+        if (el.getBoundingClientRect().top >= fold) {
+            el.dataset.revealState = 'hidden';
+            pending.add(el);
+            observer.observe(el);
+        }
+    });
+
+    if (pending.size > 0) {
+        window.addEventListener('scroll', revealPassed, { passive: true });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScrollReveal, { once: true });
+} else {
+    initScrollReveal();
+}
+
 window.Alpine = Alpine;
 Alpine.start();

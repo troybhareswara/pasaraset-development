@@ -18,8 +18,8 @@
 <header x-data="{ open: false, top: {{ $overHero ? 'true' : 'false' }} }"
         @if ($overHero) x-init="top = scrollY < 24" @scroll.window.throttle.50ms="top = scrollY < 24" @endif
         @keydown.escape.window="open = false"
-        :class="top && ! open ? 'bg-transparent' : 'bg-charcoal-950'"
-        class="sticky top-0 z-30 border-b border-white/10 bg-charcoal-950 transition-colors duration-500">
+        :class="top && ! open ? 'bg-transparent border-white/10' : 'bg-charcoal-950/92 border-white/10 backdrop-blur-md shadow-[0_8px_30px_-14px_rgb(0_0_0/0.65)]'"
+        class="sticky top-0 z-30 border-b border-white/10 bg-charcoal-950 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-out-quint">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
         <a href="{{ localized_route('home') }}" class="-m-1 flex min-h-11 items-center rounded-md p-1" aria-label="{{ __('site.nav.home') }}">
             <x-logo class="h-7 w-auto sm:h-8" />
@@ -35,7 +35,7 @@
                         <li>
                             <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
                                @class([
-                                   'inline-flex min-h-11 items-center px-2.5 text-[0.8125rem] font-medium tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-300 xl:px-3',
+                                   'pa-nav-link inline-flex min-h-11 items-center px-2.5 text-[0.8125rem] font-medium tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-300 xl:px-3',
                                    'text-gold-300' => $item['active'],
                                    'text-stone-300 hover:text-offwhite' => ! $item['active'],
                                ])>{{ $item['label'] }}</a>
@@ -56,18 +56,25 @@
         </div>
     </div>
 
-    <nav id="menu-mobile" x-show="open" x-cloak x-transition.opacity aria-label="{{ __('site.nav.main') }}" class="border-t border-white/10 bg-charcoal-950 lg:hidden">
+    <nav id="menu-mobile" x-show="open" x-cloak
+         x-transition:enter="transition duration-300 ease-out-quint"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition duration-200 ease-in"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-2"
+         aria-label="{{ __('site.nav.main') }}" class="border-t border-white/10 bg-charcoal-950/98 backdrop-blur-md lg:hidden">
         <ul class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
             @foreach ($nav as $item)
                 <li class="border-b border-white/5 last:border-0">
                     <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
                        @class([
-                           'flex min-h-12 items-center justify-between px-1 text-sm font-medium tracking-[0.16em] uppercase',
+                           'group flex min-h-12 items-center justify-between px-1 text-sm font-medium tracking-[0.16em] uppercase transition-colors duration-200',
                            'text-gold-300' => $item['active'],
                            'text-stone-200 hover:text-offwhite' => ! $item['active'],
                        ])>
                         {{ $item['label'] }}
-                        <x-heroicon-o-arrow-right class="size-4 text-stone-500" aria-hidden="true" />
+                        <x-heroicon-o-arrow-right class="size-4 text-stone-500 transition-transform duration-300 ease-out-quint group-hover:translate-x-1 group-hover:text-gold-300" aria-hidden="true" />
                     </a>
                 </li>
             @endforeach

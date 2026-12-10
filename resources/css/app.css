@@ -50,14 +50,16 @@
     /* Hijau resmi WhatsApp: tidak dipakai lagi sejak redesign Figma (logo WhatsApp ikut warna emas UI). */
     --color-whatsapp: #25d366;
 
-    /* Gerak: ease-out-quint, tanpa pantulan; sedikit lebih lambat agar terasa tenang/mewah. */
+    /* Gerak: ease-out-quint, tanpa pantulan; tenang dan editorial. */
     --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-    --animate-rise: rise 900ms var(--ease-out-quint) both;
+    --animate-rise: rise 850ms var(--ease-out-quint) both;
+    --animate-rise-fast: rise-sm 550ms var(--ease-out-quint) both;
+    --animate-line-draw: line-draw 750ms var(--ease-out-quint) both;
     --animate-settle: settle 2200ms var(--ease-out-quint) both; /* foto hero: zoom-out pelan saat halaman dibuka */
 
     @keyframes settle {
         from {
-            transform: scale(1.08);
+            transform: scale(1.07);
         }
     }
 
@@ -67,11 +69,46 @@
             transform: translateY(16px);
         }
     }
+
+    @keyframes rise-sm {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+    }
+
+    @keyframes line-draw {
+        from {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+    }
+
+    @keyframes dialog-fade-in {
+        from {
+            opacity: 0;
+            transform: scale(0.975);
+        }
+    }
+
+    @keyframes dialog-sheet-in {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+    }
+
+    @keyframes backdrop-fade-in {
+        from {
+            opacity: 0;
+        }
+    }
 }
 
 @layer base {
     html {
         color-scheme: dark; /* select, scrollbar, dan kontrol bawaan ikut gelap */
+        scroll-behavior: smooth;
         -webkit-tap-highlight-color: transparent;
     }
 
@@ -224,9 +261,23 @@
     @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm px-6 text-[0.9375rem] font-semibold whitespace-nowrap transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
 }
 
-/* Primer: gradien emas + teks tinta (≥8:1 di seluruh gradien). */
+/* Primer: gradien emas + teks tinta (≥8:1 di seluruh gradien) + kilau tipis sekali sapu saat hover. */
 @utility btn-primary {
-    @apply btn bg-gold-sheen text-charcoal-950 hover:brightness-105;
+    @apply btn relative isolate overflow-hidden bg-gold-sheen text-charcoal-950 hover:brightness-[1.03] hover:shadow-[0_12px_28px_-10px_rgb(200_161_73/0.42)];
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(108deg, transparent 34%, rgb(255 255 255 / 0.34) 50%, transparent 66%);
+        transform: translateX(-130%);
+        transition: transform 680ms var(--ease-out-quint);
+    }
+
+    &:hover::after {
+        transform: translateX(130%);
+    }
 }
 
 /* Tinta: tombol gelap di permukaan terang (tombol "Cari" panel pencarian). */
@@ -283,5 +334,96 @@
 @media (width < 64rem) {
     body:has([data-sticky-bar]) footer {
         padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+}
+
+/* ───────────────── Animasi Editorial Publik ───────────────── */
+
+/* Garis bawah emas tipis untuk tautan navigasi desktop: memanjang halus dari kiri. */
+.pa-nav-link {
+    position: relative;
+}
+
+.pa-nav-link::after {
+    content: '';
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.5rem;
+    left: 0.625rem;
+    height: 1.5px;
+    background: var(--color-gold-400);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 320ms var(--ease-out-quint);
+}
+
+@media (min-width: 80rem) {
+    .pa-nav-link::after {
+        right: 0.75rem;
+        left: 0.75rem;
+    }
+}
+
+.pa-nav-link:hover::after,
+.pa-nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+}
+
+/* Scroll-reveal progressive: tanpa JS semua elemen tampil normal.
+   JS hanya memberi state "hidden" pada elemen yang masih di bawah viewport, lalu "shown" saat masuk layar. */
+[data-reveal][data-reveal-state] {
+    transition:
+        opacity 700ms var(--ease-out-quint),
+        transform 760ms var(--ease-out-quint);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal][data-reveal-state='hidden'] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    will-change: opacity, transform;
+}
+
+[data-reveal='fade'][data-reveal-state='hidden'] {
+    transform: none;
+}
+
+[data-reveal='scale'][data-reveal-state='hidden'] {
+    transform: scale(1.035);
+}
+
+[data-reveal][data-reveal-state='shown'] {
+    opacity: 1;
+}
+
+/* Dialog native (<dialog>) untuk lightbox galeri dan pemilih kontak WhatsApp. */
+dialog.pa-dialog[open] {
+    animation: dialog-fade-in 320ms var(--ease-out-quint) both;
+}
+
+dialog.pa-dialog-sheet[open] {
+    animation: dialog-sheet-in 340ms var(--ease-out-quint) both;
+}
+
+@media (min-width: 40rem) {
+    dialog.pa-dialog-sheet[open] {
+        animation: dialog-fade-in 300ms var(--ease-out-quint) both;
+    }
+}
+
+dialog.pa-dialog[open]::backdrop,
+dialog.pa-dialog-sheet[open]::backdrop {
+    animation: backdrop-fade-in 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal][data-reveal-state] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .btn-primary::after {
+        display: none;
     }
 }

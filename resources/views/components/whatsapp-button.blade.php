@@ -25,7 +25,7 @@
         </noscript>
         <dialog x-ref="dialog" x-cloak aria-labelledby="{{ $id }}"
                 @click.self="close()" @close="$refs.trigger.focus()"
-                class="mt-auto mb-0 w-full max-w-none rounded-t-2xl border border-white/10 bg-charcoal-900 p-0 text-white backdrop:bg-black/70 sm:m-auto sm:max-w-md sm:rounded-md">
+                class="pa-dialog-sheet mt-auto mb-0 w-full max-w-none rounded-t-2xl border border-white/10 bg-charcoal-900 p-0 text-white backdrop:bg-black/70 backdrop:backdrop-blur-[2px] sm:m-auto sm:max-w-md sm:rounded-md">
             <div class="p-5 sm:p-6">
                 <div class="flex items-start justify-between gap-4">
                     <h2 id="{{ $id }}" class="heading text-2xl">{{ __('site.whatsapp.pick_title') }}</h2>

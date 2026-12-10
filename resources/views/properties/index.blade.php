@@ -48,11 +48,13 @@
         @else
             <div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($properties as $property)
-                    <x-listing-card :listing="$property" heading="h2" />
+                    <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 60 }}">
+                        <x-listing-card :listing="$property" heading="h2" />
+                    </div>
                 @endforeach
                 {{-- Slot kosong di baris terakhir (3 kolom) diisi kartu "Mencari aset lain?", hanya di halaman terakhir. --}}
                 @if (! $properties->hasMorePages() && $properties->count() % 3 !== 0)
-                    <x-catalog-cta :what="$heading" class="max-xl:hidden" />
+                    <x-catalog-cta :what="$heading" data-reveal data-reveal-delay="{{ ($properties->count() % 3) * 60 }}" class="max-xl:hidden" />
                 @endif
             </div>
 

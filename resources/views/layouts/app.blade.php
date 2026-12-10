@@ -43,7 +43,13 @@
 
     {{-- Toast global: $dispatch('toast', 'pesan') --}}
     <div x-data="toast" @toast.window="show($event.detail)" aria-live="polite" class="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 lg:bottom-8">
-        <p x-show="visible" x-transition.opacity x-cloak x-text="message"
+        <p x-show="visible" x-cloak x-text="message"
+           x-transition:enter="transition duration-300 ease-out-quint"
+           x-transition:enter-start="opacity-0 translate-y-2"
+           x-transition:enter-end="opacity-100 translate-y-0"
+           x-transition:leave="transition duration-200 ease-in"
+           x-transition:leave-start="opacity-100 translate-y-0"
+           x-transition:leave-end="opacity-0 translate-y-2"
            class="rounded-md bg-offwhite px-4 py-3 text-sm font-medium text-charcoal-950 shadow-lg shadow-black/40"></p>
     </div>
 </body>

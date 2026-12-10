@@ -17,7 +17,7 @@
 <section class="bg-charcoal-950 pt-6 pb-10 lg:pt-10 lg:pb-12">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <x-breadcrumb tone="dark" :items="$crumbs" />
-        <div class="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+        <div class="mt-2 flex animate-rise-fast flex-wrap items-end justify-between gap-x-8 gap-y-6">
             <h1 class="heading text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-[3.5rem]">{{ $heading }}</h1>
             @if ($segment)
                 <div role="radiogroup" aria-label="{{ $segment['label'] }}"
@@ -39,13 +39,20 @@
 
 <div x-data="{ open: false }" x-effect="document.documentElement.classList.toggle('overflow-hidden', open)" @keydown.escape.window="open = false">
     {{-- Latar gelap bottom sheet (mobile) --}}
-    <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 z-40 bg-black/70 lg:hidden" aria-hidden="true"></div>
+    <div x-show="open" x-cloak
+         x-transition:enter="transition-opacity duration-300 ease-out"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity duration-200 ease-in"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @click="open = false" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
     {{-- Bar filter: menempel di bawah header (desktop); bottom sheet (HP); tanpa JS tampil biasa di atas hasil. --}}
     <div class="lg:sticky lg:top-20 lg:z-20 lg:border-b lg:border-charcoal-950/10 lg:bg-white">
         <aside id="panel-filter" aria-label="{{ $filterLabel }}"
                :class="{
-                   'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[85dvh] max-lg:overflow-y-auto max-lg:rounded-t-2xl max-lg:shadow-xl max-lg:transition-[transform,visibility] max-lg:duration-200': true,
+                   'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[85dvh] max-lg:overflow-y-auto max-lg:rounded-t-2xl max-lg:shadow-xl max-lg:transition-[transform,visibility] max-lg:duration-350 max-lg:ease-out-quint': true,
                    'max-lg:invisible max-lg:translate-y-full': ! open,
                }"
                class="surface-white mx-auto max-w-7xl p-5 sm:px-6 lg:bg-transparent lg:px-8 lg:py-3.5">
@@ -94,7 +101,7 @@
                 <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="{{ __('site.catalog.active_filters') }}">
                     @foreach ($chips as $chip)
                         <li>
-                            <a href="{{ $chip['url'] }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-charcoal-950 pr-3 pl-4 text-[0.8125rem] font-medium text-offwhite hover:bg-charcoal-900">
+                            <a href="{{ $chip['url'] }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-charcoal-950 pr-3 pl-4 text-[0.8125rem] font-medium text-offwhite transition-colors duration-200 hover:bg-charcoal-900">
                                 {{ $chip['label'] }}
                                 <x-heroicon-o-x-mark class="size-4 text-gold-200" aria-hidden="true" />
                                 <span class="sr-only">{{ __('site.catalog.remove_filter') }}</span>

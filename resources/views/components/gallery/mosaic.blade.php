@@ -35,7 +35,7 @@
                 @class(['group relative overflow-hidden bg-charcoal-800', 'col-span-4 row-span-2' => $count === 1, 'col-span-2 row-span-2' => $count > 1])>
             <img src="{{ $big['large'] }}" srcset="{{ $big['thumb'] }} 640w, {{ $big['large'] }} 1600w"
                  sizes="(min-width: 1280px) 640px, 50vw" width="1600" height="1200" fetchpriority="high"
-                 alt="{{ $big['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
+                 alt="{{ $big['alt'] }}" class="size-full object-cover transition duration-700 ease-out-quint group-hover:scale-[1.03] group-hover:brightness-95 motion-reduce:group-hover:scale-100">
         </button>
     @endif
 
@@ -43,7 +43,7 @@
         <button type="button" @click="opener = $el; open({{ $tile['id'] }})" aria-label="{{ $label($tile) }}"
                 class="group relative overflow-hidden bg-charcoal-800 {{ $smallSpan($i) }}">
             <img src="{{ $tile['thumb'] }}" width="640" height="480" loading="lazy" decoding="async"
-                 alt="{{ $tile['alt'] }}" class="size-full object-cover transition duration-200 group-hover:brightness-95">
+                 alt="{{ $tile['alt'] }}" class="size-full object-cover transition duration-700 ease-out-quint group-hover:scale-[1.03] group-hover:brightness-95 motion-reduce:group-hover:scale-100">
             @if ($loop->last && $count > 5)
                 <span class="absolute inset-0 flex items-center justify-center bg-charcoal-950/50 text-base font-semibold text-white">
                     {{ __('site.gallery.more', ['count' => $count - 5]) }}

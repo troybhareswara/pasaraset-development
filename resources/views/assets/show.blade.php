@@ -42,7 +42,7 @@
 
         <div class="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
             {{-- Kepala listing --}}
-            <header>
+            <header class="animate-rise-fast">
                 <x-listing-status :status="$asset->status" :parts="$asset->badges()" />
                 <h1 class="heading mt-3 text-4xl leading-[1.08] text-pretty sm:text-5xl">{{ $asset->displayTitle() }}</h1>
                 @if ($vehicleName)
@@ -58,7 +58,7 @@
             </header>
 
             {{-- Panel harga (sticky di desktop) --}}
-            <aside class="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="{{ __('site.listing.price_and_contact') }}">
+            <aside class="animate-rise-fast [animation-delay:80ms] lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="{{ __('site.listing.price_and_contact') }}">
                 <div class="surface-white rounded-sm p-6 ring-1 ring-charcoal-950/10 shadow-[0_16px_40px_-16px] shadow-charcoal-950/15 sm:p-8 lg:sticky lg:top-28">
                     <p class="text-[0.8125rem] text-muted">{{ __('site.listing.price_sale') }}</p>
                     <p class="mt-1 text-[1.875rem] leading-tight font-semibold tabular-nums">{{ $asset->fullPrice() }}</p>
@@ -99,7 +99,7 @@
 
             <div class="space-y-12 lg:col-start-1">
                 @if ($specs || $customSpecs)
-                    <section aria-labelledby="spesifikasi">
+                    <section data-reveal aria-labelledby="spesifikasi">
                         <h2 id="spesifikasi" class="{{ $sectionTitle }}">{{ __('site.detail.specs') }}</h2>
                         @if ($specs)
                             <dl class="mt-4 grid grid-cols-2 border-t border-charcoal-950/10 xl:grid-cols-3">
@@ -123,7 +123,7 @@
                 @endif
 
                 @if ($documents || $history)
-                    <section aria-labelledby="dokumen" class="grid gap-10 sm:grid-cols-2">
+                    <section data-reveal aria-labelledby="dokumen" class="grid gap-10 sm:grid-cols-2">
                         @if ($documents)
                             <div>
                                 <h2 id="dokumen" class="{{ $sectionTitle }}">{{ __('site.detail.documents') }}</h2>
@@ -154,14 +154,14 @@
                 @endif
 
                 @if ($asset->condition_notes && $category->hasField('history'))
-                    <section aria-labelledby="kondisi">
+                    <section data-reveal aria-labelledby="kondisi">
                         <h2 id="kondisi" class="{{ $sectionTitle }}">{{ __('site.detail.condition_notes') }}</h2>
                         <p class="mt-4 max-w-prose whitespace-pre-line text-charcoal-900">{{ $asset->condition_notes }}</p>
                     </section>
                 @endif
 
                 @if ($features)
-                    <section aria-labelledby="fitur">
+                    <section data-reveal aria-labelledby="fitur">
                         <h2 id="fitur" class="{{ $sectionTitle }}">{{ __('site.detail.features') }}</h2>
                         <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($features as $feature)
@@ -175,19 +175,19 @@
                 @endif
 
                 @if ($asset->completeness && $category->hasField('completeness'))
-                    <section aria-labelledby="kelengkapan">
+                    <section data-reveal aria-labelledby="kelengkapan">
                         <h2 id="kelengkapan" class="{{ $sectionTitle }}">{{ __('site.detail.completeness') }}</h2>
                         <p class="mt-4 max-w-prose whitespace-pre-line text-charcoal-900">{{ $asset->completeness }}</p>
                     </section>
                 @endif
 
-                <section aria-labelledby="deskripsi">
+                <section data-reveal aria-labelledby="deskripsi">
                     <h2 id="deskripsi" class="{{ $sectionTitle }}">{{ __('site.detail.description') }}</h2>
                     {{-- Aman: sudah disanitasi dengan whitelist §11 (App\Support\Html). --}}
                     <div class="prose-pa mt-4">{!! $asset->displayDescriptionHtml() !!}</div>
                 </section>
 
-                <section aria-labelledby="lokasi">
+                <section data-reveal aria-labelledby="lokasi">
                     <h2 id="lokasi" class="{{ $sectionTitle }}">{{ __('site.detail.location') }}</h2>
                     <p class="mt-2 flex items-center gap-2 text-charcoal-900">
                         <x-heroicon-o-map-pin class="size-5 shrink-0 text-gold-700" aria-hidden="true" />
@@ -200,11 +200,11 @@
 
         @if ($similar->isNotEmpty())
             <section aria-labelledby="serupa" class="mt-16 border-t border-charcoal-950/10 pt-12 lg:mt-24 lg:pt-14">
-                <h2 id="serupa" class="heading text-4xl">{{ __('site.detail.similar_assets', ['category' => $category->getLabel()]) }}</h2>
+                <h2 id="serupa" data-reveal class="heading text-4xl">{{ __('site.detail.similar_assets', ['category' => $category->getLabel()]) }}</h2>
                 {{-- HP: kartu digeser ke samping (seperti beranda); tablet ke atas: grid. --}}
                 <div class="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                     @foreach ($similar as $item)
-                        <div class="w-[88%] shrink-0 snap-start sm:w-auto"><x-listing-card :listing="$item" /></div>
+                        <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 70 }}" class="w-[88%] shrink-0 snap-start sm:w-auto"><x-listing-card :listing="$item" /></div>
                     @endforeach
                 </div>
             </section>
